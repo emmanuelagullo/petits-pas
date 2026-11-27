@@ -46,7 +46,7 @@ de provenance et les conditions de chaque compétence. Si une licence manque, Pe
 modifier dans l’aperçu et télécharger directement la sélection entière.
 
 
-Pour un fichier reçu, ouvrez **Compétences → Importer un ZIP pour la classe**.
+Pour un fichier reçu, ouvrez **Compétences → […] → Ajouter un référentiel depuis un ZIP**.
 Examinez le fichier, confirmez l’import puis utilisez **Choisir des compétences
 à reprendre**. Le référentiel principal se choisit dans **Réglages du
 référentiel**. À l’échelle de l’école, ouvrez **Référentiels de l’école →

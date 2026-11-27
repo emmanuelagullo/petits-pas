@@ -741,7 +741,7 @@ def paquets_referentiels(request, classe_pk=None):
     if import_explicite:
         contexte["titre_echange"] = (
             "Examiner une édition" if contexte["retour_catalogues"] else
-            "Importer un ZIP pour la classe" if import_classe else "Importer un référentiel"
+            "Ajouter un référentiel depuis un ZIP" if import_classe else "Importer un référentiel"
         )
     else:
         contexte["titre_echange"] = "Partager le référentiel de la classe" if classe else "Exporter une édition"

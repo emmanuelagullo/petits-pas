@@ -129,7 +129,7 @@ class CataloguesReferentiels(Base):
             self.assertContains(page, "Catalogue enregistré.")
             self.assertContains(page, "Référentiel de recette")
             self.assertContains(page, "Examiner l’édition")
-            self.assertNotContains(page, "Importer un ZIP pour la classe")
+            self.assertNotContains(page, "Ajouter un référentiel depuis un ZIP")
             catalogue["referentiels"][0]["editions"] = [2, 1]
             page = self.client.post(url, {"action": "actualiser-catalogue", "catalogue": grist}, follow=True)
             self.assertContains(page, "Catalogue actualisé.")
@@ -215,7 +215,7 @@ class CataloguesReferentiels(Base):
         from .models import SourceReferentiel
         from .services.choix_bases_referentiels import choix_bases
         from .services.paquets_referentiels import empaqueter
-        from .tests_import_sources_referentiels import document
+        from .tests_import_sources_referentiels import document, importer
 
         self.entrer()
         echange = reverse("paquets_referentiels_classe", args=[self.classe.pk])
@@ -223,6 +223,7 @@ class CataloguesReferentiels(Base):
         paquet = SimpleUploadedFile("exemple.zip", empaqueter(document("prive-classe")))
         page = self.client.post(url, {"action": "apercu", "paquet": paquet})
         self.assertContains(page, "Confirmer l’import")
+        self.assertContains(page, "Ajout au catalogue de cette classe. Le référentiel principal reste en place.")
         self.assertContains(page, "Proposer au catalogue de l’école")
         proposition = reverse("proposer_referentiel_classe", args=[self.classe.pk])
         apercu = self.client.post(proposition, {"action": "reprendre-apercu", "jeton_import": page.context["jeton"]})
@@ -237,6 +238,15 @@ class CataloguesReferentiels(Base):
         self.assertContains(self.client.post(url, confirmation), "Édition ajoutée au catalogue de la classe.")
         source = SourceReferentiel.objects.get(identifiant_diffusion="prive-classe")
         self.assertEqual(source.classe_privee_id, self.classe.pk)
+        from .services.choix_bases_referentiels import publier_choix_application
+
+        version = importer(document())[0]
+        publier_choix_application(annee=self.classe.annee_scolaire, versions_ids=[version.pk],
+                                  proposee_id=version.pk, revision_attendue=0)
+        self.adopter(version)
+        catalogues = self.client.get(reverse("suivis_referentiels_classe", args=[self.classe.pk]))
+        self.assertContains(catalogues, "Référentiels ajoutés par la classe")
+        self.assertContains(catalogues, f"source=version-{source.versions.get().pk}")
         self.assertNotIn(source.versions.get(), choix_bases(self.ecole, self.classe.annee_scolaire).versions)
 
     def test_examiner_et_importer_grist_sur_place(self):

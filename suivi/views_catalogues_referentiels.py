@@ -579,7 +579,7 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
         elif version.source.identifiant in catalogues:
             cle, nom, _ = catalogues[version.source.identifiant]
         elif version.source.classe_privee_id:
-            cle, nom = "classe", "Catalogue de la classe"
+            cle, nom = "classe", "Référentiels ajoutés par la classe"
         elif version.source.ecole_id:
             cle, nom = "ecole", "Catalogue de l’école"
         else:

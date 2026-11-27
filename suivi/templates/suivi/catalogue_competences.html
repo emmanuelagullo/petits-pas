@@ -33,7 +33,7 @@
 <div class="actions">
 {% if classe.etat == classe.ACTIVE %}
 {% url 'paquets_referentiels_classe' classe.pk as importer_zip %}
-<a class="bouton discret" data-importer-zip href="{{ importer_zip }}?interface=competences&amp;volet=importer&amp;destination=classe&amp;depuis=competences&amp;retour={{ url_resultats|urlencode:'' }}#import-referentiel" hx-get="{{ importer_zip }}?interface=competences&amp;volet=importer&amp;destination=classe&amp;depuis=competences&amp;retour={{ url_resultats|urlencode:'' }}" hx-target="#contenu-import-classe" hx-swap="innerHTML" data-ouvrir-rubrique="import-referentiel">Importer un ZIP pour la classe</a>
+<a class="bouton discret" data-importer-zip href="{{ importer_zip }}?interface=competences&amp;volet=importer&amp;destination=classe&amp;depuis=competences&amp;retour={{ url_resultats|urlencode:'' }}#import-referentiel" hx-get="{{ importer_zip }}?interface=competences&amp;volet=importer&amp;destination=classe&amp;depuis=competences&amp;retour={{ url_resultats|urlencode:'' }}" hx-target="#contenu-import-classe" hx-swap="innerHTML" data-ouvrir-rubrique="import-referentiel">Ajouter un référentiel depuis un ZIP</a>
 {% endif %}
 {% if classe.etat == classe.ACTIVE and adoption and not adoption.clos %}
 <form method="post" action="{% url 'proposer_referentiel_classe' classe.pk %}">{% csrf_token %}
@@ -44,7 +44,7 @@
 </div>
 {% if classe.etat == classe.ACTIVE %}
 <details class="encadre" id="import-referentiel"{% if echange_import %} open{% else %} hidden{% endif %}>
-{% include "suivi/partiels/bouton_depliant.html" with libelle="Importer un ZIP pour la classe" niveau_titre=2 only %}
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Ajouter un référentiel depuis un ZIP" niveau_titre=2 only %}
 <div id="contenu-import-classe" aria-live="polite">{% if echange_import %}{% contenu_echange_hote echange_import %}{% endif %}</div>
 </details>
 {% endif %}
