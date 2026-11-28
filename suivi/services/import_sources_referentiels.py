@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from uuid import UUID
 
 import yaml
 from django.core.exceptions import ValidationError
@@ -162,9 +163,20 @@ def normaliser(document):
                              "niveau": niveau, "icone": icone, "formulations": formulations})
         return resultat
 
+    identites_rubriques = set()
+
+    def identite_rubrique(rubrique):
+        if "identite" not in rubrique:
+            return {}
+        try:
+            valeur = str(UUID(rubrique["identite"]))
+        except (ValueError, TypeError, AttributeError) as erreur:
+            raise ValidationError("Identité de rubrique invalide.") from erreur
+        return {"identite": unique(valeur, identites_rubriques, "Identité de rubrique")}
+
     for d in liste(document.get("domaines"), "Domaines"):
-        d = objet(d, ("code", "nom", "attendus", "competences", "sous_domaines"), "Domaine")
-        domaine = {"code": unique(identifiant(d.get("code"), "Code de domaine", 20), codes_domaines, "Code de domaine"),
+        d = objet(d, ("code", "nom", "attendus", "competences", "sous_domaines", "identite"), "Domaine")
+        domaine = {**identite_rubrique(d), "code": unique(identifiant(d.get("code"), "Code de domaine", 20), codes_domaines, "Code de domaine"),
                    "nom": texte(d.get("nom"), "Nom de domaine"),
                    "competences": competences(d.get("competences", []), "Compétences"),
                    "attendus": [], "sous_domaines": []}
@@ -174,8 +186,8 @@ def normaliser(document):
             domaine["attendus"].append({"code": unique(identifiant(a.get("code"), "Code d'attendu", 20), codes_attendus, "Code d'attendu"),
                                         "texte": texte(a.get("texte"), "Texte d'attendu", 4000)})
         for s in liste(d.get("sous_domaines", []), "Sous-domaines"):
-            s = objet(s, ("code", "nom", "competences"), "Sous-domaine")
-            domaine["sous_domaines"].append({"code": unique(identifiant(s.get("code"), "Code de sous-domaine", 20), codes_sous_domaines, "Code de sous-domaine"),
+            s = objet(s, ("code", "nom", "competences", "identite"), "Sous-domaine")
+            domaine["sous_domaines"].append({**identite_rubrique(s), "code": unique(identifiant(s.get("code"), "Code de sous-domaine", 20), codes_sous_domaines, "Code de sous-domaine"),
                                             "nom": texte(s.get("nom"), "Nom de sous-domaine"),
                                             "competences": competences(s.get("competences", []), "Compétences du sous-domaine")})
         domaines.append(domaine)

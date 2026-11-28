@@ -67,14 +67,16 @@ def definir_version_ecole(ecole, version):
 
     for ordre, d in enumerate(version.contenu["domaines"]):
         # Groupes propres à la version : aucun nom de domaine existant n'est réécrit.
-        domaine = Domaine.objects.create(ecole=ecole, code="R" + uuid4().hex[:19], nom=d["nom"], ordre=ordre)
+        domaine = Domaine.objects.create(ecole=ecole, code="R" + uuid4().hex[:19], nom=d["nom"], ordre=ordre,
+                                        identite=d.get("identite") or uuid4())
         contenu["domaines"].append({"id": domaine.pk, "code": d["code"], "nom": d["nom"], "ordre": ordre})
         for rang, a in enumerate(d["attendus"]):
             attendu = Attendu.objects.create(domaine=domaine, code=a["code"], texte=a["texte"], ordre=rang)
             contenu["attendus"].append({"id": attendu.pk, "domaine_id": domaine.pk, **a, "ordre": rang})
         ajouter_competences(d["competences"], domaine)
         for rang, s in enumerate(d["sous_domaines"]):
-            sous = SousDomaine.objects.create(domaine=domaine, code=s["code"], nom=s["nom"], ordre=rang)
+            sous = SousDomaine.objects.create(domaine=domaine, code=s["code"], nom=s["nom"], ordre=rang,
+                                            identite=s.get("identite") or uuid4())
             contenu["sous_domaines"].append({"id": sous.pk, "domaine_id": domaine.pk,
                 "code": s["code"], "nom": s["nom"], "ordre": rang})
             ajouter_competences(s["competences"], domaine, sous)

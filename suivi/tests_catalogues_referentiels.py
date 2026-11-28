@@ -129,7 +129,7 @@ class CataloguesReferentiels(Base):
             self.assertContains(page, "Catalogue enregistré.")
             self.assertContains(page, "Référentiel de recette")
             self.assertContains(page, "Examiner l’édition")
-            self.assertNotContains(page, "Ajouter un référentiel depuis un ZIP")
+            self.assertContains(page, "Ajouter un référentiel depuis un ZIP", count=1)
             catalogue["referentiels"][0]["editions"] = [2, 1]
             page = self.client.post(url, {"action": "actualiser-catalogue", "catalogue": grist}, follow=True)
             self.assertContains(page, "Catalogue actualisé.")
@@ -238,6 +238,12 @@ class CataloguesReferentiels(Base):
         self.assertContains(self.client.post(url, confirmation), "Édition ajoutée au catalogue de la classe.")
         source = SourceReferentiel.objects.get(identifiant_diffusion="prive-classe")
         self.assertEqual(source.classe_privee_id, self.classe.pk)
+        catalogue = reverse("suivis_referentiels_classe", args=[self.classe.pk])
+        self.assertContains(self.client.get(catalogue), "Référentiels ajoutés par la classe")
+        parcourir = reverse("catalogue_competences", args=[self.classe.pk])
+        page = self.client.get(parcourir, {"source": f"version-{source.versions.get().pk}"})
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, "Ajouter cette compétence à la classe")
         from .services.choix_bases_referentiels import publier_choix_application
 
         version = importer(document())[0]
@@ -248,6 +254,61 @@ class CataloguesReferentiels(Base):
         self.assertContains(catalogues, "Référentiels ajoutés par la classe")
         self.assertContains(catalogues, f"source=version-{source.versions.get().pk}")
         self.assertNotIn(source.versions.get(), choix_bases(self.ecole, self.classe.annee_scolaire).versions)
+
+    def test_import_zip_ajoute_un_lot_sans_modifier_la_base(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from .models import Domaine, SourceReferentiel
+        from .referentiels import contenu_adoption
+        from .services.choix_bases_referentiels import publier_choix_application
+        from .services.paquets_referentiels import empaqueter
+        from .tests_import_sources_referentiels import document, importer
+
+        self.entrer()
+        version = importer(document())[0]
+        publier_choix_application(annee=self.classe.annee_scolaire, versions_ids=[version.pk],
+                                  proposee_id=version.pk, revision_attendue=0)
+        adoption = self.adopter(version)
+        initial = contenu_adoption(adoption)
+        doc = document("nouveau-lot")
+        rubrique = doc["domaines"][0]
+        rubrique["identite"] = str(Domaine.objects.get(pk=initial["domaines"][0]["id"]).identite)
+        rubrique["nom"] = "Autre nom pour la même rubrique"
+        rubrique["sous_domaines"] = [{
+            "code": "nouveau", "nom": "Sous-rubrique reçue",
+            "identite": "97410e60-fb49-49d6-85bd-e529fa2f0655",
+            "competences": rubrique["competences"],
+        }]
+        rubrique["competences"] = []
+        url = reverse("paquets_referentiels_classe", args=[self.classe.pk]) + (
+            "?interface=zip-catalogue&volet=importer&destination=classe"
+        )
+        for nombre in (1, 0):
+            paquet = SimpleUploadedFile("lot.zip", empaqueter(doc))
+            apercu = self.client.post(url, {"action": "apercu", "paquet": paquet}, HTTP_HX_REQUEST="true")
+            self.assertContains(apercu, f"{nombre} à ajouter")
+            if nombre:
+                self.assertFalse(SourceReferentiel.objects.filter(identifiant_diffusion="nouveau-lot").exists())
+            confirmation = self.client.post(url, {
+                "action": "importer", "jeton": apercu.context["examen_echange"]["jeton"],
+                "destination_zip": "competences",
+            }, HTTP_HX_REQUEST="true")
+            self.assertContains(confirmation, f"Compétences ajoutées au référentiel de la classe : {nombre}.")
+        source = SourceReferentiel.objects.get(identifiant_diffusion="nouveau-lot")
+        self.assertTrue(source.versions.get().reprise_zip_seule)
+        apercu = self.client.post(url, {"action": "apercu", "paquet": SimpleUploadedFile("lot.zip", empaqueter(doc))})
+        confirmation = self.client.post(url, {
+            "action": "importer", "jeton": apercu.context["examen_echange"]["jeton"],
+            "destination_zip": "catalogue",
+        })
+        self.assertContains(confirmation, "Édition ajoutée au catalogue de la classe.")
+        self.assertFalse(source.versions.get().reprise_zip_seule)
+        actuel = contenu_adoption(adoption)
+        self.assertEqual(len(actuel["competences"]), len(initial["competences"]) + 1)
+        self.assertEqual(actuel["domaines"], initial["domaines"])
+        groupe = next(s for s in actuel["sous_domaines"] if s["nom"] == "Sous-rubrique reçue")
+        self.assertEqual(groupe["domaine_id"], initial["domaines"][0]["id"])
+        self.assertGreater(groupe["ordre"], max((s["ordre"] for s in initial["sous_domaines"]), default=-1))
 
     def test_examiner_et_importer_grist_sur_place(self):
         import yaml

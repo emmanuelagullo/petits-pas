@@ -46,11 +46,13 @@ de provenance et les conditions de chaque compétence. Si une licence manque, Pe
 modifier dans l’aperçu et télécharger directement la sélection entière.
 
 
-Pour un fichier reçu, ouvrez **Compétences → […] → Ajouter un référentiel depuis un ZIP**.
-Examinez le fichier, confirmez l’import puis utilisez **Choisir des compétences
-à reprendre**. Le référentiel principal se choisit dans **Réglages du
-référentiel**. À l’échelle de l’école, ouvrez **Référentiels de l’école →
-Importer un référentiel** pour rendre l’édition accessible aux classes.
+Depuis **Compétences → […] → Ajouter des compétences depuis un ZIP**,
+examinez les ajouts proposés. Petits Pas conserve les compétences déjà
+présentes et propose un classement pour les nouvelles. Dépliez
+**Voir ou modifier le classement** pour le corriger.
+Dans **Catalogues et partage → Référentiels ajoutés par la classe**, le même
+formulaire propose de rendre le référentiel disponible séparément. Le choix
+de destination peut être changé dans l’aperçu.
 
 
 Dans **Compétences**, le ZIP de classe s’examine et se confirme dans la

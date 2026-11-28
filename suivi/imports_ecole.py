@@ -365,6 +365,13 @@ class Projection:
                     elif model is m.Classe and champ.name in {"sources_ajout_ecartees", "catalogues_propres", "historique_heritage"}:
                         # Une copie indépendante choisit à nouveau ses sources.
                         champs[champ.attname] = champ.get_default()
+                    elif model is m.Classe and champ.name == "classements_zip":
+                        from uuid import UUID
+
+                        try:
+                            champs[champ.attname] = {cle: str(UUID(cible)) for cle, cible in valeur.items()}
+                        except (AttributeError, TypeError, ValueError) as erreur:
+                            raise ValidationError("Correspondances de rubriques ZIP invalides.") from erreur
                     elif model is m.ReferentielAnnuel:
                         champs[champ.attname] = self.initial(valeur)
                     elif model is m.AdoptionReferentiel and champ.name == 'etat_final':

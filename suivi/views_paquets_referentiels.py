@@ -482,6 +482,8 @@ def paquets_referentiels(request, classe_pk=None):
     annee = classe.annee_scolaire if classe else request.GET.get("annee") or annee_scolaire_pour(timezone.localdate())
     versions = {}
     action = request.POST.get("action") if request.method == "POST" else None
+    from .services import ajout_zip_classe
+
     import_classe = bool(classe and request.GET.get("destination") == "classe")
     if import_classe and classe.etat != Classe.ACTIVE:
         raise PermissionDenied
@@ -558,6 +560,11 @@ def paquets_referentiels(request, classe_pk=None):
                 contexte["message"] = "Brouillon enregistré pour cette année."
                 action = None
         engagement = {"auteur": request.user.pk, "ecole": ecole.pk, "classe": classe_pk, "annee": annee, "import_classe": import_classe}
+        ajouter_competences = request.GET.get("ajout_competences") == "1"
+        contexte["ajouter_competences"] = ajouter_competences
+        if import_classe and ajouter_competences:
+            base = adoption_courante(classe)
+            contexte["ajouter_competences"] = bool(base and not base.clos)
         if request.method == "GET" and import_classe and request.GET.get("reprendre") == "1":
             preparation = request.session.get(SEL, {})
             attendu = preparation.get("jeton", {})
@@ -642,14 +649,26 @@ def paquets_referentiels(request, classe_pk=None):
                         droit = GERER_REFERENTIEL_CLASSE if import_classe else IMPORTER_REFERENTIEL_ECOLE
                         if (import_classe and classe.etat != Classe.ACTIVE) or not autorise(request.user, droit, classe or ecole):
                             raise PermissionDenied
+                    reprise = import_classe and request.POST.get("destination_zip") == "competences"
+                    if reprise and not preparation.get("empreinte_classe"):
+                        raise ValidationError("Examinez de nouveau le fichier avant d’ajouter les compétences.")
                     if classe_grist_locale(ecole, attendu.get("reference_courante")):
                         raise ValidationError("Ce référentiel est déjà disponible dans ce Petits Pas.")
                     edition_importee, cree, _ = importer_source(
                         preparation["document"], ecole=None if attendu["global"] else ecole,
                         classe=classe if import_classe else None)
+                    if reprise:
+                        ajouts, existantes = ajout_zip_classe.appliquer(
+                            request.user, classe, edition_importee, preparation["empreinte_classe"], request.POST,
+                        )
+                    changer_visibilite = (reprise and cree) or (not reprise and edition_importee.reprise_zip_seule)
+                    if import_classe and changer_visibilite:
+                        edition_importee.reprise_zip_seule = reprise
+                        edition_importee.save(update_fields=["reprise_zip_seule"])
+                        if not reprise:
+                            cree = True
                 if import_classe:
-                    adoption = adoption_courante(classe)
-                    if adoption and not adoption.clos:
+                    if not reprise:
                         contexte["lien_reprise"] = lien(
                             "catalogue_competences", classe.pk, source=f"version-{edition_importee.pk}", ancre="catalogue-resultats",
                         )
@@ -683,6 +702,10 @@ def paquets_referentiels(request, classe_pk=None):
                 cible = "de la classe" if import_classe else "de l’application" if attendu["global"] else "de l’école"
                 contexte["message"] = (f"Édition ajoutée au catalogue {cible}." if cree else
                                        f"Cette édition figure déjà dans le catalogue {cible}.")
+                if reprise:
+                    contexte["lot_zip_applique"] = True
+                    contexte["message"] = (f"Compétences ajoutées au référentiel de la classe : {ajouts}. "
+                                           f"Déjà présentes : {existantes}.")
             elif action in ("apercu", "apercu-grist"):
                 global_ = not import_classe and action == "apercu" and request.POST.get("destination") == "application"
                 if (global_ and not request.user.is_superuser) or (not global_ and not (peut_importer_ecole or import_classe)):
@@ -718,7 +741,13 @@ def paquets_referentiels(request, classe_pk=None):
                 attendu = {**engagement, "preparation": get_random_string(32), "global": global_,
                            "reference_courante": reference_courante}
                 contexte["jeton"] = signing.dumps(attendu, salt=SEL)
-                request.session[SEL] = {"jeton": attendu, "document": document, "reprise": contexte["jeton"]}
+                preparation = {"jeton": attendu, "document": document, "reprise": contexte["jeton"]}
+                if import_classe and action == "apercu":
+                    plan = ajout_zip_classe.examiner(request.user, classe, document)
+                    if plan:
+                        preparation["empreinte_classe"] = plan["empreinte"]
+                        contexte["plan_ajout_zip"] = plan
+                request.session[SEL] = preparation
             else:
                 raise ValidationError("Action inconnue.")
     except ValidationError as erreur:
@@ -759,6 +788,20 @@ def paquets_referentiels(request, classe_pk=None):
     hote = request.GET.get("interface")
     if not hote and classe is None and volet in ("importer", "exporter") and not contexte.get("retour_decouverte"):
         hote = "ecole"
+    if hote == "zip-catalogue" and import_classe:
+        from hashlib import sha256
+        from .views_catalogues_referentiels import suivis_classe
+
+        contexte["import_zip_catalogue"] = True
+        contexte["url_import_hote"] = request.get_full_path()
+        contexte["url_recommencer_import"] = request.get_full_path()
+        contexte["url_annuler_import"] = lien("suivis_referentiels_classe", classe.pk,
+                                              catalogue="catalogue-" + sha256(b"classe").hexdigest()[:12])
+        contexte["cible_import_zip"] = "#carte-catalogue-" + sha256(b"classe").hexdigest()[:12]
+        contexte["requete_echange"] = request
+        navigation = copy(request)
+        navigation.method = "GET"
+        return suivis_classe(navigation, classe.pk, examen_echange=contexte)
     if hote == "export-classe" and classe and contexte["afficher_export"] and not request.headers.get("X-Petits-Pas-Export"):
         return statut_echange_hote(rendre_export_classe_dans_hote(request, contexte), contexte)
     if (hote == "competences" and classe and contexte["afficher_import"] and not contexte["afficher_export"]) or (hote == "ecole" and classe is None):
@@ -774,6 +817,8 @@ def rendre_echange_dans_hote(request, contexte, hote):
         url = request.get_full_path()
         contexte["url_import_hote"] = url
         destination = {"destination": "classe"} if contexte["import_classe"] else {}
+        if contexte.get("ajouter_competences"):
+            destination["ajout_competences"] = "1"
         contexte["url_recommencer_import"] = lien(
             "paquets_referentiels_classe", classe.pk, volet="importer",
             depuis="competences", interface=hote, retour=contexte["retour_competences"], **destination,

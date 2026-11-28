@@ -17,7 +17,7 @@
     <a class="bouton" href="{{ ligne.url }}" aria-label="Voir le suivi · {{ ligne.competence.libelle }}">Voir le suivi</a>
     {% elif ligne.choix_portee %}
     <a class="bouton discret" href="{{ ligne.choix_portee }}">Ajouter au suivi</a>
-    {% elif not ligne.gestion.competence_masquee %}
+    {% elif peut_reprendre_source and not ligne.gestion.competence_masquee %}
     <form method="post" action="{{ url_resultats }}">
       {% csrf_token %}
       <input type="hidden" name="reference" value="{{ ligne.reference }}">

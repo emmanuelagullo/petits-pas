@@ -1,3 +1,4 @@
+{% load navigation_suivi %}
 {% if groupe.espace and groupe.ancre != "espace-partage" %}<span id="espace-partage"></span>{% endif %}
 <section class="carte-catalogue" data-barre-filtres data-barre-catalogue{% if groupe.ancre %} id="carte-{{ groupe.ancre }}"{% elif carte_ajout %} id="carte-ajout-catalogue"{% endif %}>
 {% if carte_ajout %}
@@ -22,6 +23,17 @@
 {% elif groupe.url %}<p>Aucun référentiel dans ce catalogue.</p>{% endif %}
 {% endfor %}
 </div>
+{% if groupe.import_zip %}
+{% if examen_echange.import_zip_catalogue %}
+{% contenu_echange_hote examen_echange %}
+{% else %}
+{% url 'paquets_referentiels_classe' classe.pk as import_zip %}
+{% with url=import_zip|add:"?interface=zip-catalogue&volet=importer&destination=classe" %}
+<a class="bouton discret" data-ouvrir-zip-catalogue href="{{ url }}" hx-get="{{ url }}" hx-target="#carte-{{ groupe.ancre }}"
+   hx-select="#carte-{{ groupe.ancre }}" hx-swap="outerHTML">Ajouter un référentiel depuis un ZIP</a>
+{% endwith %}
+{% endif %}
+{% endif %}
 {% if groupe.publication %}
 <div class="actions">
 {% if classe_active %}<a class="bouton{% if not groupe.publication_seule %} discret{% endif %}" href="{{ groupe.republier }}">Publier de nouveau</a>{% endif %}

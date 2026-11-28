@@ -28,10 +28,10 @@ MAX_SELECTION = 500
 def parcourir_document(document):
     for domaine in document["domaines"]:
         for competence in domaine["competences"]:
-            yield domaine["nom"], "", competence
+            yield (domaine["nom"], domaine.get("identite")), ("", None), competence
         for sous in domaine.get("sous_domaines", []):
             for competence in sous["competences"]:
-                yield domaine["nom"], sous["nom"], competence
+                yield (domaine["nom"], domaine.get("identite")), (sous["nom"], sous.get("identite")), competence
 
 
 def document_selection(adoption, cles, *, utilisateur=None):
@@ -76,7 +76,9 @@ def document_selection(adoption, cles, *, utilisateur=None):
             competence = contenu["domaines"][0]["competences"][0]
             if illustration.icone_png:
                 competence["icone_png"] = illustration.icone_png
-            yield str(c.pk), c.domaine.nom, c.sous_domaine.nom if c.sous_domaine else "", competence, (
+            yield str(c.pk), (c.domaine.nom, str(c.domaine.identite)), (
+                (c.sous_domaine.nom, str(c.sous_domaine.identite)) if c.sous_domaine else ("", None)
+            ), competence, (
                 (c.libelle, licence, "Ajout local"),)
 
 
@@ -161,10 +163,20 @@ def preparer_selection(utilisateur, adoption, cles, choix, *, licence_confirmee=
         sous = groupes.setdefault((v["source"], v["rubrique"]), {})
         sous.setdefault(v["sous"], []).append({**v["competence"], "code": code})
     domaines = []
+    identites_rubriques = set()
+
+    def metadonnees(cle, code):
+        nom, identite = cle
+        resultat = {"code": code, "nom": nom}
+        if identite and identite not in identites_rubriques:
+            resultat["identite"] = identite
+            identites_rubriques.add(identite)
+        return resultat
+
     for indice, ((_, rubrique), sous) in enumerate(groupes.items(), 1):
-        domaines.append({"code": f"R{indice}", "nom": rubrique, "competences": sous.pop("", []),
-                         "sous_domaines": [{"code": f"S{i}", "nom": nom, "competences": competences}
-                                          for i, (nom, competences) in enumerate(sous.items(), 1)]})
+        domaines.append({**metadonnees(rubrique, f"R{indice}"), "competences": sous.pop(("", None), []),
+                         "sous_domaines": [{**metadonnees(cle, f"S{i}"), "competences": competences}
+                                          for i, (cle, competences) in enumerate(sous.items(), 1)]})
     licences = Counter(licence for licence, _ in notices.values())
     licence, provenance = Counter(notices.values()).most_common(1)[0][0] if notices else (
         LICENCE_PROPOSEE, "Sélection préparée avec Petits Pas.",

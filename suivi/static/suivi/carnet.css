@@ -1394,3 +1394,6 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
 [data-reglage-licence]:has(select[name="mode"] option[value="licence"]:not(:checked)) .politique-licence-valeur { display: none; }
 
 .menu-competence-catalogue > .encadre[data-reglage-licence] { margin-block-start: .75rem; }
+
+form:has([name="destination_zip"][value="catalogue"]:checked) :is(.options-ajout-zip, .action-ajout-zip),
+form:has([name="destination_zip"][value="competences"]:checked) .action-catalogue-zip { display: none; }

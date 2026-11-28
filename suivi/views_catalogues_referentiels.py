@@ -395,12 +395,16 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
         sources = sources_catalogue(request.user, classe, adoption)
         sources[f"version-{adoption.version_id}"] = (
             adoption.version.source.titre, adoption.version, None)
-        for cle, (titre, version, autre) in sources.items():
-            reference = cle_source_ajout(version, autre)
-            ligne = disponibles.get(reference)
-            if ligne and version.pk <= ligne["version"].pk:
-                continue
-            disponibles[reference] = {"cle": cle, "titre": titre, "version": version, "autre": autre}
+    else:
+        from .services.sources_catalogue import sources_privees_classe
+
+        sources = sources_privees_classe(classe)
+    for cle, (titre, version, autre) in sources.items():
+        reference = cle_source_ajout(version, autre)
+        ligne = disponibles.get(reference)
+        if ligne and version.pk <= ligne["version"].pk:
+            continue
+        disponibles[reference] = {"cle": cle, "titre": titre, "version": version, "autre": autre}
 
     suivis = {s.reference: s for s in SuiviSourceClasse.objects.filter(classe=classe)}
     action = request.POST.get("action") if contexte_espace is None else None
@@ -425,7 +429,7 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
     for reference, ligne in disponibles.items():
         version, autre = ligne["version"], ligne["autre"]
         suivi = suivis.get(reference)
-        courant = bool(version and version.source_id == adoption.version.source_id)
+        courant = bool(adoption and version and version.source_id == adoption.version.source_id)
         etat = {}
         empreinte = ""
         if suivi or (action == "suivre" and reference == cible):
@@ -451,8 +455,8 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
         ajoutees = [c["libelle"] for ref, c in etat.items() if ref not in avant]
         retirees = [c["libelle"] for ref, c in avant.items() if ref not in etat]
         modifiees = [c["libelle"] for ref, c in etat.items() if ref in avant and c != avant[ref]]
-        lire = lien("catalogue_competences", classe.pk, source=ligne["cle"]) if not (
-            courant) else lien("catalogue_competences", classe.pk)
+        lire = (lien("catalogue_competences", classe.pk, source=ligne["cle"]) if not courant
+                else lien("catalogue_competences", classe.pk))
         adopter = (lien("referentiel_classe", classe.pk, edition=version.pk, ancre="choisir-referentiel")
                     if courant and version.pk != adoption.version_id and version.pk in autorisees else "")
         lignes.append({**ligne, "titre": adoption.version.source.titre if courant else ligne["titre"],
@@ -585,6 +589,9 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
         else:
             cle, nom = "instance", "Catalogue Petits Pas"
         groupes.setdefault(cle, {"nom": nom, "lignes": []})["lignes"].append(ligne)
+    if classe.etat == classe.ACTIVE:
+        groupe_zip = groupes.setdefault("classe", {"nom": "Référentiels ajoutés par la classe", "lignes": []})
+        groupe_zip.update(import_zip=True, ouvrir=bool(examen_echange and examen_echange.get("import_zip_catalogue")))
     for url, catalogue in distants.items():
         rattache = bool(document_espace and adresse_grist(url)[1] == document_espace)
         if rattache:

@@ -1,7 +1,7 @@
 <div class="contenu-echange">
-{% if import_classe %}{% if not message_import %}<p>Ajout au catalogue de cette classe. Le référentiel principal reste en place.</p>{% endif %}
+{% if import_classe %}{% if not message_import and not plan_ajout_zip %}<p>{% if ajouter_competences %}L’aperçu proposera d’ajouter les compétences au référentiel de la classe.{% else %}Ajout au catalogue de cette classe. Le référentiel principal reste en place.{% endif %}</p>{% endif %}
 {% else %}<p>Après l’import, chaque classe choisit si elle souhaite adopter cette édition.</p>{% endif %}
-<div id="etat-import-referentiel">
+<div id="etat-import-referentiel"{% if lot_zip_applique %} data-lot-zip-applique{% endif %}>
 {% if erreur_import %}<p class="message erreur" role="alert">{{ erreur }}</p>{% endif %}
 {% if message_import %}<p class="message" role="status">{{ message }}</p>{% endif %}
 {% if edition_a_autoriser %}
@@ -26,17 +26,45 @@
 </details>
 {% endif %}
 {% if message_import and request.POST.action == "importer" %}
-<a class="bouton discret" href="{{ url_recommencer_import|default:request.get_full_path }}#import-referentiel"{% if url_import_hote %} hx-get="{{ url_recommencer_import }}" hx-target="#etat-import-referentiel" hx-swap="outerHTML" hx-select="#etat-import-referentiel"{% endif %}>Importer un autre fichier</a>
+<a class="bouton discret" href="{{ url_recommencer_import|default:request.get_full_path }}#import-referentiel"{% if url_import_hote %} hx-get="{{ url_recommencer_import }}" hx-target="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-swap="outerHTML" hx-select="{{ cible_import_zip|default:'#etat-import-referentiel' }}"{% endif %}>Importer un autre fichier</a>
 {% else %}
 <form method="post" action="{{ url_import_hote|default:request.get_full_path }}" enctype="multipart/form-data"
       hx-post="{{ url_import_hote|default:request.get_full_path }}" hx-encoding="multipart/form-data"
-      hx-target="#etat-import-referentiel" hx-select="#etat-import-referentiel" hx-swap="outerHTML">
+      hx-target="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-select="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-swap="outerHTML">
 {% csrf_token %}
 {% if jeton %}
 <input type="hidden" name="jeton" value="{{ jeton }}">
 <input type="hidden" name="action" value="importer">
+{% if plan_ajout_zip %}
+<fieldset>
+<legend>Destination</legend>
+<label><input type="radio" name="destination_zip" value="competences"{% if ajouter_competences %} checked{% endif %}> Référentiel de la classe</label>
+<label><input type="radio" name="destination_zip" value="catalogue"{% if not ajouter_competences %} checked{% endif %}> Référentiels disponibles pour cette classe</label>
+<div class="options-ajout-zip">
+<p>{{ plan_ajout_zip.ajouts }} à ajouter · {{ plan_ajout_zip.existantes }} déjà présentes · {{ plan_ajout_zip.creations }} rubrique{{ plan_ajout_zip.creations|pluralize }} à créer</p>
+{% if plan_ajout_zip.variantes %}<p class="avertissement-referentiel avertissement-orange">{{ plan_ajout_zip.variantes|length }} définition{{ plan_ajout_zip.variantes|pluralize }} différente{{ plan_ajout_zip.variantes|pluralize }} · les choix de la classe sont conservés.</p>{% endif %}
+{% if plan_ajout_zip.rubriques %}
+<details>
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Voir ou modifier le classement" only %}
+{% for ligne in plan_ajout_zip.rubriques %}
+<p><label>{% if ligne.parente %}{{ ligne.parente.rubrique.nom }} › {% endif %}{{ ligne.rubrique.nom }}
+<select name="{{ ligne.cle }}">
+<option value=""{% if not ligne.destination %} selected{% endif %}>Créer une rubrique</option>
+{% for cible in ligne.destinations %}
+<option value="{{ cible.id }}"{% if ligne.destination.id == cible.id %} selected{% endif %}>{{ cible.nom }}</option>
+{% endfor %}
+</select></label></p>
+{% endfor %}
+</details>
+{% endif %}
+</div>
+</fieldset>
+<button class="bouton action-ajout-zip">Ajouter {{ plan_ajout_zip.ajouts }} compétence{{ plan_ajout_zip.ajouts|pluralize }} à la classe</button>
+<button class="bouton action-catalogue-zip">Ajouter le référentiel</button>
+{% else %}
 <button class="bouton">Confirmer l’import</button>
-<a class="bouton discret" href="{{ retour_catalogues|default:retour_competences|default:retour_decouverte|default:request.get_full_path }}"{% if url_import_hote %} hx-get="{{ url_recommencer_import }}" hx-target="#etat-import-referentiel" hx-swap="outerHTML" hx-select="#etat-import-referentiel"{% endif %}>Annuler</a>
+{% endif %}
+<a class="bouton discret" href="{{ url_annuler_import|default:retour_catalogues|default:retour_competences|default:retour_decouverte|default:request.get_full_path }}"{% if import_classe and not import_zip_catalogue and retour_competences %} data-replier-import{% elif url_import_hote %}{% if import_zip_catalogue %} data-annuler-zip-catalogue{% endif %} hx-get="{{ url_annuler_import|default:url_recommencer_import }}" hx-target="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-swap="outerHTML" hx-select="{{ cible_import_zip|default:'#etat-import-referentiel' }}"{% endif %}>Annuler</a>
 {% else %}
 {% if peut_importer_global %}
 <p><label for="destination">Catalogue destinataire</label>

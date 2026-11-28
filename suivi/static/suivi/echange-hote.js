@@ -7,7 +7,22 @@ document.addEventListener('htmx:beforeRequest', evenement => {
   rubrique.open = true;
 });
 document.addEventListener('htmx:afterSwap', evenement => {
-  if (evenement.detail.target.id !== 'contenu-import-classe') return;
-  const champ = evenement.detail.target.querySelector('input[type="file"]');
-  champ?.focus({preventScroll: true});
+  const cible = evenement.target;
+  const origine = evenement.detail.requestConfig?.elt;
+  if (cible.id === 'contenu-import-classe' || origine?.matches('[data-ouvrir-zip-catalogue]')) {
+    cible.querySelector('input[type="file"]')?.focus({preventScroll: true});
+  } else if (origine?.matches('[data-annuler-zip-catalogue]')) {
+    cible.querySelector('[data-ouvrir-zip-catalogue]')?.focus({preventScroll: true});
+  }
+});
+
+document.addEventListener('click', evenement => {
+  const annuler = evenement.target.closest('[data-replier-import]');
+  const rubrique = annuler?.closest('#import-referentiel');
+  if (!rubrique) return;
+  evenement.preventDefault();
+  rubrique.open = false;
+  rubrique.hidden = true;
+  document.getElementById('contenu-import-classe').replaceChildren();
+  document.querySelector('[data-importer-zip]')?.focus({preventScroll: true});
 });

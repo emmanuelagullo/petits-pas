@@ -201,6 +201,7 @@ class Classe(models.Model):
     historique_heritage = models.JSONField(default=list, blank=True)
     catalogues_propres = models.JSONField(default=dict, blank=True)
     sources_ajout_ecartees = models.JSONField(default=list, blank=True)
+    classements_zip = models.JSONField(default=dict, blank=True)
     annee_scolaire = models.CharField(max_length=9, default="2026-2027")
     # None suit la préférence de l'école ; les photos ne sont jamais filtrées.
     illustration_avec_photos = models.BooleanField(null=True, blank=True, default=None)
@@ -497,6 +498,7 @@ class Bilan(models.Model):
 
 
 class Domaine(models.Model):
+    identite = models.UUIDField(default=uuid.uuid4, editable=False)
     ecole = models.ForeignKey(Ecole, on_delete=models.CASCADE, related_name="domaines")
     code = models.CharField(max_length=20)
     nom = models.CharField(max_length=200)
@@ -511,6 +513,7 @@ class Domaine(models.Model):
 
 
 class SousDomaine(models.Model):
+    identite = models.UUIDField(default=uuid.uuid4, editable=False)
     domaine = models.ForeignKey(
         Domaine, on_delete=models.CASCADE, related_name="sous_domaines"
     )
@@ -908,6 +911,7 @@ class SourceReferentiel(models.Model):
 
 
 class VersionReferentiel(models.Model):
+    reprise_zip_seule = models.BooleanField(default=False)
     source = models.ForeignKey(SourceReferentiel, on_delete=models.PROTECT, related_name="versions")
     numero = models.CharField(max_length=80)
     empreinte = models.CharField(max_length=64)

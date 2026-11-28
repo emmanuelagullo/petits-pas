@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 
 from suivi.identites_referentiels import competences_document, identifiant_diffusion, reference_competence, references_suivi
-from suivi.models import AdaptationCompetence, CompetenceLocale, CompetenceSourceEcole, InformationsPartageReferentielClasse, SourceReferentiel
+from suivi.models import AdaptationCompetence, CompetenceLocale, CompetenceSourceEcole, Domaine, SousDomaine, InformationsPartageReferentielClasse, SourceReferentiel
 from suivi.presentation import illustration_effective, propositions, reglages_du_perimetre
 from suivi.referentiels import adoption_courante, arbre_version, contenu_adoption
 from suivi.rubriques import rubriques_saisissables
@@ -77,13 +77,18 @@ def preparer_referentiel_classe(classe, source, version):
     locales = dict(CompetenceLocale.objects.filter(
         ecole=classe.ecole, competence_id__in=identites_locales,
     ).values_list("competence_id", "licence_partage"))
+    identites_domaines = dict(Domaine.objects.filter(pk__in=[d["id"] for d in contenu["domaines"]])
+                              .values_list("pk", "identite"))
+    identites_groupes = dict(SousDomaine.objects.filter(pk__in=[s["id"] for s in contenu["sous_domaines"]])
+                             .values_list("pk", "identite"))
     domaines = []
     for domaine in arbre_commun_classe(adoption, contenu):
         groupes = {None: []}
         sous_domaines = []
         for sous in domaine.sous_domaines_lus:
             groupes[sous.pk] = []
-            sous_domaines.append({"code": sous.code, "nom": sous.nom, "competences": groupes[sous.pk]})
+            sous_domaines.append({"code": sous.code, "nom": sous.nom,
+                                  "identite": str(identites_groupes[sous.pk]), "competences": groupes[sous.pk]})
         for competence in domaine.visibles:
             origine = origines.get(competence.pk)
             cle = sha256(f"{classe.ecole_id}/{competence.pk}".encode()).hexdigest()
@@ -119,7 +124,8 @@ def preparer_referentiel_classe(classe, source, version):
             notices[definition["code"]] = notice
             groupes[competence.sous_domaine_id].append(definition)
         domaines.append({
-            "code": domaine.code, "nom": domaine.nom, "competences": groupes[None],
+            "code": domaine.code, "nom": domaine.nom, "identite": str(identites_domaines[domaine.pk]),
+            "competences": groupes[None],
             "sous_domaines": sous_domaines,
             "attendus": [{"code": a.code, "texte": a.texte} for a in domaine.attendus.all()],
         })

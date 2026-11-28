@@ -239,6 +239,10 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         parametres["niveau"] = niveau
     url_resultats = lien(route, classe.pk, **parametres)
     sources = sources_catalogue(request.user, classe, adoption) if gerer else {}
+    if not ouvert and not saisie_collective and autorise(request.user, GERER_REFERENTIEL_CLASSE, classe):
+        from .services.sources_catalogue import sources_privees_classe
+
+        sources = sources_privees_classe(classe)
     if source and source not in sources:
         raise PermissionDenied
     lignes = catalogue_classe(classe, request.user, reprises_ciblees=bool(q))
@@ -315,7 +319,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         for ligne in disponibles:
             deja = presentes.get(ids.get(ligne["reference"]))
             ligne["gestion"] = deja
-            if version and version.contenu.get("origine") == "source_declaree":
+            if gerer and version and version.contenu.get("origine") == "source_declaree":
                 ligne["variante_externe"] = lien("ajouts_classe", classe.pk, source_variante=source,
                     reference_variante=ligne["reference"], origine="catalogue", retour=url_resultats)
             ligne["deja_suivie"] = bool(deja and deja["competence"].active)
@@ -482,6 +486,8 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                 provenance, groupe_source = "espace", "Espace de partage"
             elif version.source.identifiant in externes:
                 provenance, groupe_source = "grist", externes[version.source.identifiant]
+            elif version.source.classe_privee_id:
+                provenance, groupe_source = "ecole", "Référentiels ajoutés par la classe"
             elif version.source.ecole_id:
                 provenance, groupe_source = "ecole", "École"
             else:
@@ -489,9 +495,10 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             provenances[groupe_source] = provenance
             reference = f"source-{version.source_id}" if version else cle_source
             groupes_sources.setdefault(groupe_source, []).append((cle_source, titre, reference in suivis))
-        autorisees = choix_bases(classe.ecole, classe.annee_scolaire).versions
-        nouveaux = max((v for v in autorisees if v.source_id == adoption.version.source_id
-                        and v.pk > adoption.version_id), key=lambda v: v.pk, default=None)
+        if adoption:
+            autorisees = choix_bases(classe.ecole, classe.annee_scolaire).versions
+            nouveaux = max((v for v in autorisees if v.source_id == adoption.version.source_id
+                            and v.pk > adoption.version_id), key=lambda v: v.pk, default=None)
     if not saisie_collective and autorise(request.user, GERER_REFERENTIEL_CLASSE, classe):
         from .identites_referentiels import competences_document, reference_competence, references_suivi
         from .services.licences_diffusion import droits_competence, licence_creation_effective, resoudre_licence
@@ -526,6 +533,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                 ligne["licence_affichee"] = resoudre_licence(licence)[0]
 
     contexte = {
+        "peut_reprendre_source": gerer,
         "deplacement": deplacement, "deplacement_en_ligne": deplacement_en_ligne, "url_deplacement": url_deplacement, "url_voir_masquee": url_voir_masquee,
         "a_des_competences_masquees": a_des_competences_masquees,
         "inclure_competences_masquees": inclure_competences_masquees,

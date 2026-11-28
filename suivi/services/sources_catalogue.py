@@ -21,6 +21,12 @@ def cle_source_ajout(version, autre):
     return f"source-{version.source_id}"
 
 
+def sources_privees_classe(classe):
+    return {f"version-{v.pk}": (f"{v.source.titre} · {v.numero}", v, None)
+            for v in VersionReferentiel.objects.filter(source__classe_privee=classe, reprise_zip_seule=False)
+            .select_related("source").order_by("source__titre", "pk")}
+
+
 def sources_catalogue(utilisateur, classe, adoption):
     from .identites_grist import classes_grist_locales
 
@@ -29,7 +35,7 @@ def sources_catalogue(utilisateur, classe, adoption):
     sources = {}
     versions = {v.pk: v for v in choix_bases(classe.ecole, classe.annee_scolaire).versions}
     versions.update({v.pk: v for v in VersionReferentiel.objects.filter(
-        Q(source__classe_privee__isnull=True) | Q(source__classe_privee=classe), source__ecole=classe.ecole, contenu__origine="source_declaree"
+        Q(source__classe_privee__isnull=True) | Q(source__classe_privee=classe), source__ecole=classe.ecole, contenu__origine="source_declaree", reprise_zip_seule=False
     ).select_related("source").order_by("source__titre", "pk")})
     dernieres_distantes = {
         v.source_id: v.pk for v in sorted(versions.values(), key=lambda v: v.pk)

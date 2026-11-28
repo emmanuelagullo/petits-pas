@@ -83,6 +83,10 @@
     minuterie = setTimeout(() => actualiser(version), evenement.type === 'input' ? 250 : 0);
   }
 
+  document.addEventListener('htmx:afterSwap', evenement => {
+    if (evenement.target.matches('[data-lot-zip-applique]'))
+      rechercher({type: 'change', target: form.elements.q});
+  });
   form.elements.q.addEventListener('input', rechercher);
   form.addEventListener('change', evenement => {
     if (evenement.target instanceof HTMLSelectElement || ["inclure_masquees", "inclure_competences_masquees"].includes(evenement.target.name)) rechercher(evenement);
