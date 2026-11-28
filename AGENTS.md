@@ -85,6 +85,12 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   leur historique. Pour du code ou des ressources du socle, publier une nouvelle
   version immuable avant de pousser les consommateurs qui la requièrent. Une
   modification de documentation seule ne nécessite pas de nouveau wheel.
+- Pour une livraison Petits Pas, fournir un lien de téléchargement direct
+  et les commandes `git am /tmp/patches-petits-pas/<nom>.patch` dans l'ordre.
+  Préciser les migrations et les vérifications utiles. Pour une recette
+  locale, indiquer le profil `.envrc.demo` et les commandes de redémarrage
+  décrits dans CONTRIBUTING.md. L'initialisation des données fictives est
+  réservée à une nouvelle base, distincte des essais déjà saisis.
 - Livrer les patches par dépôt avec l'ordre d'application, de publication et de
   vérification. Maintenir cette carte et les AGENTS.md affectés cohérents. Annoncer
   à l'avance tout changement de profils d'installation ou de commandes de

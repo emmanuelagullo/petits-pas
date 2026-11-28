@@ -719,6 +719,11 @@ def paquets_referentiels(request, classe_pk=None):
                 cible = "de la classe" if import_classe else "de l’application" if attendu["global"] else "de l’école"
                 contexte["message"] = (f"Édition ajoutée au catalogue {cible}." if cree else
                                        f"Cette édition figure déjà dans le catalogue {cible}.")
+                if import_classe and not reprise and cree:
+                    contexte["zip_source_ajoutee"] = edition_importee.source_id
+                    contexte["zip_edition_ajoutee"] = edition_importee.numero if edition_importee.source.versions.filter(
+                        reprise_zip_seule=False,
+                    ).exclude(pk=edition_importee.pk).exists() else ""
                 if reprise:
                     contexte["lot_zip_applique"] = True
                     contexte["message"] = (f"Compétences ajoutées au référentiel de la classe : {ajouts}. "

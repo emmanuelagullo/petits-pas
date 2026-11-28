@@ -91,6 +91,62 @@ SQLite temporaire et exerce deux connexions concurrentes, la réinitialisation
 pendant calcul et le verrouillage. Le job Django GitLab le lance dans les deux
 profils de dépendances ; les tests ordinaires exercent aussi PostgreSQL.
 
+## Démonstration locale réutilisable
+
+Avec direnv, `.envrc` charge les dépendances Guix et, si présent,
+`.envrc.demo`. Ce fichier ignoré par Git est facultatif et propre au
+checkout. Exemple à créer pour une démonstration au port 8005 :
+
+```bash
+unset DJANGO_SETTINGS_MODULE DATABASE_URL CARNET_S3_BUCKET
+unset CARNET_ENVIRONNEMENT_ATELIER CARNET_SECRET_KEY
+unset CARNET_EMAIL_BACKEND CARNET_2FA_CLE CARNET_2FA_OBLIGATOIRE
+unset CARNET_2FA_DESACTIVE_POUR CARNET_2FA_DELAI_GRACE_JOURS
+
+pp_demo_dir="${XDG_STATE_HOME:-$HOME/.local/state}/petits-pas/demo"
+mkdir -p "$pp_demo_dir"
+if [[ ! -s "$pp_demo_dir/cle-django" ]]; then
+    (umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(50))' > "$pp_demo_dir/cle-django")
+fi
+CARNET_SECRET_KEY="$(cat "$pp_demo_dir/cle-django")"
+export CARNET_SECRET_KEY
+export CARNET_SQLITE_PATH="$pp_demo_dir/carnet.sqlite3"
+export CARNET_MEDIA_ROOT="$pp_demo_dir/media"
+export CARNET_STATIC_ROOT="$pp_demo_dir/staticfiles"
+export CARNET_DEBUG=1 CARNET_HOSTS=127.0.0.1,localhost
+export CARNET_ENVIRONNEMENT_EPHEMERE=oui CARNET_MODE_LOCAL=oui
+export CARNET_FORCER_HTTPS=non CARNET_EMAIL_DESACTIVE=oui CARNET_ANTIBRUTEFORCE=non
+export PORT=8005
+```
+
+Ne viser qu'un répertoire de données fictives. Utiliser un autre
+`pp_demo_dir` pour une autre série d'essais ou pour repartir du jeu de démo
+après une modification de celui-ci. Une base fictive déjà utilisée garde
+ses données lors d'un redémarrage.
+
+Après création ou modification du profil, exécuter `direnv allow`. Une
+seule fois, pour une base de démo neuve :
+
+```bash
+python3 manage.py migrate --noinput
+python3 manage.py preparer_demonstration
+```
+
+Pour appliquer une livraison et relancer la démo, garder le profil chargé
+et appliquer les patches dans l'ordre livré :
+
+```bash
+git am /tmp/patches-petits-pas/<nom-du-patch>.patch
+python3 manage.py migrate --noinput
+python3 manage.py runserver "127.0.0.1:$PORT"
+```
+
+Pour un lot sans migration, la commande `migrate` peut être omise. Avec
+`runserver` et `CARNET_DEBUG=1`, les fichiers statiques sont lus depuis les
+sources. Pour un essai local avec Gunicorn, lancer `collectstatic --noinput`
+avant Gunicorn. `start-render.sh` sert au démarrage sur une base jetable
+vide et lance toujours `preparer_demonstration`.
+
 ## Troisième hébergement : Forge Éducation
 
 Inria reste la référence ; GitHub et la Forge Éducation reçoivent les mêmes

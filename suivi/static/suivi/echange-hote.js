@@ -35,3 +35,25 @@ document.addEventListener('htmx:afterSwap', evenement => {
   rubrique.hidden = true;
   document.querySelector('[data-importer-zip]')?.focus({preventScroll: true});
 });
+
+document.documentElement.classList.add('verification-zip-automatique');
+
+document.addEventListener('change', evenement => {
+  const champ = evenement.target;
+  if (!champ.matches('[data-verifier-zip]') || !champ.files.length) return;
+  const formulaire = champ.form;
+  const etat = formulaire.querySelector('[data-etat-verification-zip]');
+  etat.textContent = 'Vérification du ZIP…';
+  etat.hidden = false;
+  formulaire.requestSubmit();
+});
+
+for (const nom of ['htmx:sendError', 'htmx:responseError', 'htmx:timeout']) {
+  document.addEventListener(nom, evenement => {
+    const formulaire = evenement.target;
+    const etat = formulaire.querySelector('[data-etat-verification-zip]');
+    if (!etat) return;
+    etat.textContent = 'Le ZIP n’a pas pu être vérifié. Réessayez.';
+    formulaire.querySelector('[data-verifier-zip-manuellement]').classList.add('verification-zip-reessayer');
+  });
+}

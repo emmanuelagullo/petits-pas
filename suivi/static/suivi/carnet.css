@@ -1392,3 +1392,7 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
 [data-reglage-licence]:has(select[name="mode"] option[value="licence"]:not(:checked)) .politique-licence-valeur { display: none; }
 
 .menu-competence-catalogue > .encadre[data-reglage-licence] { margin-block-start: .75rem; }
+
+.verification-zip-automatique [data-verifier-zip-manuellement]:not(.verification-zip-reessayer) {
+  display: none;
+}

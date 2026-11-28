@@ -302,7 +302,7 @@ class CataloguesReferentiels(Base):
             "action": "importer", "jeton": apercu.context["examen_echange"]["jeton"],
             "destination_zip": "catalogue",
         })
-        self.assertContains(confirmation, "Édition ajoutée au catalogue de la classe.")
+        self.assertContains(confirmation, "Référentiel ajouté")
         self.assertFalse(source.versions.get().reprise_zip_seule)
         actuel = contenu_adoption(adoption)
         self.assertEqual(len(actuel["competences"]), len(initial["competences"]) + 1)
@@ -330,7 +330,7 @@ class CataloguesReferentiels(Base):
             confirmation = self.client.post(url, {
                 "action": "importer", "jeton": page.context["examen_echange"]["jeton"],
             })
-            self.assertContains(confirmation, "Édition ajoutée au catalogue de la classe.")
+            self.assertContains(confirmation, "Référentiel ajouté" if numero == "1" else "Édition 2 disponible")
         source = SourceReferentiel.objects.get(identifiant_diffusion="catalogue-zip")
         ligne = next(l for g in confirmation.context["groupes"] for l in g["lignes"]
                      if l.get("version") and l["version"].source_id == source.pk)

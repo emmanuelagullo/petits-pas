@@ -23,6 +23,9 @@
 </details>
 {% endif %}
 </div>
+{% if examen_echange.zip_source_ajoutee and examen_echange.zip_source_ajoutee == ligne.version.source_id %}
+<p class="message" role="status">{% if examen_echange.zip_edition_ajoutee %}Édition {{ examen_echange.zip_edition_ajoutee }} disponible{% else %}Référentiel ajouté{% endif %}</p>
+{% endif %}
 {% if ligne.suivi %}{% if ligne.ajoutees or ligne.modifiees or ligne.retirees %}
 {% include "suivi/partiels/resume_ecarts_referentiel.html" with ajouts=ligne.ajoutees modifications=ligne.modifiees retraits=ligne.retirees only %}
 <details>

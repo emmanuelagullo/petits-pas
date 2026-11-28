@@ -343,7 +343,7 @@ class PartageGristPWA(Base):
         action = reverse("espace_grist_classe", args=[self.classe.pk]) + "?depuis=catalogues"
         grist = "https://grist.numerique.gouv.fr/o/docs/document-fictif"
         page = self.client.post(action, {"grist": grist})
-        self.assertContains(page, '<h1>Catalogues et partage</h1>', status_code=400)
+        self.assertRegex(page.content.decode(), r"<h1(?:\s[^>]*)?>Catalogues et partage</h1>")
         self.assertContains(page, 'id="espace-partage" open', status_code=400)
         self.assertContains(page, "Cochez cette case pour confirmer", status_code=400)
         self.assertContains(page, grist, status_code=400)

@@ -32,7 +32,6 @@
 </div>
 </details>
 </div>
-{% if examen_echange.import_zip_termine %}<p class="message" role="status">{{ examen_echange.message }}</p>{% endif %}
 {% elif groupe.lignes %}<h3>{% if groupe.espace %}Référentiels reçus{% else %}Référentiels du catalogue{% endif %}</h3>{% endif %}
 {% for ligne in groupe.lignes %}
 {% include "suivi/partiels/ligne_referentiel_catalogue.html" with indice_ligne=forloop.counter %}

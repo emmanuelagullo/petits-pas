@@ -33,7 +33,7 @@
 {% else %}
 <form method="post" action="{{ url_import_hote|default:request.get_full_path }}" enctype="multipart/form-data"
       hx-post="{{ url_import_hote|default:request.get_full_path }}" hx-encoding="multipart/form-data"
-      hx-target="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-select="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-swap="outerHTML">
+      hx-target="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-select="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-swap="outerHTML"{% if not jeton and not sans_base_zip %} hx-disabled-elt="find [data-verifier-zip]"{% endif %}>
 {% csrf_token %}
 {% if jeton %}
 <input type="hidden" name="jeton" value="{{ jeton }}">
@@ -67,6 +67,11 @@
 {% else %}
 <button class="bouton">Confirmer l’import</button>
 {% endif %}
+{% if url_recommencer_import %}
+<a class="bouton discret" href="{{ url_recommencer_import }}" hx-get="{{ url_recommencer_import }}"
+   hx-target="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-select="{{ cible_import_zip|default:'#etat-import-referentiel' }}"
+   hx-swap="outerHTML">Choisir un autre fichier</a>
+{% endif %}
 <a class="bouton discret" href="{{ url_annuler_import|default:retour_catalogues|default:retour_competences|default:retour_decouverte|default:request.get_full_path }}"{% if import_classe and not import_zip_catalogue and retour_competences %} data-replier-import{% elif url_import_hote %}{% if import_zip_catalogue %} data-annuler-zip-catalogue{% endif %} hx-get="{{ url_annuler_import|default:url_recommencer_import }}" hx-target="{{ cible_import_zip|default:'#etat-import-referentiel' }}" hx-swap="outerHTML" hx-select="{{ cible_import_zip|default:'#etat-import-referentiel' }}"{% endif %}>Annuler</a>
 {% elif sans_base_zip %}
 <p>Choisissez le référentiel de la classe pour y ajouter des compétences, ou importez le ZIP dans <a href="{% url 'suivis_referentiels_classe' classe.pk %}">Catalogues et partage</a>.</p>
@@ -76,9 +81,10 @@
 <select id="destination" name="destination"><option value="ecole">École</option><option value="application">Application</option></select></p>
 {% endif %}
 <label for="paquet">Importer un fichier ZIP</label>
-<input id="paquet" name="paquet" type="file" accept=".zip" required>
+<input id="paquet" name="paquet" type="file" accept=".zip" required data-verifier-zip>
 <input type="hidden" name="action" value="apercu">
-<button class="bouton">Examiner le fichier</button>
+<button class="bouton discret" data-verifier-zip-manuellement>Vérifier le ZIP</button>
+<p data-etat-verification-zip role="status" hidden></p>
 {% endif %}
 </form>
 {% endif %}

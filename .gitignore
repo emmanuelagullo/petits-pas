@@ -40,3 +40,6 @@ site/static/essais/
 
 # Rubriques copiées depuis CHANGELOG.org par preparer-site.sh
 /site/content/notes-versions/*.org
+
+# Profil local direnv, éventuellement porteur d’une clé de démo.
+/.envrc.demo
