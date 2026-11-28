@@ -40,7 +40,7 @@ def catalogue_classe(classe, utilisateur, *, reprises_ciblees=False):
         competences.extend(locale.competence for locale in disponibles)
     locales = {
         locale.competence_id: locale
-        for locale in CompetenceLocale.objects.filter(ecole=classe.ecole, competence_id__in=[c.pk for c in competences])
+        for locale in CompetenceLocale.objects.filter(ecole=classe.ecole, competence_id__in=[c.pk for c in competences]).select_related("classe_origine")
     }
     comptes = dict(observations_classe(classe).filter(competence_id__in=presentes).filter(
         Q(statut_lecture__in=[Observation.EN_COURS, Observation.REUSSI])

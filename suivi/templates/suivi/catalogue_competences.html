@@ -15,7 +15,7 @@
 <p>Référentiel de la classe · {% if adoption.version.contenu.origine == "etat_initial_repris" %}<strong>Historique</strong>{% else %}<strong>{{ adoption.version.source.titre }}</strong> · édition {{ adoption.version.numero }}{% endif %}</p>
 {% endif %}
 <div class="actions">
-{% if nouvelle_edition %}<a class="bouton discret" href="{% url 'referentiel_classe' classe.pk %}?edition={{ nouvelle_edition.pk }}#choisir-referentiel">Nouvelle édition disponible</a>{% endif %}
+{% if edition_examinable and peut_regler_referentiel %}<a class="bouton discret" href="{% url 'referentiel_classe' classe.pk %}?edition={{ nouvelle_edition.pk }}#choisir-referentiel">Examiner la nouvelle édition</a>{% elif nouvelle_edition %}<span class="aide">Nouvelle édition disponible</span>{% endif %}
 {% if peut_regler_referentiel %}
 {% if adoption %}
 <a class="bouton discret" href="{% url 'referentiel_classe' classe.pk %}">Réglages du référentiel</a>
@@ -71,11 +71,12 @@
   <summary class="bouton discret">Filtres</summary>
   <div class="groupes-filtres">
   <fieldset class="groupe-filtres"><legend>Référentiel et section</legend>
-  {% if sources %}
+  {% if sources or filtres_ajouts %}
   <div>
   <label for="source">Parcourir</label>
   <select id="source" name="source" aria-describedby="aide-referentiel-catalogue">
     <option value="">Compétences de la classe</option>
+    {% for cle, titre in filtres_ajouts %}<option value="{{ cle }}"{% if filtre_ajouts == cle %} selected{% endif %}>{{ titre }}</option>{% endfor %}
     {% for groupe_source, choix in groupes_sources %}
     <optgroup label="{{ groupe_source }}">
       {% for cle, titre, suivi in choix %}<option value="{{ cle }}"{% if source == cle %} selected{% endif %}>{{ titre }}{% if suivi %} · Nouveautés suivies{% endif %}</option>{% endfor %}

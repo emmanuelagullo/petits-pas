@@ -1,6 +1,6 @@
 {% extends "suivi/base.html" %}
 {% load navigation_suivi %}
-{% block titre %}{% if creation_directe %}Créer une compétence{% elif locale.suivi_libre %}Compétence suivie pour des élèves{% elif classe %}Compétences ajoutées au référentiel de la classe{% else %}Compétences ajoutées{% endif %} — {{ annee }}{% endblock %}
+{% block titre %}{% if creation_directe %}Créer une compétence{% elif locale.suivi_libre %}Compétence suivie pour des élèves{% elif classe %}Compétences ajoutées au référentiel de la classe{% else %}Compétences proposées aux classes{% endif %} — {{ annee }}{% endblock %}
 {% block contenu %}
 <div class="page-referentiel">
 {% firstof variante|yesno:"Créer une variante,," locale.suivi_libre|yesno:"Compétence suivie pour des élèves,," creation_directe|yesno:"Créer une compétence,," "Compétences ajoutées" as page_ariane %}
@@ -11,7 +11,7 @@
 {% endif %}
 {% if retour_suivi %}<p><a href="{{ retour_suivi }}">Revenir à la compétence</a></p>{% endif %}
 {% if retour_catalogue %}<p><a href="{{ retour_catalogue }}">Revenir aux compétences</a></p>{% endif %}
-<h1>{% if variante %}Créer une variante{% elif creation_directe %}Créer une compétence{% elif locale.suivi_libre %}Compétence suivie pour des élèves{% elif classe %}Compétences ajoutées au référentiel de la classe{% else %}Compétences ajoutées{% endif %}</h1>
+<h1>{% if variante %}Créer une variante{% elif creation_directe %}Créer une compétence{% elif locale.suivi_libre %}Compétence suivie pour des élèves{% elif classe %}Compétences ajoutées au référentiel de la classe{% else %}Compétences proposées aux classes{% endif %}</h1>
 {% if variante %}<p>Compétence d’origine · <strong>{{ variante.libelle }}</strong></p>
 <p>La variante sera ajoutée à la classe avec son propre suivi. Les observations déjà enregistrées restent sur la compétence d’origine.</p>
 {% elif creation_directe %}<p>La compétence sera disponible pour toute la classe. Aucune réussite n’est attribuée automatiquement.</p>
@@ -115,7 +115,7 @@
 {% if ligne.retenu %}<p>Retenue dans cette classe.</p>{% endif %}{% if ligne.propose %}<p>Proposée à l'école pour {{ annee }}.</p>{% endif %}
 {% if ligne.adaptable %}<a href="{{ ligne.url }}">Libellé et visibilité</a>{% endif %}
 {% if ouvert %}{% if classe and not ligne.retenu %}<form method="post">{% csrf_token %}<input type="hidden" name="jeton" value="{{ jeton }}"><input type="hidden" name="action" value="reprendre"><input type="hidden" name="locale" value="{{ ligne.locale.pk }}"><button class="bouton discret" type="submit"{% if not jeton %} disabled{% endif %}>Reprendre dans cette classe</button></form>{% endif %}
-{% if direction and not ligne.propose %}<form method="post">{% csrf_token %}<input type="hidden" name="jeton" value="{{ jeton }}"><input type="hidden" name="action" value="proposer"><input type="hidden" name="locale" value="{{ ligne.locale.pk }}"><button class="bouton discret" type="submit"{% if not jeton %} disabled{% endif %}>Proposer à l'école pour cette année</button></form>{% endif %}{% endif %}
+{% if direction and not ligne.propose %}<form method="post">{% csrf_token %}<input type="hidden" name="jeton" value="{{ jeton }}"><input type="hidden" name="action" value="proposer"><input type="hidden" name="locale" value="{{ ligne.locale.pk }}"><button class="bouton discret" type="submit"{% if not jeton %} disabled{% endif %}>Proposer aux classes</button></form>{% endif %}{% endif %}
 </div></li>{% empty %}<li>Aucun ajout disponible pour le moment.</li>{% endfor %}</ul>
 {% endif %}
 {% endif %}

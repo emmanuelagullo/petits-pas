@@ -78,13 +78,14 @@ class CreationBaseClasse(Base):
         self.assertEqual(self.client.get(url, {"edition": self.b.pk}).context["edition"], self.b)
 
         reglages = reverse("referentiel_classe", args=[self.classe.pk])
-        self.assertContains(self.client.get(reglages), "Importer dans le catalogue de l’école")
+        self.assertNotContains(self.client.get(reglages), "Importer dans le catalogue de l’école")
         self.client.force_login(self.enseignant)
         page = self.client.get(reglages)
-        self.assertContains(page, "Exporter le référentiel de la classe")
-        self.assertContains(page, "?export=1#partager-competences")
-        self.assertContains(page, "Proposer au catalogue de l’école")
-        self.assertNotContains(page, "#import-referentiel")
+        self.assertNotContains(page, "Exporter le référentiel de la classe")
+        self.assertNotContains(page, "Proposer au catalogue de l’école")
+        catalogues = reverse("suivis_referentiels_classe", args=[self.classe.pk])
+        self.assertContains(self.client.get(catalogues), "Mes propositions à l’école")
+        self.assertNotContains(self.client.get(catalogues), "Importer dans le catalogue de l’école")
         page = self.client.get(reverse("paquets_referentiels_classe", args=[self.classe.pk]))
         self.assertContains(page, ">Partager le référentiel de la classe</h1>")
         self.assertContains(page, '<section id="export-referentiel"')
@@ -136,7 +137,7 @@ class CreationBaseClasse(Base):
         self.client.force_login(self.direction)
         self.assertEqual(deleguer(True).status_code, 302)
         self.client.force_login(self.enseignant)
-        self.assertContains(self.client.get(reverse("referentiel_classe", args=[self.classe.pk])),
+        self.assertContains(self.client.get(reverse("suivis_referentiels_classe", args=[self.classe.pk])),
                             "Importer dans le catalogue de l’école")
         self.assertEqual(self.client.get(reverse("paquets_referentiels_ecole")).status_code, 403)
         self.assertEqual(examiner("application").status_code, 403)

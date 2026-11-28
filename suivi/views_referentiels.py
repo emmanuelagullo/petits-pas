@@ -83,9 +83,13 @@ def choisir_base_classe(request, classe_pk):
             # indique ce qui vient d'être reçu, sans inventer un ordre éditorial.
             cible = max((v.pk for v in choix.versions if v.source_id == actuelle.version.source_id
                          and v.pk > actuelle.version_id), default=None)
-        if cible is not None and cible != actuelle.version_id:
-            apercu, jeton = preparer_choix_classe(request, classe, actuelle, cible)
+        version_cible = next((v for v in choix.versions if v.pk == cible), None)
+        if version_cible and cible != actuelle.version_id:
+            from .services.apercu_mises_a_jour import edition_continue_suivi
+
             selection_id = cible
+            if edition_continue_suivi(actuelle, version_cible):
+                apercu, jeton = preparer_choix_classe(request, classe, actuelle, cible)
     from .services.garde_fous_referentiels import permissions
     confirmation_form = ConfirmationReferentielForm(renforcee=bool(apercu and apercu["garde"]["niveau"] != "info"))
     peut_voir_catalogue = autorise(request.user, VOIR_SUIVI, classe)
@@ -95,6 +99,7 @@ def choisir_base_classe(request, classe_pk):
         "peut_importer_ecole": autorise(request.user, IMPORTER_REFERENTIEL_ECOLE, classe),
         "peut_proposer_referentiel": classe.etat == classe.ACTIVE,
         "permission": permissions(ecole, classe.annee_scolaire, classe), "confirmation_form": confirmation_form,
+        "apercu_avance": bool(apercu and actuelle and not (apercu["mise_a_jour"] or {}).get("continue_suivi")),
         "actuelle": actuelle, "edition_demandee": edition_demandee, "peut_regler_phrases": autorise(request.user, MODIFIER_ETAT, classe), "peut_voir_catalogue": peut_voir_catalogue, "ariane": ariane, "selection_id": selection_id, "apercu": apercu, "jeton": jeton, "erreur": erreur}, status=400 if erreur else 200)
 
 
@@ -281,8 +286,19 @@ def adapter_competences(request, classe_pk=None, competence_pk=None):
     contexte = {"classe": classe, "annee": annee, "bases": [v for v, _ in bases], "version": version,
                 "clos": clos, "hors_base": hors_base, "index_url": index_url + suffixe}
     retour_catalogue = retour_competences(request, classe) if classe and competence_pk else ""
+    if hors_base and competence_pk and not retour_catalogue:
+        from urllib.parse import urlsplit
+
+        try:
+            retour = urlsplit(request.GET.get("retour_historique", "")[:2000])
+        except ValueError:
+            retour = urlsplit("")
+        if not retour.scheme and not retour.netloc and retour.path == reverse("consulter_referentiels_classe", args=[classe.pk]):
+            retour_catalogue = retour.geturl()
+            contexte["ariane"] = [*chemin_reglages_referentiel(classe, catalogue=True), ("Consulter les référentiels", retour_catalogue)]
     if retour_catalogue:
-        contexte.update(retour_catalogue=retour_catalogue, ariane=chemin_retour_competences(classe, retour_catalogue))
+        contexte.setdefault("ariane", chemin_retour_competences(classe, retour_catalogue))
+        contexte["retour_catalogue"] = retour_catalogue
     if not competence_pk:
         if request.method == "POST":
             raise Http404
@@ -381,6 +397,18 @@ def consulter_referentiels(request, classe_pk=None):
     if mode not in ("source", "classe") or (mode == "classe" and not adoption):
         raise Http404
     lignes = lignes_consultation(version, adoption) if version else []
+    actuelle = adoption_courante(classe) if classe else None
+    if (adoption and actuelle and not actuelle.clos and not adoption.courante
+            and autorise(request.user, GERER_REFERENTIEL_CLASSE, classe)):
+        from .referentiels import contenu_origine
+
+        ids = {c["id"] for c in contenu_origine(adoption).get("competences", [])}
+        for ligne in lignes:
+            if ligne.get("id") in ids:
+                ligne["modifier"] = lien(
+                    "adaptation_competence_classe", classe.pk, ligne["id"], version=version_id,
+                    retour_historique=request.get_full_path() + f"#historique-c{ligne['id']}",
+                )
     total = len(lignes)
     domaines = list(dict.fromkeys(c["domaine"] for c in lignes))
     recherche = request.GET.get("q", "").strip()[:300]

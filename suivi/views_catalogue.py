@@ -17,7 +17,7 @@ from .consultation_referentiels import cle_recherche_libelle, recherche_par_rubr
 from .contexte_ecole import ecole_courante
 from .forms_suivi_libre import PorteeCatalogueForm
 from .gestion_catalogue import changer_visibilite, deplacer
-from .models import AdaptationCompetence, Competence
+from .models import AdaptationCompetence, Competence, DisponibiliteCompetenceLocale
 from .navigation import ancrer_competence, chemin_classe, chemin_retour_competences, lien, retour_competences
 from .referentiels import adoption_courante, contenu_adoption, contenu_origine
 from .rubriques import contenu_classement, regrouper_rubriques_saisie, rubriques_masquees, rubriques_saisissables
@@ -177,6 +177,14 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     classe = charger_classe_autorisee(request.user, pk, VOIR_SUIVI, ecole=ecole_courante(request))
     route = "choisir_competence" if saisie_collective else "catalogue_competences"
     source = request.GET.get("source", "")[:40]
+    filtres_ajouts = {
+        "ajouts-classe": "Ajouts au référentiel de la classe",
+        "propositions-ecole": "Compétences proposées par l’école",
+        "ajouts-autres-classes": "Ajouts d’autres classes que vous gérez",
+    }
+    filtre_ajouts = source if source in filtres_ajouts and not saisie_collective else ""
+    if filtre_ajouts:
+        source = ""
     if request.GET.get("selection"):
         return choix_portee(request, classe, source, request.GET["selection"][:120])
     recherche_initiale = retour_competences(request, classe, "recherche_initiale")
@@ -190,7 +198,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         return changer_visibilite(request, classe, retour_gestion)
     if request.method == "POST" and not deplacement:
         action = request.POST.get("action")
-        if action not in ("ajouter_au_suivi", "ajouter_depuis_source"):
+        if action not in ("ajouter_au_suivi", "ajouter_depuis_source", "ajouter_proposition"):
             raise PermissionDenied
         try:
             adoption_attendue = int(request.POST.get("adoption", ""))
@@ -198,6 +206,15 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                 competence = ajouter_depuis_source(utilisateur=request.user, classe=classe, source=source,
                     reference=request.POST.get("reference", ""), adoption_attendue=adoption_attendue)
                 competence_id = competence.pk
+            elif action == "ajouter_proposition":
+                from django.shortcuts import get_object_or_404
+
+                locale = get_object_or_404(catalogue_reprises(
+                    utilisateur=request.user, ecole=classe.ecole, annee=classe.annee_scolaire, classe=classe,
+                ), pk=int(request.POST.get("locale", "")))
+                reprendre_ajout(utilisateur=request.user, ecole=classe.ecole, annee=classe.annee_scolaire,
+                                classe=classe, locale=locale, adoption_attendue=adoption_attendue)
+                competence_id = locale.competence_id
             else:
                 competence_id = int(request.POST.get("competence", ""))
                 ajouter_au_suivi(utilisateur=request.user, classe=classe,
@@ -209,7 +226,10 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             messages.error(request, " ".join(cause.messages))
         else:
             messages.success(request, "Compétence ajoutée au suivi de la classe.")
-            retour = lien(route, classe.pk, ancre=f"c{competence_id}", **criteres_catalogue(request))
+            criteres = criteres_catalogue(request)
+            if action == "ajouter_proposition" and filtre_ajouts:
+                criteres.update(source="ajouts-classe", domaine="", sous_domaine="")
+            retour = lien(route, classe.pk, ancre=f"c{competence_id}", **criteres)
             if saisie_collective:
                 return redirect(lien("saisie_competence", classe.pk, competence_id,
                     filtre=request.GET.get("niveau") or "tous", retour=retour))
@@ -274,6 +294,24 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             or ligne["domaine_affiche_id"] in domaines_masques or ligne["sous_domaine_affiche_id"] in groupes_masques)
     a_des_competences_masquees = any(l["competence_masquee"] for l in lignes)
     presentes = {l["competence"].pk: l for l in lignes if not l["disponible"]}
+    ajoutes = {c["id"] for c in contenu_adoption(adoption)["competences"]} - {
+        c["id"] for c in contenu_origine(adoption)["competences"]
+    } if adoption and filtre_ajouts == "ajouts-classe" else set()
+    proposes = set(DisponibiliteCompetenceLocale.objects.filter(
+        locale__ecole=classe.ecole, classe__isnull=True, annee_scolaire=classe.annee_scolaire,
+    ).values_list("locale_id", flat=True)) if gerer else set()
+    for ligne in lignes:
+        locale = ligne["locale"]
+        if not locale or not ligne["disponible"] or locale.suivi_libre:
+            continue
+        ligne["proposee_ecole"] = locale.pk in proposes
+        ligne["ajout_proposition"] = gerer and not saisie_collective and not depuis_ajout
+    if filtre_ajouts == "ajouts-classe":
+        lignes = [l for l in lignes if l["competence"].pk in ajoutes and l["portee"] != "cible"]
+    elif filtre_ajouts:
+        lignes = [l for l in lignes if l.get("ajout_proposition")
+                  and (l["proposee_ecole"] if filtre_ajouts == "propositions-ecole" else
+                       l["locale"].classe_origine_id and l["locale"].classe_origine_id != classe.pk)]
     catalogue_avant_masquage = lignes
     if not inclure_competences_masquees:
         lignes = [l for l in lignes if not l["competence_masquee"] or l["locale"] and not l["locale"].suivi_libre]
@@ -438,7 +476,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             if sous:
                 creation["sous_domaine"] = sous["id"]
     selections = (
-        ("source", sources[source][0] if source else ""),
+        ("source", sources[source][0] if source else filtres_ajouts.get(filtre_ajouts, "")),
         ("niveau", SECTIONS.get(niveau, "")),
         ("domaine", domaine), ("sous_domaine", sous_domaine),
         ("inclure_masquees", "Rubriques masquées incluses" if inclure_masquees else ""),
@@ -532,7 +570,10 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                 licence, _ = droits_competence(version_affichee.contenu, ligne["competence"])
                 ligne["licence_affichee"] = resoudre_licence(licence)[0]
 
+    from .services.apercu_mises_a_jour import edition_continue_suivi
+
     contexte = {
+        "edition_examinable": bool(nouveaux and edition_continue_suivi(adoption, nouveaux)),
         "peut_reprendre_source": gerer,
         "deplacement": deplacement, "deplacement_en_ligne": deplacement_en_ligne, "url_deplacement": url_deplacement, "url_voir_masquee": url_voir_masquee,
         "a_des_competences_masquees": a_des_competences_masquees,
@@ -550,6 +591,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         "q": q, "niveau": niveau, "domaine": domaine,
         "domaines": domaines, "groupes": groupes, "sous_domaine": sous_domaine,
         "source": source, "sources": sources,
+        "filtre_ajouts": filtre_ajouts, "filtres_ajouts": list(filtres_ajouts.items()) if gerer and not saisie_collective and not depuis_ajout else [],
         "source_partageable": bool(source and (autre and not autre.clos or version and version.contenu.get("origine") == "source_declaree")),
         "groupes_sources": [(nom, groupes_sources[nom]) for nom in sorted(
             groupes_sources, key=lambda nom: ordre_provenance(provenances[nom]),

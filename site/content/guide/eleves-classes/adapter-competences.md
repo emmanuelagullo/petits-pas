@@ -6,19 +6,20 @@ categorie = "eleves-classes"
 publics = ["responsable", "direction"]
 intentions = ["compétence", "libellé", "renommer", "masquer", "démasquer", "référentiel", "origine"]
 prerequis = "Vous êtes responsable de la classe ou direction de l’école. Une base a été choisie pour la classe."
-depart = "Compétences → Réglages du référentiel → Libellés et compétences masquées, ou Référentiels de l’école → Libellés et compétences masquées"
+depart = "Compétences → Modifier, ou Référentiels de l’école → Libellés et compétences masquées"
 statut = "disponible"
 +++
 
 ## Étapes
 
-1. Dans **Réglages du référentiel**, ouvrir **Libellés et compétences masquées**.
-   La direction peut aussi ouvrir ce bouton dans **Référentiels de l’école**,
-   après avoir vérifié l’année scolaire.
-2. La liste présente la base actuelle, y compris ses compétences masquées.
-   Cliquer sur une compétence. Pour consulter une ancienne base, ouvrir
-   **Voir les bases précédemment utilisées cette année ?** et la sélectionner.
-   Cela ne change pas la base des prochaines saisies.
+1. Dans **Compétences**, chercher la compétence et cliquer sur **Modifier**.
+   Pour retrouver une compétence retirée du suivi, ouvrir **Filtres** et cocher
+   **Inclure les compétences retirées du suivi**.
+2. Pour une ancienne base, ouvrir **Consulter les référentiels** depuis
+   **Réglages du référentiel**, choisir la base et la **Présentation de la
+   classe**, puis **Modifier le libellé** sur la compétence. La direction
+   peut aussi adapter les propositions communes depuis **Référentiels de
+   l’école → Libellés et compétences masquées**, pour l’année choisie.
 3. Pour reformuler, choisir **Utiliser mon libellé** : la zone de texte
    devient active. Corriger ou préciser le texte de cette compétence. **Origine et libellé fourni**
    permet de retrouver le texte de la source.

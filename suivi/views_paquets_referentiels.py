@@ -504,7 +504,7 @@ def paquets_referentiels(request, classe_pk=None):
             "catalogue_competences", classe.pk, ancre="actions-referentiel-classe" if import_classe else "partager-competences",
         )
     if classe and request.GET.get("depuis") == "reglages":
-        contexte["retour_reglages"] = lien("referentiel_classe", classe.pk, ancre="importer-partager")
+        contexte["retour_reglages"] = lien("referentiel_classe", classe.pk)
     if classe and request.GET.get("depuis") == "espace":
         contexte["retour_espace"] = lien("suivis_referentiels_classe", classe.pk, espace=1, ancre="espace-partage")
     if classe and peut_gerer_ecole and request.GET.get("depuis") == "export-ecole":

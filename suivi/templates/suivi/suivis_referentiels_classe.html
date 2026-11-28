@@ -4,7 +4,31 @@
 {% block contenu %}
 <div class="page-referentiel">
 {% ariane_referentiel "Catalogues et partage" classe classe.annee_scolaire parcours="competences" %}
-<h1>Catalogues et partage</h1>
+{% if classe_active or import_ecole_delegue %}
+<div data-barre-filtres data-barre-catalogue>
+<h1 class="actions-referentiel-visibles">Catalogues et partage</h1>
+<details class="menu-competence-catalogue" data-panneau-filtre>
+<summary class="bouton bouton-depliant discret" aria-label="Autres actions sur les catalogues">⋯</summary>
+<div class="actions">
+{% if classe_active %}<a class="bouton discret" href="{% url 'proposer_referentiel_classe' classe.pk %}">Mes propositions à l’école</a>{% endif %}
+{% if export_sans_competences %}<a class="bouton discret" href="{% url 'paquets_referentiels_classe' classe.pk %}?interface=export-classe&amp;volet=exporter&amp;depuis=export-ecole#export-referentiel">Exporter le référentiel de la classe</a>{% endif %}
+{% if import_ecole_delegue %}
+{% url 'paquets_referentiels_classe' classe.pk as echange_ecole %}
+{% with url=echange_ecole|add:"?interface=competences&volet=importer&depuis=competences" %}
+<a class="bouton discret" href="{{ url }}#import-referentiel" hx-get="{{ url }}" hx-target="#contenu-import-classe"
+   data-ouvrir-rubrique="import-referentiel">Importer dans le catalogue de l’école</a>
+{% endwith %}
+{% endif %}
+</div>
+{% if import_ecole_delegue %}
+<details class="encadre" id="import-referentiel" hidden>
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Importer dans le catalogue de l’école" niveau_titre=2 only %}
+<div id="contenu-import-classe" aria-live="polite"></div>
+</details>
+{% endif %}
+</details>
+</div>
+{% else %}<h1>Catalogues et partage</h1>{% endif %}
 <p>{{ classe.libelle_avec_annee }}</p>
 {% if examen_echange and not examen_echange.import_zip_catalogue %}
 <section id="examen-edition" class="encadre" aria-label="Examen de l’édition" data-examen-catalogue>
@@ -13,7 +37,8 @@
 {% endif %}
 {% if adoption %}
 <p><strong>Référentiel utilisé par la classe</strong> · {% if adoption.version.contenu.origine == "etat_initial_repris" %}Référentiel historique{% else %}{{ adoption.version.source.titre }} · édition {{ adoption.version.numero }}{% endif %}
-{% if nouvelle_edition %}<a class="bouton discret" href="{% url 'referentiel_classe' classe.pk %}">Nouvelle édition disponible</a>{% endif %}</p>
+{% if examiner_nouvelle_edition %}<span class="aide"> · Nouvelle édition disponible</span> <a class="bouton discret" href="{{ examiner_nouvelle_edition }}">Examiner la nouvelle édition</a>
+{% elif nouvelle_edition %}<span class="aide"> · Nouvelle édition disponible</span>{% endif %}</p>
 {% endif %}
 <section id="decouvrir-referentiels" aria-label="Catalogues et provenances">
 {% for groupe in groupes %}

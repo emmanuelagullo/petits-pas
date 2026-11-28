@@ -6,7 +6,7 @@ categorie = "eleves-classes"
 publics = ["responsable", "direction"]
 intentions = ["compétence", "ajout", "créer", "reprendre", "référentiel", "rentrée"]
 prerequis = "Vous êtes responsable de la classe ou direction de l’école. La classe possède une base et ses choix sont ouverts."
-depart = "Classe → Compétences, ou Référentiels de l’école → Compétences ajoutées"
+depart = "Classe → Compétences, ou Référentiels de l’école → Compétences proposées aux classes"
 statut = "disponible"
 +++
 
@@ -14,8 +14,9 @@ statut = "disponible"
 
 1. Ouvrir **Compétences** dans la classe et taper quelques mots du libellé.
    Ouvrir **Filtres** pour préciser la section, le domaine ou le sous-domaine.
-   Si **Source** est proposée, vous pouvez consulter un autre référentiel
-   autorisé ou les compétences d’une autre classe accessible.
+   Dans **Parcourir**, choisissez les ajouts déjà faits à votre référentiel,
+   les propositions de l’école, les ajouts des autres classes que vous
+   gérez ou un référentiel disponible.
 2. Sur un résultat, **Voir le suivi** ouvre la liste des élèves de cette
    compétence. **Ajouter au suivi**, quand il est proposé, permet de choisir
    les élèves concernés. **Ajouter cette compétence à la classe**, quand il
@@ -32,7 +33,7 @@ statut = "disponible"
 
 Créer dans une classe retient l’ajout uniquement dans cette classe annuelle.
 Créer pour l’école le propose aux classes de cette année : chacune choisit de
-le reprendre. La direction peut aussi **Proposer à l’école pour cette année**
+le reprendre. La direction peut aussi **Proposer aux classes**
 un ajout créé par une classe. Cette proposition conserve son identité et son
 origine ; elle ne l’ajoute automatiquement à aucune autre classe.
 
@@ -91,7 +92,7 @@ de l’école ne modifient plus ce carnet.
   choisir une. Si la base ou les choix ont changé, reconsulter la page avant
   d’enregistrer.
 - Pour proposer un ancien ajout de l’école à la rentrée, la direction consulte
-  la nouvelle année et clique sur **Proposer à l’école pour cette année**.
+  la nouvelle année et clique sur **Proposer aux classes**.
   Les responsables peuvent aussi reprendre leurs ajouts précédents lorsqu’ils
   gèrent encore le référentiel de la classe qui les utilisait.
 

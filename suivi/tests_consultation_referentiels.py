@@ -88,7 +88,7 @@ class ConsultationReferentiels(Base):
         self.assertContains(page, 'class="operations-avancees"')
         self.assertNotContains(page, 'class="operations-avancees" open')
         self.assertContains(page, "Consulter les référentiels")
-        self.assertContains(page, "Libellés et compétences masquées")
+        self.assertNotContains(page, "Libellés et compétences masquées")
 
 
 class RechercheApprentissages(SimpleTestCase):

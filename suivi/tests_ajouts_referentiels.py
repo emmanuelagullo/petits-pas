@@ -305,6 +305,20 @@ class AjoutsLocaux(Base):
         self.assertEqual(locale.competence.icone, "")
         self.assertFalse(locale.competence.formulations.exists())
 
+    def test_proposition_ecole_retrouvee_puis_ajoutee_depuis_competences(self):
+        locale = self.creer(classe=False)
+        adoption = AdoptionReferentiel.objects.get(classe=self.classe, courante=True)
+        url = reverse("catalogue_competences", args=[self.classe.pk])
+        page = self.client.get(url, {"source": "propositions-ecole"})
+        self.assertContains(page, "Proposée par l’école")
+        self.assertContains(page, "Ajouter cette compétence à la classe")
+        reponse = self.client.post(url + "?source=propositions-ecole", {
+            "action": "ajouter_proposition", "adoption": adoption.pk, "locale": locale.pk,
+        }, follow=True)
+        self.assertContains(reponse, locale.competence.libelle)
+        self.assertTrue(locale.disponibilites.filter(classe=self.classe).exists())
+        self.assertFalse(Observation.objects.exists())
+
     def test_proposition_ne_pousse_pas_aux_classes_et_reprise_est_idempotente(self):
         locale = self.creer(classe=False)
         adoption = AdoptionReferentiel.objects.get(classe=self.classe, courante=True)

@@ -455,6 +455,33 @@ class MisesAJour(Base):
         self.assertEqual(effective["libelle"], "Mon texte fictif")
         self.assertFalse(effective["active"])
 
+    def test_consultation_ancienne_base_relance_adaptation_avec_retour(self):
+        ancienne, nouvelle = self.preparer()
+        self.adopter(nouvelle)
+        url = reverse("consulter_referentiels_classe", args=[self.classe.pk])
+        page = self.client.get(url, {"version": ancienne.version_id, "lecture": "classe"})
+        self.assertContains(page, "Modifier le libellé")
+        ligne = page.context["page"].object_list[0]
+        fiche = self.client.get(ligne["modifier"])
+        self.assertContains(fiche, "hors de la base actuelle")
+        self.assertIn(f"#historique-c{ligne['id']}", fiche.context["retour_catalogue"])
+
+    def test_retrait_reste_dans_le_parcours_avance(self):
+        ancienne, nouvelle = self.preparer(retirer=True)
+        modifier_etat(utilisateur=self.enseignant, eleve=self.eleve,
+                      competence=ancienne.usages.get().competence, statut="reussi")
+        for route in ("catalogue_competences", "suivis_referentiels_classe"):
+            page = self.client.get(reverse(route, args=[self.classe.pk]))
+            self.assertContains(page, "Nouvelle édition disponible")
+            self.assertNotContains(page, "Examiner la nouvelle édition")
+        url = reverse("referentiel_classe", args=[self.classe.pk])
+        page = self.client.get(url, {"edition": nouvelle.pk})
+        self.assertIsNone(page.context["apercu"])
+        page = self.client.post(url, {"action": "apercu", "version": nouvelle.pk})
+        self.assertTrue(page.context["apercu_avance"])
+        self.assertEqual(page.context["apercu"]["garde"]["niveau"], "rouge")
+        self.assertContains(page, "Cette classe a déjà des saisies")
+
     def test_retrait_et_nouveau_sens_conservent_ancien_etat(self):
         ancienne, nouvelle = self.preparer(retirer=True)
         competence = ancienne.usages.get().competence

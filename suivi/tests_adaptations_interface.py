@@ -42,7 +42,12 @@ class AdaptationsInterface(Base):
         page = self.client.get(reverse("adaptations_classe", args=[self.classe.pk]))
         self.assertContains(page, "Je dis mon prénom")
         self.assertContains(page, "masquée")
-        self.assertContains(self.client.get(reverse("referentiel_classe", args=[self.classe.pk])), "Libellés et compétences masquées")
+        self.assertNotContains(self.client.get(reverse("referentiel_classe", args=[self.classe.pk])), "Libellés et compétences masquées")
+        catalogue = self.client.get(reverse("catalogue_competences", args=[self.classe.pk]), {
+            "inclure_competences_masquees": "1",
+        })
+        self.assertContains(catalogue, "Je dis mon prénom")
+        self.assertContains(catalogue, "Remettre dans le suivi")
 
     def test_libelle_fidele_affiche_partout_sans_recrire_observations(self):
         self.assertNotContains(self.page(), 'name="meme_sens"')

@@ -66,6 +66,19 @@ def comparer_documents(avant, apres):
     }
 
 
+def continuite_definitions(avant, apres):
+    return avant.keys() <= apres.keys() and all(
+        ancien["niveau"] == apres[identite]["niveau"] for identite, ancien in avant.items()
+    )
+
+
+def edition_continue_suivi(actuelle, version):
+    return bool(actuelle and not actuelle.clos and actuelle.version.source_id == version.source_id
+                and version.contenu.get("origine") == "source_declaree"
+                and continuite_definitions(definitions_document(actuelle.version.contenu),
+                                           definitions_document(version.contenu)))
+
+
 def apercu_mise_a_jour(classe, actuelle, version):
     if not actuelle or actuelle.version_id == version.pk or actuelle.version.source_id != version.source_id:
         return None
@@ -176,15 +189,9 @@ def apercu_mise_a_jour(classe, actuelle, version):
                     "choix_libelle": choix_libelle, "choix_phrases": choix_phrases,
                     "choix_illustration": choix_illustration,
                     "filtres": " ".join(d["cle"] for d in details), "details": details})
-    # Un retrait ou un changement de section peut changer les possibilités de
-    # saisie. Garder le garde-fou renforcé dans ces cas.
-    continue_suivi = avant.keys() <= apres.keys() and all(
-        ancien["niveau"] == apres[identite]["niveau"]
-        for identite, ancien in avant.items()
-    )
     return {"modifiees": modifiees, "adaptations": conservees,
         "phrases_reprenables": phrases_reprenables, "illustrations_reprenables": illustrations_reprenables,
-        "continue_suivi": continue_suivi, "libelles_reprenables": libelles_reprenables,
+        "continue_suivi": continuite_definitions(avant, apres), "libelles_reprenables": libelles_reprenables,
         "ajoutees": [c["libelle"] for i, c in apres.items() if i not in avant],
         "retirees": [c["libelle"] for i, c in avant.items() if i not in apres],
         "empreinte_adaptations": empreinte}

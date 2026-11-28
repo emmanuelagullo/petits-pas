@@ -425,6 +425,8 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
     from .identites_referentiels import est_uuid_portable
 
     divergences = {}
+    from .services.apercu_mises_a_jour import edition_continue_suivi
+
     lignes = []
     for reference, ligne in disponibles.items():
         version, autre = ligne["version"], ligne["autre"]
@@ -457,12 +459,13 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
         modifiees = [c["libelle"] for ref, c in etat.items() if ref in avant and c != avant[ref]]
         lire = (lien("catalogue_competences", classe.pk, source=ligne["cle"]) if not courant
                 else lien("catalogue_competences", classe.pk))
+        nouvelle_edition = courant and not adoption.clos and version.pk > adoption.version_id and version.pk in autorisees
         adopter = (lien("referentiel_classe", classe.pk, edition=version.pk, ancre="choisir-referentiel")
-                    if courant and version.pk != adoption.version_id and version.pk in autorisees else "")
+                    if nouvelle_edition and edition_continue_suivi(adoption, version) else "")
         lignes.append({**ligne, "titre": adoption.version.source.titre if courant else ligne["titre"],
                        "reference": reference, "suivi": suivi, "empreinte": empreinte,
                        "ajoutees": ajoutees, "retirees": retirees, "modifiees": modifiees,
-                       "lire": lire, "adopter": adopter, "courant": courant,
+                       "lire": lire, "adopter": adopter, "courant": courant, "nouvelle_edition": nouvelle_edition,
                        "ecartee": reference in classe.sources_ajout_ecartees})
         if reference == cible and action in {"suivre", "marquer-vu"}:
             if action == "marquer-vu" and (not suivi or empreinte != request.POST.get("empreinte")):
@@ -744,7 +747,12 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
                    "url_catalogues": lien("suivis_referentiels_classe", classe.pk),
                    "lignes": [ligne for ligne in lignes if ligne["suivi"]],
                    "adoption": adoption, "a_des_suivis": bool(suivis),
-                   "nouvelle_edition": any(l["adopter"] for l in lignes),
+                   "nouvelle_edition": any(l["nouvelle_edition"] for l in lignes),
+                   "examiner_nouvelle_edition": next((l["adopter"] for l in lignes if l["adopter"]), ""),
+                   "export_sans_competences": bool(adoption and not adoption.clos and classe.etat == classe.ACTIVE
+                                                    and not autorise(request.user, VOIR_SUIVI, classe)),
+                   "import_ecole_delegue": autorise(request.user, IMPORTER_REFERENTIEL_ECOLE, classe)
+                       and not autorise(request.user, GERER_REFERENTIEL_ECOLE, ecole),
                    "arbitrages": arbitrages, "decisions": decisions, "historique_auto": historique_auto,
                    "resume_decisions": resume_decisions,
                    "divergences": [l for l in divergences.values() if len({c["signature"] for c in l}) > 1],

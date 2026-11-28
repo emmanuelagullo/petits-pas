@@ -8,25 +8,18 @@
 {% if actuelle %}<p>Base actuelle : <strong>{{ actuelle.version.source.titre }}</strong> — version {{ actuelle.version.numero }}.</p>{% if actuelle.selection_manuelle %}<p>Suivi construit compétence par compétence.{% if peut_voir_catalogue %} <a href="{% url 'catalogue_competences' classe.pk %}">Ouvrir le catalogue</a>.{% endif %}</p>{% endif %}{% if actuelle.initialisee_depuis_ecole %}<p>Cette base a été préparée depuis la proposition de l’école lors de la création de la classe. Elle reste conservée si l’école change ensuite sa proposition.</p>{% endif %}{% endif %}
 <p>Adaptez les compétences à votre classe tout en conservant leur suivi. Les réglages courants ci-dessous complètent la base actuelle ; changer toute la base et relier des compétences sont deux démarches distinctes, accessibles dans les blocs Avancé.</p>
 <p><a href="{% url 'consulter_referentiels_classe' classe.pk %}">Consulter les référentiels sans modifier les choix →</a></p>
+{% if not peut_voir_catalogue %}<p><a class="bouton discret" href="{% url 'suivis_referentiels_classe' classe.pk %}">Catalogues et partage</a></p>{% endif %}
 <section class="encadre adaptations-courantes" aria-labelledby="adaptations-courantes">
 <h2 id="adaptations-courantes">Adapter au quotidien</h2>
 <p>Ces réglages conservent les compétences et les observations. Ils ne demandent pas de confirmation par mot de passe.</p>
 <div class="menus-referentiel">
 {% if actuelle %}<a href="{% url 'gerer_rubriques' classe.pk %}" aria-labelledby="menu-rubriques" aria-describedby="aide-rubriques"><strong id="menu-rubriques">Rubriques et ordre d’affichage</strong><span id="aide-rubriques">Organiser et masquer les rubriques des prochaines saisies. Les observations sont conservées.</span></a>{% endif %}
 <a href="{% url 'presentation_classe' classe.pk %}" aria-labelledby="menu-presentation" aria-describedby="aide-presentation"><strong id="menu-presentation">Illustrations et phrases proposées</strong><span id="aide-presentation">Choisir les images du carnet et les suggestions pour rédiger de nouvelles traces.</span></a>
-<a href="{% url 'adaptations_classe' classe.pk %}" aria-labelledby="menu-libelles" aria-describedby="aide-libelles"><strong id="menu-libelles">Libellés et compétences masquées</strong><span id="aide-libelles">Reformuler une compétence, la masquer pour les prochaines saisies ou la montrer à nouveau.</span></a>
-<a href="{% url 'ajouts_classe' classe.pk %}" aria-labelledby="menu-ajouts" aria-describedby="aide-ajouts"><strong id="menu-ajouts">Compétences ajoutées</strong><span id="aide-ajouts">Créer une compétence propre à la classe ou reprendre un ajout proposé par l’école.</span></a>
-</div>
-</section>
-<section class="encadre" aria-labelledby="importer-partager">
-<h2 id="importer-partager">{% if peut_importer_ecole %}Importer ou partager{% else %}Partager un référentiel{% endif %}</h2>
-{% url 'paquets_referentiels_classe' classe.pk as echange %}
-<p>{% if peut_importer_ecole %}<a class="bouton" href="{% if peut_voir_catalogue %}{{ echange }}?interface=competences&amp;volet=importer&amp;depuis=competences{% else %}{% url 'paquets_referentiels_ecole' %}?interface=ecole&amp;volet=importer&amp;annee={{ classe.annee_scolaire }}{% endif %}#import-referentiel">Importer dans le catalogue de l’école</a> {% endif %}
-{% if actuelle and not actuelle.clos and classe.etat == classe.ACTIVE %}<a class="bouton discret" href="{% if peut_voir_catalogue %}{% url 'catalogue_competences' classe.pk %}?export=1#partager-competences{% else %}{{ echange }}?interface=export-classe&amp;volet=exporter&amp;depuis=export-ecole#export-referentiel{% endif %}">Exporter le référentiel de la classe</a>{% endif %}</p>
-{% if not peut_importer_ecole and not peut_proposer_referentiel %}{% include "suivi/partiels/aide_import_referentiel.html" %}{% endif %}
-{% if peut_proposer_referentiel %}
-<p><a class="bouton discret" href="{% url 'proposer_referentiel_classe' classe.pk %}">{% if peut_importer_ecole %}Mes propositions de référentiel{% else %}Proposer au catalogue de l’école{% endif %}</a></p>
+{% if not peut_voir_catalogue %}
+<a href="{% url 'adaptations_classe' classe.pk %}"><strong>Libellés et compétences masquées</strong><span>Adapter les compétences de cette classe.</span></a>
+<a href="{% url 'ajouts_classe' classe.pk %}"><strong>Compétences ajoutées</strong><span>Gérer les ajouts de cette classe.</span></a>
 {% endif %}
+</div>
 </section>
 <details class="operations-avancees"><summary>Avancé — correspondances entre compétences</summary>
 <p>Pour expliquer à l’équipe comment deux compétences se rapprochent. Ces repères facultatifs ne changent pas la liste de saisie et ne transfèrent aucune réussite. Vous pouvez utiliser les autres réglages sans en créer.</p>
@@ -35,43 +28,10 @@
 {% for message in choix.avertissements %}<p class="message">{{ message }}</p>{% endfor %}
 {% if erreur %}<p class="message erreur" role="alert">{{ erreur }}</p>{% endif %}
 {% if not actuelle and choix.proposee %}<form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ choix.proposee.pk }}"><p>Pour commencer : {{ choix.proposee.source.titre }} — {{ choix.proposee.numero }}.</p><label><input type="checkbox" name="selection_manuelle" value="1"> Partir d’un suivi vide</label><button class="bouton" name="action" value="apercu">Préparer le choix proposé</button></form>{% endif %}
-{% if apercu %}
-<script src="{% static 'suivi/apercu-ecarts.js' %}" defer></script>
-<h2 id="choisir-referentiel">{% if apercu.mise_a_jour %}Mettre à jour le référentiel{% else %}Avant de confirmer{% endif %}</h2>
-{% if apercu.garde.niveau == "rouge" %}
-{% include "suivi/partiels/avertissement_referentiel.html" with niveau="rouge" titre="Cette classe a déjà des saisies" resume="Vous changez les prochaines compétences proposées à toute la classe. Les anciens parcours sont conservés. Les compétences d’une autre identité ne reçoivent aucune réussite. Revenir ensuite ne supprimera pas les saisies faites entre-temps." details="Les compétences qui sortent de la base restent dans les parcours, mais quittent les prochaines saisies. Les identités conservées retrouvent leur suivi. Les ajouts locaux restent disponibles. Une mise à jour peut aussi modifier les textes, images et phrases des carnets ouverts ; les années closes restent figées." %}
-{% if apercu.garde.ambigu %}<p class="message">Des observations anciennes ne peuvent pas être situées avec certitude. Cette opération demande les mêmes précautions qu’un changement après saisies.</p>{% endif %}
-{% elif apercu.garde.niveau == "orange" %}
-{% include "suivi/partiels/avertissement_referentiel.html" with niveau="orange" titre="Avant les premières saisies" resume="Ce choix concerne toute la classe et peut l’éloigner du référentiel commun de l’école. Les compétences peuvent différer de celles des autres classes et des années précédentes. Discutez ce choix avec l’équipe avant de confirmer." %}
-{% endif %}
-<p>Ce choix concerne toute la classe pour les prochaines saisies. Les observations, commentaires et photos déjà enregistrés sont conservés.</p>
-{% if actuelle %}<p>Dans le suivi de la classe actuellement : <strong>{{ actuelle.version.source.titre }}</strong> — édition {{ actuelle.version.numero }}.</p>{% endif %}
-<p>Édition proposée : <strong>{{ apercu.version.source.titre }}</strong> — édition {{ apercu.version.numero }}.</p>
-{% if apercu.mise_a_jour.continue_suivi %}<p>Cette édition conserve les compétences de la base actuelle dans les mêmes sections. Vos choix locaux restent prioritaires.</p>{% endif %}
-{% if apercu.selection_manuelle %}<p>Les nouvelles compétences restent disponibles à l’ajout. La classe choisit lesquelles elle souhaite utiliser.</p>{% endif %}
-{% if not apercu.mise_a_jour %}<ul><li>{{ apercu.communes }} compétence{{ apercu.communes|pluralize }} avec la même identité.</li>
-<li>{{ apercu.nouvelles }} nouvelle{{ apercu.nouvelles|pluralize }} compétence{{ apercu.nouvelles|pluralize }}.</li>
-<li>{{ apercu.hors_base }} compétence{{ apercu.hors_base|pluralize }} de la base actuelle hors de cette base.</li><li>{{ apercu.ajouts }} ajout{{ apercu.ajouts|pluralize }} local{{ apercu.ajouts|pluralize }} conservé{{ apercu.ajouts|pluralize }} dans cette classe.</li></ul>{% endif %}
-{% if apercu.mise_a_jour %}
-{% include "suivi/partiels/resume_ecarts_referentiel.html" with ajouts=apercu.mise_a_jour.ajoutees modifications=apercu.mise_a_jour.modifiees retraits=apercu.mise_a_jour.retirees only %}
-{% if apercu.mise_a_jour.retirees %}<p>Les compétences retirées quittent les prochaines saisies, avec leurs observations conservées dans les parcours.</p>{% endif %}
-{% endif %}
-{% if apercu.garde.permis %}
-{% if apercu.meme %}{% include "suivi/partiels/confirmation_referentiel.html" with bouton_confirmation="Conserver cette base" %}{% elif apercu.mise_a_jour %}{% include "suivi/partiels/confirmation_referentiel.html" with bouton_confirmation="Mettre à jour le référentiel de la classe" confirmation_id="confirmer-edition-classe" %}{% else %}{% include "suivi/partiels/confirmation_referentiel.html" with bouton_confirmation="Choisir cette base pour la classe" %}{% endif %}
-{% if apercu.garde.niveau == "rouge" %}<p>L’autorisation de classe sera refermée après ce changement. Si l’école n’a plus besoin d’exceptions, la direction peut aussi refermer son autorisation.</p>{% endif %}
-{% else %}<p><strong>Changement interdit au niveau {{ apercu.garde.permission.blocage }}.</strong> Consultez l’autorisation exceptionnelle de cette classe ; si le blocage vient de l’école, contactez la direction, ou le gestionnaire de l’application si celui-ci l’interdit.</p>{% endif %}
-<details>
-{% include "suivi/partiels/bouton_depliant.html" with libelle="Voir les changements" only %}
-<details><summary>Quel effet sur les saisies et l’historique ?</summary>
-<p>Une identité conservée retrouve le même suivi. Un code ou une phrase identique ne suffit pas à reconnaître la même compétence. Les nouvelles compétences commencent avec leur propre suivi, sans réussite copiée.</p>
-<p>Les ajouts locaux retenus restent présents lors du changement de base, avec leur identité et leurs observations. Ils sont comptés séparément des compétences de la base.</p>
-<p>Les compétences hors de la base choisie quittent les prochaines saisies, mais restent dans les parcours déjà renseignés. Pour reprendre leur saisie, il faut choisir une base autorisée qui les contient.</p>
-<p>Les anciennes bases et leurs origines restent enregistrées. Aucun commentaire ni aucune photo n'est effacé par ce choix.</p></details>
-{% include "suivi/partiels/apercu_mise_a_jour.html" with mise_a_jour=apercu.mise_a_jour %}
-{% include "suivi/partiels/correspondances_competences.html" with correspondances=apercu.correspondances %}
-</details>
-{% endif %}
-<details{% if not apercu %} id="choisir-referentiel"{% endif %} class="operations-avancees"{% if erreur %} open{% endif %}><summary>Avancé — changer la base de compétences</summary>
+{% if apercu and not apercu_avance %}{% include "suivi/partiels/apercu_choix_base_classe.html" %}{% endif %}
+<details{% if not apercu or apercu_avance %} id="choisir-referentiel"{% endif %} class="operations-avancees"{% if erreur or apercu_avance %} open{% endif %}>
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Avancé — changer la base de compétences" only %}
+{% if apercu_avance %}{% include "suivi/partiels/apercu_choix_base_classe.html" %}{% endif %}
 <p>Consultez les effets avant de confirmer. Choisir un autre référentiel peut éloigner la classe du référentiel commun de l’école.</p>
 <p>Changements majeurs après saisies : {% if permission.effective %}<strong>exception ouverte pour un seul changement</strong>{% else %}<strong>interdits au niveau {{ permission.blocage }}</strong>{% endif %}.</p>
 <p><a href="{% url 'permissions_referentiels_classe' classe.pk %}">Autorisation exceptionnelle de cette classe</a></p>
