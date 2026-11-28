@@ -1320,7 +1320,7 @@ details[open] > summary.bouton-depliant::before { content: '▾'; }
   align-items: start;
   column-gap: .45rem;
 }
-.barre-filtres-active[data-barre-catalogue] > :is(.titre-carte-catalogue, h4) {
+.barre-filtres-active[data-barre-catalogue] > :is(.titre-carte-catalogue, h3, h4) {
   grid-area: 1 / 1;
   min-width: 0;
   margin: 0;

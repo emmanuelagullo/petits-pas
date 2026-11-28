@@ -16,19 +16,23 @@
 {% endif %}
 <div{% if groupe.espace.partage.actif %} data-referentiels-espace="{{ url_catalogues }}"{% endif %}>
 {% if groupe.import_zip %}
-<div class="actions entete-ligne-catalogue">
+<div class="entete-ligne-catalogue" data-barre-filtres data-barre-catalogue>
 <h3>Référentiels du catalogue</h3>
+<details id="import-zip-{{ groupe.ancre }}" data-panneau-filtre{% if examen_echange.import_zip_catalogue and not examen_echange.import_zip_termine %} open{% endif %}>
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Ajouter un référentiel depuis un ZIP" principal=True only %}
+<div class="encadre">
+{% if examen_echange.import_zip_catalogue and not examen_echange.import_zip_termine %}
+{% contenu_echange_hote examen_echange %}
+{% else %}
 {% url 'paquets_referentiels_classe' classe.pk as import_zip %}
-{% with url=import_zip|add:"?interface=zip-catalogue&volet=importer&destination=classe" %}
-<a class="bouton discret etat-ligne-catalogue" data-ouvrir-zip-catalogue href="{{ url }}" hx-get="{{ url }}" hx-target="#carte-{{ groupe.ancre }}"
-   hx-select="#carte-{{ groupe.ancre }}" hx-swap="outerHTML">Ajouter un référentiel depuis un ZIP</a>
+{% with url=import_zip|add:"?interface=zip-catalogue&volet=importer&destination=classe" cible="#carte-"|add:groupe.ancre %}
+{% include "suivi/partiels/import_referentiel.html" with import_classe=True import_zip_catalogue=True url_import_hote=url cible_import_zip=cible %}
 {% endwith %}
-</div>
-{% if examen_echange.import_zip_termine %}
-<p class="message" role="status">{{ examen_echange.message }}</p>
-{% elif examen_echange.import_zip_catalogue %}
-<div class="encadre">{% contenu_echange_hote examen_echange %}</div>
 {% endif %}
+</div>
+</details>
+</div>
+{% if examen_echange.import_zip_termine %}<p class="message" role="status">{{ examen_echange.message }}</p>{% endif %}
 {% elif groupe.lignes %}<h3>{% if groupe.espace %}Référentiels reçus{% else %}Référentiels du catalogue{% endif %}</h3>{% endif %}
 {% for ligne in groupe.lignes %}
 {% include "suivi/partiels/ligne_referentiel_catalogue.html" with indice_ligne=forloop.counter %}

@@ -8,11 +8,8 @@ document.addEventListener('htmx:beforeRequest', evenement => {
 });
 document.addEventListener('htmx:afterSwap', evenement => {
   const cible = evenement.target;
-  const origine = evenement.detail.requestConfig?.elt;
-  if (cible.id === 'contenu-import-classe' || origine?.matches('[data-ouvrir-zip-catalogue]')) {
+  if (cible.id === 'contenu-import-classe') {
     cible.querySelector('input[type="file"]')?.focus({preventScroll: true});
-  } else if (origine?.matches('[data-annuler-zip-catalogue]')) {
-    cible.querySelector('[data-ouvrir-zip-catalogue]')?.focus({preventScroll: true});
   }
 });
 
