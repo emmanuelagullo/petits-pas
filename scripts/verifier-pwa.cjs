@@ -667,8 +667,16 @@ with zipfile.ZipFile(sys.argv[1]) as original, zipfile.ZipFile(sys.argv[2],'w',z
   await reopened.getByRole('button', {name: 'Reprendre le téléchargement', exact: true}).click();
   await reopened.locator('#update').waitFor({state: 'visible', timeout: 120000});
   await reopened.locator('#tools').evaluate(outils => { outils.open = false; });
+  const cadreSauvegarde = reopened.frameLocator('#app');
+  const navigationSauvegarde = reopened.waitForEvent('framenavigated', {
+    predicate: cadre => cadre.parentFrame() === reopened.mainFrame()
+      && /\/app\/(?:connexion|gestion\/sauvegardes-locales)\/$/.test(new URL(cadre.url()).pathname),
+  });
   await reopened.locator('#backup-before-update').click();
-  await reopened.frameLocator('#app').getByRole('heading', {name: 'Sauvegardes locales', exact: true}).waitFor();
+  const destinationSauvegarde = await navigationSauvegarde;
+  // Après le redémarrage hors ligne, la direction peut devoir se reconnecter.
+  if (new URL(destinationSauvegarde.url()).pathname.endsWith('/connexion/')) await login(reopened);
+  await cadreSauvegarde.getByRole('heading', {name: 'Sauvegardes locales', exact: true}).waitFor();
   const downloads = network.slice(beforeUpdate);
   assert.equal(downloads.filter(url => url === base + 'apercu.html').length, 1, 'Ressource reprise après interruption');
   assert.equal(downloads.filter(url => url === base + 'application.zip').length, 2, 'Ressource interrompue retéléchargée');

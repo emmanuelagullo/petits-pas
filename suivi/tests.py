@@ -360,6 +360,17 @@ class SauvegardesLocalesAccesTests(TestCase):
         )
 
     @override_settings(MODE_LOCAL=True)
+    def test_connexion_renvoie_aux_sauvegardes_locales_demandees(self):
+        self.client.logout()
+        sauvegardes = reverse("sauvegardes_locales")
+        connexion = reverse("connexion")
+        self.assertRedirects(self.client.get(sauvegardes), connexion)
+        self.assertRedirects(self.client.post(connexion, {
+            "nom_utilisateur": self.utilisateur.username,
+            "mot_de_passe": "UnMotDePasse!2026",
+        }), sauvegardes)
+
+    @override_settings(MODE_LOCAL=True)
     def test_export_reste_disponible_avant_confirmation(self):
         with patch("suivi.paquet_local.noter_export"), patch("suivi.views.preparation_en_attente", return_value=object()), patch(
             "suivi.views.creer_sauvegarde",
