@@ -5,3 +5,9 @@
 <option value="oui"{% if inclure and not seulement_zip or inclure and request.POST.action == "telecharger-classe" %} selected{% endif %}>Compétences et {{ nombre_icones_ajoutees }} icône{{ nombre_icones_ajoutees|pluralize }} ajoutée{{ nombre_icones_ajoutees|pluralize }}</option>
 </select></p>
 {% endif %}
+
+<details{% if inclure_icones_fournies %} open{% endif %}>
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Icônes fournies avec Petits Pas" only %}
+<p><label><input type="checkbox" name="inclure_icones_fournies" value="oui"{% if inclure_icones_fournies %} checked{% endif %}> Joindre aussi les fichiers des icônes fournies avec Petits Pas</label></p>
+<p class="aide">Petits Pas retrouve déjà ces icônes à l’import. Joignez leurs fichiers pour les ouvrir en dehors de Petits Pas.</p>
+</details>

@@ -51,8 +51,8 @@ examinez les ajouts proposés. Petits Pas conserve les compétences déjà
 présentes et propose un classement pour les nouvelles. Dépliez
 **Voir ou modifier le classement** pour le corriger.
 Dans **Catalogues et partage → Référentiels ajoutés par la classe**, le même
-formulaire propose de rendre le référentiel disponible séparément. Le choix
-de destination peut être changé dans l’aperçu.
+formulaire propose de rendre le référentiel disponible séparément. Une nouvelle édition du même référentiel devient celle proposée dans le
+catalogue. Les éditions précédentes restent accessibles.
 
 
 Dans **Compétences**, le ZIP de classe s’examine et se confirme dans la

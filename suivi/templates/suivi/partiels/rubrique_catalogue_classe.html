@@ -15,7 +15,21 @@
 {% include "suivi/partiels/bouton_depliant.html" with libelle=groupe.nom resume=groupe.resume niveau_titre=2 partiel_resume=groupe.partiel_resume espace_actif=groupe.espace_actif partage_confirme=groupe.espace.partage_confirme nombre_recus=groupe.nombre_recus only %}
 {% endif %}
 <div{% if groupe.espace.partage.actif %} data-referentiels-espace="{{ url_catalogues }}"{% endif %}>
-{% if groupe.lignes %}<h3>{% if groupe.espace %}Référentiels reçus{% else %}Référentiels du catalogue{% endif %}</h3>{% endif %}
+{% if groupe.import_zip %}
+<div class="actions entete-ligne-catalogue">
+<h3>Référentiels du catalogue</h3>
+{% url 'paquets_referentiels_classe' classe.pk as import_zip %}
+{% with url=import_zip|add:"?interface=zip-catalogue&volet=importer&destination=classe" %}
+<a class="bouton discret etat-ligne-catalogue" data-ouvrir-zip-catalogue href="{{ url }}" hx-get="{{ url }}" hx-target="#carte-{{ groupe.ancre }}"
+   hx-select="#carte-{{ groupe.ancre }}" hx-swap="outerHTML">Ajouter un référentiel depuis un ZIP</a>
+{% endwith %}
+</div>
+{% if examen_echange.import_zip_termine %}
+<p class="message" role="status">{{ examen_echange.message }}</p>
+{% elif examen_echange.import_zip_catalogue %}
+<div class="encadre">{% contenu_echange_hote examen_echange %}</div>
+{% endif %}
+{% elif groupe.lignes %}<h3>{% if groupe.espace %}Référentiels reçus{% else %}Référentiels du catalogue{% endif %}</h3>{% endif %}
 {% for ligne in groupe.lignes %}
 {% include "suivi/partiels/ligne_referentiel_catalogue.html" with indice_ligne=forloop.counter %}
 {% empty %}
@@ -23,17 +37,6 @@
 {% elif groupe.url %}<p>Aucun référentiel dans ce catalogue.</p>{% endif %}
 {% endfor %}
 </div>
-{% if groupe.import_zip %}
-{% if examen_echange.import_zip_catalogue %}
-{% contenu_echange_hote examen_echange %}
-{% else %}
-{% url 'paquets_referentiels_classe' classe.pk as import_zip %}
-{% with url=import_zip|add:"?interface=zip-catalogue&volet=importer&destination=classe" %}
-<a class="bouton discret" data-ouvrir-zip-catalogue href="{{ url }}" hx-get="{{ url }}" hx-target="#carte-{{ groupe.ancre }}"
-   hx-select="#carte-{{ groupe.ancre }}" hx-swap="outerHTML">Ajouter un référentiel depuis un ZIP</a>
-{% endwith %}
-{% endif %}
-{% endif %}
 {% if groupe.publication %}
 <div class="actions">
 {% if classe_active %}<a class="bouton{% if not groupe.publication_seule %} discret{% endif %}" href="{{ groupe.republier }}">Publier de nouveau</a>{% endif %}

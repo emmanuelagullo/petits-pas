@@ -144,8 +144,10 @@ def apercu_document(document, ecole, *, masquer_png=False, classe=None):
         identifiant = identifiant_source_classe(classe, identifiant)
     elif ecole is not None:
         identifiant = identifiant_source_ecole(ecole, identifiant)
-    precedente = VersionReferentiel.objects.filter(source__identifiant=identifiant, source__ecole=ecole
-        ).exclude(numero=contenu["version"]).order_by("-pk").first()
+    editions = VersionReferentiel.objects.filter(source__identifiant=identifiant, source__ecole=ecole)
+    if classe:
+        editions = editions.filter(reprise_zip_seule=False)
+    precedente = editions.exclude(numero=contenu["version"]).order_by("-pk").first()
     competences = list(definitions_document(contenu).values())
     icones = catalogue_icones()
     comparaison = comparer_documents(precedente.contenu, contenu) if precedente else None
@@ -163,6 +165,8 @@ def apercu_document(document, ecole, *, masquer_png=False, classe=None):
         "apercu": contenu,
         "comparaison_import": comparaison,
         "edition_comparee": precedente.numero if precedente else None,
+        "edition_deja_presente": editions.filter(numero=contenu["version"]).exists(),
+        "selection_zip": contenu["source"]["identifiant"].startswith("selection-"),
         "destination_import": "de l’école" if ecole else "de l’application",
         "competences_importees": competences,
         "icones_importees": [icones[cle] for cle in sorted({c["icone"] for c in competences if c["icone"]})],
@@ -425,7 +429,8 @@ def partage_selection_classe(request, classe, contexte):
         base_apercu["source"].pop("identifiant")
         base_apercu["source"].pop("provenance")
         empreinte = sha256(yaml.safe_dump(base_apercu, allow_unicode=True).encode()).hexdigest()
-        titre = request.POST.get("titre_selection", "").strip() or document["source"]["titre"]
+        titre_automatique = document["source"]["titre"]
+        titre = request.POST.get("titre_selection", "").strip() or titre_automatique
         if len(titre) > 200:
             raise ValidationError("Le titre est limité à 200 caractères.")
         document["source"]["titre"] = titre
@@ -442,20 +447,32 @@ def partage_selection_classe(request, classe, contexte):
             choix_licences=sorted(LICENCES_RECONNUES | {licence_creation}),
             licence_confirmee=licence, licence_creation=licence_creation, nombre_creations=len(creations),
             titre_selection=titre, sources_selection=sources,
+            inclure_icones_fournies=request.POST.get("inclure_icones_fournies") == "oui",
             conflits_selection=conflits,
             empreinte_selection=empreinte, inclure_icones_selection=request.POST.get("inclure_icones") == "oui",
         )
-        if request.POST.get("action") == "telecharger-selection-classe":
+        if request.POST.get("action") in {"telecharger-selection-classe", "telecharger-icones-selection"}:
             if conflits or not nombre_exportable:
                 raise ValidationError("Vérifiez les définitions avant le téléchargement.")
             if empreinte != request.POST.get("empreinte"):
                 raise ValidationError("Le contenu a changé. Vérifiez la sélection avant de télécharger.")
+            if request.POST.get("action") == "telecharger-icones-selection":
+                from .icones_partagees import externaliser_png
+                from .services.paquets_referentiels import empaqueter_icones
+
+                ressources = externaliser_png(document)
+                if not ressources:
+                    raise ValidationError("Cette sélection ne contient aucune icône ajoutée.")
+                return telecharger_paquet(empaqueter_icones(ressources), titre, type_archive="icones",
+                                          nombre_competences=0)
             if not contexte["inclure_icones_selection"]:
                 for competence in competences_document(document):
                     competence.pop("icone_png", None)
-            reponse = telecharger_paquet(empaqueter(document, inclure_icones_fournies=False), titre,
-                                         type_archive="referentiel-selection", edition="1", date=timezone.now(),
-                                         nombre_competences=nombre_exportable)
+            titre_fichier = titre.removeprefix("Sélection de compétences – ") if titre == titre_automatique else titre
+            reponse = telecharger_paquet(
+                empaqueter(document, inclure_icones_fournies=contexte["inclure_icones_fournies"]), titre_fichier,
+                type_archive="selection", edition="1", date=timezone.now(), nombre_competences=nombre_exportable,
+            )
             from .models import CompetenceLocale
 
             CompetenceLocale.objects.filter(pk__in=creations, auteur=request.user, licence_partage="").update(
@@ -491,7 +508,7 @@ def paquets_referentiels(request, classe_pk=None):
     peut_gerer_ecole = autorise(request.user, GERER_REFERENTIEL_ECOLE, ecole)
     contexte = {"retour_catalogues": "", "retour_competences": "", "retour_decouverte": "", "classe": classe, "annee": annee, "volet": request.GET.get("volet"), "peut_importer": import_classe or peut_importer_ecole or request.user.is_superuser, "import_classe": import_classe,
                 "peut_importer_ecole": peut_importer_ecole, "peut_importer_global": request.user.is_superuser and not import_classe}
-    if action in ("preparer-selection-classe", "confirmer-licence-selection", "telecharger-selection-classe"):
+    if action in ("preparer-selection-classe", "confirmer-licence-selection", "telecharger-selection-classe", "telecharger-icones-selection"):
         if classe is None:
             raise PermissionDenied
         return partage_selection_classe(request, classe, contexte)
@@ -562,9 +579,9 @@ def paquets_referentiels(request, classe_pk=None):
         engagement = {"auteur": request.user.pk, "ecole": ecole.pk, "classe": classe_pk, "annee": annee, "import_classe": import_classe}
         ajouter_competences = request.GET.get("ajout_competences") == "1"
         contexte["ajouter_competences"] = ajouter_competences
-        if import_classe and ajouter_competences:
-            base = adoption_courante(classe)
-            contexte["ajouter_competences"] = bool(base and not base.clos)
+        base = adoption_courante(classe) if import_classe and ajouter_competences else None
+        contexte["sans_base_zip"] = ajouter_competences and (not base or base.clos)
+        engagement["ajouter_competences"] = ajouter_competences
         if request.method == "GET" and import_classe and request.GET.get("reprendre") == "1":
             preparation = request.session.get(SEL, {})
             attendu = preparation.get("jeton", {})
@@ -649,7 +666,7 @@ def paquets_referentiels(request, classe_pk=None):
                         droit = GERER_REFERENTIEL_CLASSE if import_classe else IMPORTER_REFERENTIEL_ECOLE
                         if (import_classe and classe.etat != Classe.ACTIVE) or not autorise(request.user, droit, classe or ecole):
                             raise PermissionDenied
-                    reprise = import_classe and request.POST.get("destination_zip") == "competences"
+                    reprise = import_classe and attendu["ajouter_competences"]
                     if reprise and not preparation.get("empreinte_classe"):
                         raise ValidationError("Examinez de nouveau le fichier avant d’ajouter les compétences.")
                     if classe_grist_locale(ecole, attendu.get("reference_courante")):
@@ -733,20 +750,25 @@ def paquets_referentiels(request, classe_pk=None):
                     if not fichier:
                         raise ValidationError("Choisissez le fichier à examiner.")
                     document = lire_paquet(fichier.read(MAX_ARCHIVE + 1))
-                importer_source(document, verifier_seulement=True, ecole=None if global_ else ecole,
+                edition_exacte, _, _ = importer_source(document, verifier_seulement=True, ecole=None if global_ else ecole,
                                 classe=classe if import_classe else None)
                 contexte.update(apercu_document(document, None if global_ else ecole, masquer_png=masquer_png, classe=classe if import_classe else None))
+                if (request.GET.get("interface") == "zip-catalogue" and action == "apercu"
+                        and contexte["edition_deja_presente"] and edition_exacte is None):
+                    contexte.pop("apercu", None)
+                    raise ValidationError("Cette édition existe déjà avec un contenu différent. Donnez un nouveau numéro à cette édition.")
                 if import_classe:
                     contexte["destination_import"] = "de la classe"
                 attendu = {**engagement, "preparation": get_random_string(32), "global": global_,
                            "reference_courante": reference_courante}
                 contexte["jeton"] = signing.dumps(attendu, salt=SEL)
                 preparation = {"jeton": attendu, "document": document, "reprise": contexte["jeton"]}
-                if import_classe and action == "apercu":
+                if import_classe and ajouter_competences and action == "apercu":
                     plan = ajout_zip_classe.examiner(request.user, classe, document)
-                    if plan:
-                        preparation["empreinte_classe"] = plan["empreinte"]
-                        contexte["plan_ajout_zip"] = plan
+                    if not plan:
+                        raise ValidationError("Choisissez une base ouverte pour ajouter les compétences.")
+                    preparation["empreinte_classe"] = plan["empreinte"]
+                    contexte["plan_ajout_zip"] = plan
                 request.session[SEL] = preparation
             else:
                 raise ValidationError("Action inconnue.")
@@ -777,6 +799,9 @@ def paquets_referentiels(request, classe_pk=None):
     contexte["versions"] = versions.values()
     contexte["erreur_import"] = action in ("apercu", "apercu-grist", "importer", "ouvrir-catalogue-grist", "telecharger-icones-grist", "importer-icones-zip", "importer-icones-grist") and "erreur" in contexte
     contexte["message_import"] = action in ("importer", "importer-icones-zip", "importer-icones-grist") and "message" in contexte
+    contexte["import_zip_termine"] = bool(import_classe and contexte["message_import"]
+                                          and action == "importer" and not attendu.get("reference_courante")
+                                          and not contexte["retour_catalogues"])
     maj_import = action in ("apercu", "apercu-grist", "importer") and request.headers.get("HX-Request") == "true"
     if (maj_import and request.POST.get("fragment_catalogue") == "1"
             and (contexte["retour_catalogues"] or contexte.get("retour_decouverte") or request.GET.get("depuis") == "decouverte" or request.GET.get("interface") == "ecole")):
@@ -817,7 +842,7 @@ def rendre_echange_dans_hote(request, contexte, hote):
         url = request.get_full_path()
         contexte["url_import_hote"] = url
         destination = {"destination": "classe"} if contexte["import_classe"] else {}
-        if contexte.get("ajouter_competences"):
+        if request.GET.get("ajout_competences") == "1":
             destination["ajout_competences"] = "1"
         contexte["url_recommencer_import"] = lien(
             "paquets_referentiels_classe", classe.pk, volet="importer",

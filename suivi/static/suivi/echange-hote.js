@@ -26,3 +26,15 @@ document.addEventListener('click', evenement => {
   document.getElementById('contenu-import-classe').replaceChildren();
   document.querySelector('[data-importer-zip]')?.focus({preventScroll: true});
 });
+
+document.addEventListener('htmx:afterSwap', evenement => {
+  const bilan = document.getElementById('bilan-import-classe');
+  const resultat = evenement.target.matches('[data-lot-zip-applique]') ? evenement.target : null;
+  if (!bilan || !resultat) return;
+  const rubrique = resultat.closest('#import-referentiel');
+  if (!rubrique) return;
+  bilan.replaceChildren(resultat.querySelector('[role="status"]'));
+  rubrique.open = false;
+  rubrique.hidden = true;
+  document.querySelector('[data-importer-zip]')?.focus({preventScroll: true});
+});

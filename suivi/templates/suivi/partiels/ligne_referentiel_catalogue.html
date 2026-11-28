@@ -43,6 +43,12 @@
 
 
 </div>
+{% if ligne.anciennes_editions %}
+<details>
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Éditions précédentes" only %}
+<ul>{% for edition in ligne.anciennes_editions %}<li><a href="{{ edition.url }}">Édition {{ edition.numero }}</a></li>{% endfor %}</ul>
+</details>
+{% endif %}
 {% if ligne.edition_distante and classe_active %}
 {% url 'paquets_referentiels_classe' classe.pk as examen %}
 {% include "suivi/partiels/examiner_edition_grist.html" with sur_place=True ligne=ligne.edition_distante examen_grist=examen|add:"?volet=importer&destination=classe&depuis=catalogues&catalogue="|add:groupe.ancre|add:"#import-referentiel" %}

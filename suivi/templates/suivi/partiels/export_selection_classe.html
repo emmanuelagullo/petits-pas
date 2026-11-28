@@ -62,6 +62,7 @@
 {% if not conflits_selection and nombre_exportable %}
 {% if nombre_licences > 1 %}<span data-reglage-licence class="aide">{{ nombre_licences }} licences conservées</span>{% endif %}
 <button class="bouton" name="action" value="telecharger-selection-classe">Télécharger le ZIP de la sélection</button>
+{% if nombre_icones_ajoutees %}<button class="bouton discret" name="action" value="telecharger-icones-selection">Télécharger les icônes seules</button>{% endif %}
 {% endif %}
 </form>
 {% endif %}

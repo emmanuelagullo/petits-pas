@@ -223,8 +223,8 @@ class CataloguesReferentiels(Base):
         paquet = SimpleUploadedFile("exemple.zip", empaqueter(document("prive-classe")))
         page = self.client.post(url, {"action": "apercu", "paquet": paquet})
         self.assertContains(page, "Confirmer l’import")
-        self.assertContains(page, "Ajout au catalogue de cette classe. Le référentiel principal reste en place.")
-        self.assertContains(page, "Proposer au catalogue de l’école")
+
+        self.assertNotContains(page, "Proposer au catalogue de l’école")
         proposition = reverse("proposer_referentiel_classe", args=[self.classe.pk])
         apercu = self.client.post(proposition, {"action": "reprendre-apercu", "jeton_import": page.context["jeton"]})
         self.assertContains(apercu, "Note à la direction")
@@ -283,14 +283,15 @@ class CataloguesReferentiels(Base):
         url = reverse("paquets_referentiels_classe", args=[self.classe.pk]) + (
             "?interface=zip-catalogue&volet=importer&destination=classe"
         )
+        url_lot = url.replace("interface=zip-catalogue", "interface=competences&ajout_competences=1")
         for nombre in (1, 0):
             paquet = SimpleUploadedFile("lot.zip", empaqueter(doc))
-            apercu = self.client.post(url, {"action": "apercu", "paquet": paquet}, HTTP_HX_REQUEST="true")
+            apercu = self.client.post(url_lot, {"action": "apercu", "paquet": paquet}, HTTP_HX_REQUEST="true")
             self.assertContains(apercu, f"{nombre} à ajouter")
             if nombre:
                 self.assertFalse(SourceReferentiel.objects.filter(identifiant_diffusion="nouveau-lot").exists())
-            confirmation = self.client.post(url, {
-                "action": "importer", "jeton": apercu.context["examen_echange"]["jeton"],
+            confirmation = self.client.post(url_lot, {
+                "action": "importer", "jeton": apercu.context["jeton"],
                 "destination_zip": "competences",
             }, HTTP_HX_REQUEST="true")
             self.assertContains(confirmation, f"Compétences ajoutées au référentiel de la classe : {nombre}.")
@@ -309,6 +310,36 @@ class CataloguesReferentiels(Base):
         groupe = next(s for s in actuel["sous_domaines"] if s["nom"] == "Sous-rubrique reçue")
         self.assertEqual(groupe["domaine_id"], initial["domaines"][0]["id"])
         self.assertGreater(groupe["ordre"], max((s["ordre"] for s in initial["sous_domaines"]), default=-1))
+
+    def test_zip_catalogue_propose_la_nouvelle_edition_et_conserve_la_precedente(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from .models import SourceReferentiel
+        from .services.paquets_referentiels import empaqueter
+        from .tests_import_sources_referentiels import document
+
+        self.entrer()
+        url = reverse("paquets_referentiels_classe", args=[self.classe.pk]) + (
+            "?interface=zip-catalogue&volet=importer&destination=classe"
+        )
+        for numero in ("1", "2"):
+            paquet = SimpleUploadedFile("edition.zip", empaqueter(document("catalogue-zip", version=numero)))
+            page = self.client.post(url, {"action": "apercu", "paquet": paquet})
+            if numero == "2":
+                self.assertContains(page, "L’édition 2 sera proposée par défaut")
+            confirmation = self.client.post(url, {
+                "action": "importer", "jeton": page.context["examen_echange"]["jeton"],
+            })
+            self.assertContains(confirmation, "Édition ajoutée au catalogue de la classe.")
+        source = SourceReferentiel.objects.get(identifiant_diffusion="catalogue-zip")
+        ligne = next(l for g in confirmation.context["groupes"] for l in g["lignes"]
+                     if l.get("version") and l["version"].source_id == source.pk)
+        self.assertEqual(ligne["version"].numero, "2")
+        self.assertEqual([v["numero"] for v in ligne["anciennes_editions"]], ["1"])
+        paquet = SimpleUploadedFile("edition.zip", empaqueter(document("catalogue-zip", version="2")))
+        page = self.client.post(url, {"action": "apercu", "paquet": paquet})
+        self.assertContains(page, "Cette édition est déjà présente.")
+        self.assertNotContains(page, "Ajouter l’édition 2 à")
 
     def test_examiner_et_importer_grist_sur_place(self):
         import yaml

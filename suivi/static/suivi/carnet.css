@@ -1357,8 +1357,8 @@ details[open] > summary.bouton-depliant::before { content: '▾'; }
 
 /* Même ligne pour les pastilles informatives et les commandes dépliables. */
 .entete-ligne-catalogue { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; align-items: start; }
-.entete-ligne-catalogue > h4 { grid-area: 1 / 1; }
-.entete-ligne-catalogue > span.etat-ligne-catalogue { grid-area: 1 / 2; justify-self: end; }
+.entete-ligne-catalogue > :is(h3, h4) { grid-area: 1 / 1; }
+.entete-ligne-catalogue > :is(span, a).etat-ligne-catalogue { grid-area: 1 / 2; justify-self: end; }
 .carte-catalogue.barre-filtres-active > .contenu-carte-catalogue { order: 2; }
 .barre-filtres-active[data-barre-catalogue] > .actions-referentiel-visibles {
   grid-area: 1 / 1;
@@ -1392,6 +1392,3 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
 [data-reglage-licence]:has(select[name="mode"] option[value="licence"]:not(:checked)) .politique-licence-valeur { display: none; }
 
 .menu-competence-catalogue > .encadre[data-reglage-licence] { margin-block-start: .75rem; }
-
-form:has([name="destination_zip"][value="catalogue"]:checked) :is(.options-ajout-zip, .action-ajout-zip),
-form:has([name="destination_zip"][value="competences"]:checked) .action-catalogue-zip { display: none; }

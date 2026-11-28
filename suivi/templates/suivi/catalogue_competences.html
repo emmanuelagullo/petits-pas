@@ -43,9 +43,10 @@
 {% include "suivi/partiels/commutateur_licences.html" %}
 </div>
 {% if classe.etat == classe.ACTIVE %}
-<details class="encadre" id="import-referentiel"{% if echange_import %} open{% else %} hidden{% endif %}>
+<div id="bilan-import-classe" aria-live="polite">{% if echange_import.import_zip_termine %}<p class="message">{{ echange_import.message }}</p>{% endif %}</div>
+<details class="encadre" id="import-referentiel"{% if echange_import and not echange_import.import_zip_termine %} open{% else %} hidden{% endif %}>
 {% include "suivi/partiels/bouton_depliant.html" with libelle="Ajouter des compétences depuis un ZIP" niveau_titre=2 only %}
-<div id="contenu-import-classe" aria-live="polite">{% if echange_import %}{% contenu_echange_hote echange_import %}{% endif %}</div>
+<div id="contenu-import-classe" aria-live="polite">{% if echange_import and not echange_import.import_zip_termine %}{% contenu_echange_hote echange_import %}{% endif %}</div>
 </details>
 {% endif %}
 {% reglage_politique_licence classe.ecole classe %}

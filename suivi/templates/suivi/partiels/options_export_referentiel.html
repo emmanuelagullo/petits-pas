@@ -56,11 +56,6 @@ placeholder="{{ nom_catalogue_propose }}"></p>
 </div>
 <div data-export-zip data-options-zip>
 {% include "suivi/partiels/contenu_zip_referentiel.html" with inclure=inclure_icones seulement_zip=True %}
-<details{% if inclure_icones_fournies %} open{% endif %}>
-{% include "suivi/partiels/bouton_depliant.html" with libelle="Icônes fournies avec Petits Pas" only %}
-<p><label><input type="checkbox" name="inclure_icones_fournies" value="oui"{% if inclure_icones_fournies %} checked{% endif %}> Joindre aussi les fichiers des icônes fournies avec Petits Pas</label></p>
-<p class="aide">Petits Pas retrouve déjà ces icônes à l’import. Joignez leurs fichiers pour les ouvrir en dehors de Petits Pas.</p>
-</details>
 {% if nombre_icones_ajoutees %}
 <p>
 <button class="bouton discret" name="action" value="telecharger-icones-classe" formnovalidate>Télécharger un ZIP d’icônes seules</button>

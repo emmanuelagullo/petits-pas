@@ -399,7 +399,10 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
         from .services.sources_catalogue import sources_privees_classe
 
         sources = sources_privees_classe(classe)
+    editions_privees = {}
     for cle, (titre, version, autre) in sources.items():
+        if version and version.source.classe_privee_id == classe.pk:
+            editions_privees.setdefault(version.source_id, []).append((version.pk, version.numero, cle))
         reference = cle_source_ajout(version, autre)
         ligne = disponibles.get(reference)
         if ligne and version.pk <= ligne["version"].pk:
@@ -462,7 +465,13 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
         nouvelle_edition = courant and not adoption.clos and version.pk > adoption.version_id and version.pk in autorisees
         adopter = (lien("referentiel_classe", classe.pk, edition=version.pk, ancre="choisir-referentiel")
                     if nouvelle_edition and edition_continue_suivi(adoption, version) else "")
-        lignes.append({**ligne, "titre": adoption.version.source.titre if courant else ligne["titre"],
+        anciennes_editions = [
+            {"numero": numero, "url": lien("catalogue_competences", classe.pk, source=cle)}
+            for pk, numero, cle in sorted(editions_privees.get(version.source_id, []), reverse=True)
+            if pk != version.pk
+        ] if version else []
+        lignes.append({**ligne, "anciennes_editions": anciennes_editions,
+                       "titre": adoption.version.source.titre if courant else ligne["titre"],
                        "reference": reference, "suivi": suivi, "empreinte": empreinte,
                        "ajoutees": ajoutees, "retirees": retirees, "modifiees": modifiees,
                        "lire": lire, "adopter": adopter, "courant": courant, "nouvelle_edition": nouvelle_edition,
