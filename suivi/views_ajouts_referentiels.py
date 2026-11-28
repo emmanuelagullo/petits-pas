@@ -319,8 +319,10 @@ def ajouts(request, classe_pk=None, locale_pk=None):
             return redirect(retour_suivi or retour_catalogue or index_url)
         except ValidationError as cause:
             erreur = " ".join(cause.messages)
+    creation_directe = bool(classe and not locale and not variante and request.GET.get("creer") == "1")
     lignes = []
-    for ajout in catalogue.select_related("classe_origine", "competence__domaine", "competence__sous_domaine"):
+    ajouts_affiches = catalogue.none() if creation_directe or variante else catalogue
+    for ajout in ajouts_affiches.select_related("classe_origine", "competence__domaine", "competence__sous_domaine"):
         retenu = ajout.disponibilites.filter(classe=classe, annee_scolaire=annee).exists() if classe else False
         propose = ajout.disponibilites.filter(classe__isnull=True, annee_scolaire=annee).exists()
         disponible = retenu if classe else ajout.disponibilites.filter(annee_scolaire=annee).exists()
@@ -339,7 +341,7 @@ def ajouts(request, classe_pk=None, locale_pk=None):
     from .autorisations import MODIFIER_ETAT
     return render(request, "suivi/ajouts_referentiels.html", {"classe": classe, "annee": annee,
         "peut_suivi_libre": bool(classe and ouvert and autorise(request.user, MODIFIER_ETAT, classe)),
-        "direction": direction, "ouvert": ouvert, "variante": variante,
+        "direction": direction, "ouvert": ouvert, "variante": variante, "creation_directe": creation_directe,
         "proposer_variante_doublon": bool(classe and ouvert),
         "icone_variante": bool(icone_variante or png_variante), "phrases_variante": phrases_variante, "relais_possible": not externe and not (regle_origine and regle_origine.selection_eleves), "doublons": doublons, "form": form, "lignes": lignes, "locale": locale,
         "origine": origine, "licence_proposee": licence_proposee, "licence_est_proposee": licence_est_proposee, "peut_corriger_licence": peut_corriger_licence, "phrases_partage": phrases_partage, "icones_partage": catalogue_icones() if locale and not locale.suivi_libre else {},

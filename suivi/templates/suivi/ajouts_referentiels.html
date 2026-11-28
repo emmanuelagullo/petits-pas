@@ -1,19 +1,20 @@
 {% extends "suivi/base.html" %}
 {% load navigation_suivi %}
-{% block titre %}{% if locale.suivi_libre %}Compétence suivie pour des élèves{% elif classe %}Compétences ajoutées au référentiel de la classe{% else %}Compétences ajoutées{% endif %} — {{ annee }}{% endblock %}
+{% block titre %}{% if creation_directe %}Créer une compétence{% elif locale.suivi_libre %}Compétence suivie pour des élèves{% elif classe %}Compétences ajoutées au référentiel de la classe{% else %}Compétences ajoutées{% endif %} — {{ annee }}{% endblock %}
 {% block contenu %}
 <div class="page-referentiel">
-{% firstof variante|yesno:"Créer une variante,," locale.suivi_libre|yesno:"Compétence suivie pour des élèves,," "Compétences ajoutées" as page_ariane %}
+{% firstof variante|yesno:"Créer une variante,," locale.suivi_libre|yesno:"Compétence suivie pour des élèves,," creation_directe|yesno:"Créer une compétence,," "Compétences ajoutées" as page_ariane %}
 {% if retour_catalogue %}
 {% include "suivi/partiels/ariane.html" with page=page_ariane %}
 {% else %}
 {% ariane_referentiel page_ariane classe annee %}
 {% endif %}
 {% if retour_suivi %}<p><a href="{{ retour_suivi }}">Revenir à la compétence</a></p>{% endif %}
-{% if retour_catalogue %}<p><a href="{{ retour_catalogue }}">Revenir au catalogue</a></p>{% endif %}
-<h1>{% if variante %}Créer une variante{% elif locale.suivi_libre %}Compétence suivie pour des élèves{% elif classe %}Compétences ajoutées au référentiel de la classe{% else %}Compétences ajoutées{% endif %}</h1>
+{% if retour_catalogue %}<p><a href="{{ retour_catalogue }}">Revenir aux compétences</a></p>{% endif %}
+<h1>{% if variante %}Créer une variante{% elif creation_directe %}Créer une compétence{% elif locale.suivi_libre %}Compétence suivie pour des élèves{% elif classe %}Compétences ajoutées au référentiel de la classe{% else %}Compétences ajoutées{% endif %}</h1>
 {% if variante %}<p>Compétence d’origine · <strong>{{ variante.libelle }}</strong></p>
 <p>La variante sera ajoutée à la classe avec son propre suivi. Les observations déjà enregistrées restent sur la compétence d’origine.</p>
+{% elif creation_directe %}<p>La compétence sera disponible pour toute la classe. Aucune réussite n’est attribuée automatiquement.</p>
 {% elif locale.suivi_libre %}<p>Modifiez cette compétence ciblée en conservant son suivi et ses observations.</p>
 {% else %}<p>{% if classe %}Ajoutez une compétence au référentiel pour la rendre disponible à toute la classe, ou reprenez un ajout disponible.{% else %}Proposez une compétence supplémentaire à l’école. Chaque classe choisit les ajouts qu’elle reprend.{% endif %} Chaque compétence garde son propre suivi ; aucune réussite n’est attribuée automatiquement.</p>
 {% if peut_suivi_libre and not locale %}<p>Pour suivre seulement un élève ou un groupe, utilisez <a href="{% url 'catalogue_competences' classe.pk %}?ajouter=1">Ajouter une compétence</a>.</p>{% endif %}{% endif %}
@@ -88,9 +89,10 @@
 {% endif %}
 <button class="bouton" type="submit" data-enregistrer{% if not jeton %} disabled{% endif %}>Enregistrer</button>{% include "suivi/partiels/annuler_modifications.html" %}</form>{% endif %}
 {% else %}
-<h2 id="creer">Créer un ajout</h2>
-<p>{% if classe %}Cet ajout sera retenu uniquement dans cette classe pour cette année.{% else %}Cet ajout sera proposé à l'école pour cette année. Aucune classe ne le recevra automatiquement.{% endif %} Aucune image ni phrase n'est obligatoire.</p>
-{% if ouvert %}<form method="post" data-formulaire-modifie{% if form.errors or doublons %} data-brouillon{% endif %}>{% csrf_token %}<input type="hidden" name="jeton" value="{{ jeton }}"><input type="hidden" name="action" value="creer">{{ form.as_p }}
+<div id="creer">
+{% if not creation_directe and not variante %}<h2>Créer un ajout</h2>
+<p>{% if classe %}Cet ajout sera retenu uniquement dans cette classe pour cette année.{% else %}Cet ajout sera proposé à l'école pour cette année. Aucune classe ne le recevra automatiquement.{% endif %} Aucune image ni phrase n'est obligatoire.</p>{% endif %}
+{% if ouvert %}<form method="post" data-formulaire-modifie{% if creation_directe %} data-enregistrer-sans-modification{% endif %}{% if form.errors or doublons %} data-brouillon{% endif %}>{% csrf_token %}<input type="hidden" name="jeton" value="{{ jeton }}"><input type="hidden" name="action" value="creer">{{ form.as_p }}
 {% if variante and icone_variante %}
 <p><label><input type="checkbox" name="reprendre_icone" value="oui"{% if not request.POST or request.POST.reprendre_icone == "oui" %} checked{% endif %}> Reprendre l’icône pédagogique</label></p>
 {% endif %}
@@ -105,6 +107,8 @@
 <p class="aide" id="effet-variante">La variante sera disponible pour toute la classe. L’original restera consultable avec ses observations.</p>
 {% endif %}
 {% include "suivi/partiels/doublons_competences.html" %}<button class="bouton" type="submit" data-enregistrer{% if not jeton %} disabled{% endif %}>{% if variante %}Ajouter la variante à la classe{% else %}Créer la compétence{% endif %}</button>{% include "suivi/partiels/annuler_modifications.html" %}</form>{% endif %}
+</div>
+{% if not creation_directe and not variante %}
 <h2>{% if classe %}Ajouts retenus ou disponibles{% else %}Ajouts de l'école et des classes{% endif %}</h2>
 <ul class="liste">{% for ligne in lignes %}<li class="entree" id="ajout-{{ ligne.locale.pk }}"><div class="principal"><strong>{{ ligne.definition.libelle }}</strong> · {{ ligne.definition.niveau }}{% if not ligne.definition.active %} · masquée{% endif %}
 <p>{% if ligne.locale.definition.variante_de %}Variante de {{ ligne.locale.definition.variante_de.libelle }}.{% endif %} Origine : {% if ligne.locale.classe_origine %}{{ ligne.locale.classe_origine.libelle_avec_annee }}{% else %}école{% endif %}.</p>
@@ -114,12 +118,15 @@
 {% if direction and not ligne.propose %}<form method="post">{% csrf_token %}<input type="hidden" name="jeton" value="{{ jeton }}"><input type="hidden" name="action" value="proposer"><input type="hidden" name="locale" value="{{ ligne.locale.pk }}"><button class="bouton discret" type="submit"{% if not jeton %} disabled{% endif %}>Proposer à l'école pour cette année</button></form>{% endif %}{% endif %}
 </div></li>{% empty %}<li>Aucun ajout disponible pour le moment.</li>{% endfor %}</ul>
 {% endif %}
+{% endif %}
 {% if not jeton %}<p><a href="{{ index_url }}">Reconsulter les ajouts avant d'enregistrer</a></p>{% endif %}
-<details><summary>Reformuler, reprendre, créer ou faire une variante ?</summary>
+{% if not creation_directe and not variante %}
+<details>{% include "suivi/partiels/bouton_depliant.html" with libelle="Reformuler, reprendre, créer ou faire une variante ?" only %}
 <p>Pour la même compétence, adaptez le libellé de la compétence existante. Créer un ajout décrit une autre compétence : il commence avec son propre suivi, même si son texte ressemble à une autre compétence.</p>
 <p>Créer une variante reprend la définition actuelle et ouvre un suivi séparé. Vous pouvez choisir de masquer l’original pour les prochaines saisies.</p>
 <p>Reprendre conserve l'identité et l'origine d'un ajout. Cette action ne copie aucune réussite dans la nouvelle classe ou année. Une proposition de l'école reste un choix pour chaque classe.</p>
 <p>Les ajouts retenus restent présents lors d'un changement de base en cours d'année, dans un groupe « Ajouts » qui conserve le domaine choisi. À la rentrée, reprenez seulement ceux dont la nouvelle classe a besoin. Les libellés et masquages de l'année précédente ne sont pas recopiés.</p>
 <p>À la clôture, le carnet garde le dernier état de la classe. Les changements ultérieurs des propositions de l'école ne le modifient plus. Les correspondances entre compétences expliquent un rapprochement sans transférer de réussite.</p></details>
+{% endif %}
 </div>
 {% endblock %}

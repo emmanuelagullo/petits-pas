@@ -1056,14 +1056,12 @@ a.illustration-competence:hover { box-shadow: inset 0 0 0 2px currentColor; }
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: .75rem;
 }
-.recherche-catalogue .soumission-catalogue { align-items: baseline; margin: .6rem 0 .9rem; }
-.recherche-catalogue [data-actions-catalogue] { margin-inline-start: auto; }
+.recherche-catalogue .soumission-catalogue { align-items: flex-start; margin: .6rem 0 .9rem; }
+.recherche-catalogue [data-actions-catalogue] { margin-inline-start: auto; min-width: 0; max-width: 100%; }
 .details-filtres-catalogue summary { cursor: pointer; }
 .details-filtres-catalogue [data-resume-actif] { font-weight: normal; }
-.creation-catalogue summary { cursor: pointer; }
-@media (max-width: 36rem) {
-  .recherche-catalogue [data-actions-catalogue] { margin-inline-start: 0; }
-}
+.creation-catalogue > details { display: flex; flex-direction: column; }
+.creation-catalogue summary { align-self: flex-end; max-width: 100%; cursor: pointer; }
 
 
 .actions:has(> .menu-competence-catalogue) { align-items: flex-start; }

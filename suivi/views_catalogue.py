@@ -558,7 +558,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         "disponibles": disponibles, "lignes": lignes, "nombre": sum(len(cs) for _, cs in domaines_suivi) if vue_suivi else len(lignes) + len(disponibles),
         "depuis_ajout": depuis_ajout, "peut_ajouter": gerer or cibler,
         "peut_regler_referentiel": autorise(request.user, GERER_REFERENTIEL_CLASSE, classe),
-        "url_creation_classe": lien("ajouts_classe", classe.pk, filtre=niveau or "tous",
+        "url_creation_classe": lien("ajouts_classe", classe.pk, filtre=niveau or "tous", creer=1,
             ancre="creer", **creation) if gerer else "",
         "url_creation_ciblee": lien("ajouter_reussite", classe.pk, filtre=niveau or "tous", **creation,
             **({"eleve": eleve.pk} if eleve else {"collectif": 1} if collectif else {})) if cibler else "",
