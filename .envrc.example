@@ -1,0 +1,4 @@
+# Retirer l’appel à .envrc.guix pour utiliser un environnement Python déjà prêt.
+source_env .envrc.guix
+# Copier .envrc.demo.example vers .envrc.demo pour activer la démo locale.
+source_env_if_exists .envrc.demo

@@ -10,7 +10,13 @@
 <details class="menu-competence-catalogue" data-panneau-filtre>
 <summary class="bouton bouton-depliant discret" aria-label="Autres actions sur les catalogues">⋯</summary>
 <div class="actions">
-{% if classe_active %}<a class="bouton discret" href="{% url 'proposer_referentiel_classe' classe.pk %}">Mes propositions à l’école</a>{% endif %}
+{% if classe_active %}
+<details>
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Mes propositions à l’école" only %}
+{% include "suivi/partiels/liste_propositions_classe.html" with propositions=propositions_utilisateur %}
+<a class="bouton discret" href="{% url 'proposer_referentiel_classe' classe.pk %}">Proposer un ZIP à l’école</a>
+</details>
+{% endif %}
 {% if export_sans_competences %}<a class="bouton discret" href="{% url 'paquets_referentiels_classe' classe.pk %}?interface=export-classe&amp;volet=exporter&amp;depuis=export-ecole#export-referentiel">Exporter le référentiel de la classe</a>{% endif %}
 {% if import_ecole_delegue %}
 {% url 'paquets_referentiels_classe' classe.pk as echange_ecole %}

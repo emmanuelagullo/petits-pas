@@ -1,0 +1,19 @@
+unset DJANGO_SETTINGS_MODULE DATABASE_URL CARNET_S3_BUCKET
+unset CARNET_ENVIRONNEMENT_ATELIER CARNET_SECRET_KEY
+unset CARNET_EMAIL_BACKEND CARNET_2FA_CLE CARNET_2FA_OBLIGATOIRE
+unset CARNET_2FA_DESACTIVE_POUR CARNET_2FA_DELAI_GRACE_JOURS
+
+pp_demo_dir="${XDG_STATE_HOME:-$HOME/.local/state}/petits-pas/demo"
+mkdir -p "$pp_demo_dir"
+if [[ ! -s "$pp_demo_dir/cle-django" ]]; then
+    (umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(50))' > "$pp_demo_dir/cle-django")
+fi
+CARNET_SECRET_KEY="$(cat "$pp_demo_dir/cle-django")"
+export CARNET_SECRET_KEY
+export CARNET_SQLITE_PATH="$pp_demo_dir/carnet.sqlite3"
+export CARNET_MEDIA_ROOT="$pp_demo_dir/media"
+export CARNET_STATIC_ROOT="$pp_demo_dir/staticfiles"
+export CARNET_DEBUG=1 CARNET_HOSTS=127.0.0.1,localhost
+export CARNET_ENVIRONNEMENT_EPHEMERE=oui CARNET_MODE_LOCAL=oui
+export CARNET_FORCER_HTTPS=non CARNET_EMAIL_DESACTIVE=oui CARNET_ANTIBRUTEFORCE=non
+export CARNET_PORT=8005

@@ -1,5 +1,5 @@
 {% extends "suivi/base.html" %}
-{% load navigation_suivi %}
+{% load static navigation_suivi %}
 {% block titre %}Propositions de référentiel{% endblock %}
 {% block contenu %}
 <div class="page-referentiel">
@@ -21,18 +21,17 @@
 {% else %}
 <form method="post" enctype="multipart/form-data">
 {% csrf_token %}
-<p><label for="paquet">Fichier ZIP</label> <input type="file" id="paquet" name="paquet" accept=".zip" required></p>
-<button class="bouton" name="action" value="examiner">Examiner le fichier</button>
+<p><label for="paquet">Fichier ZIP</label> <input type="file" id="paquet" name="paquet" accept=".zip" required data-verifier-zip></p>
+<input type="hidden" name="action" value="examiner">
+<button class="bouton discret" data-verifier-zip-manuellement>Vérifier le ZIP</button>
+<p data-etat-verification-zip role="status" hidden></p>
 </form>
 {% endif %}
 </section>
 <section aria-labelledby="mes-propositions">
 <h2 id="mes-propositions">Mes propositions</h2>
-<ul class="liste">
-{% for proposition in propositions %}
-<li>{{ proposition.titre }} — {{ proposition.numero }} · {{ proposition.get_etat_display }}</li>
-{% empty %}<li>Aucune proposition pour cette classe.</li>{% endfor %}
-</ul>
+{% include "suivi/partiels/liste_propositions_classe.html" %}
 </section>
 </div>
+<script src="{% static 'suivi/echange-hote.js' %}" defer></script>
 {% endblock %}

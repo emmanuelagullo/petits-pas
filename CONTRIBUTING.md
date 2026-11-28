@@ -93,31 +93,22 @@ profils de dépendances ; les tests ordinaires exercent aussi PostgreSQL.
 
 ## Démonstration locale réutilisable
 
-Avec direnv, `.envrc` charge les dépendances Guix et, si présent,
-`.envrc.demo`. Ce fichier ignoré par Git est facultatif et propre au
-checkout. Exemple à créer pour une démonstration au port 8005 :
+Avec direnv, copier les profils souhaités depuis la racine du dépôt :
 
 ```bash
-unset DJANGO_SETTINGS_MODULE DATABASE_URL CARNET_S3_BUCKET
-unset CARNET_ENVIRONNEMENT_ATELIER CARNET_SECRET_KEY
-unset CARNET_EMAIL_BACKEND CARNET_2FA_CLE CARNET_2FA_OBLIGATOIRE
-unset CARNET_2FA_DESACTIVE_POUR CARNET_2FA_DELAI_GRACE_JOURS
-
-pp_demo_dir="${XDG_STATE_HOME:-$HOME/.local/state}/petits-pas/demo"
-mkdir -p "$pp_demo_dir"
-if [[ ! -s "$pp_demo_dir/cle-django" ]]; then
-    (umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(50))' > "$pp_demo_dir/cle-django")
-fi
-CARNET_SECRET_KEY="$(cat "$pp_demo_dir/cle-django")"
-export CARNET_SECRET_KEY
-export CARNET_SQLITE_PATH="$pp_demo_dir/carnet.sqlite3"
-export CARNET_MEDIA_ROOT="$pp_demo_dir/media"
-export CARNET_STATIC_ROOT="$pp_demo_dir/staticfiles"
-export CARNET_DEBUG=1 CARNET_HOSTS=127.0.0.1,localhost
-export CARNET_ENVIRONNEMENT_EPHEMERE=oui CARNET_MODE_LOCAL=oui
-export CARNET_FORCER_HTTPS=non CARNET_EMAIL_DESACTIVE=oui CARNET_ANTIBRUTEFORCE=non
-export PORT=8005
+test -e .envrc || cp .envrc.example .envrc
+test -e .envrc.demo || cp .envrc.demo.example .envrc.demo
+direnv allow
 ```
+
+Le profil Guix reste versionné dans `.envrc.guix`. Un environnement Python
+déjà prêt peut retirer l'appel à ce profil dans son `.envrc` local.
+Le profil `.envrc.demo` reprend les variables de la recette Render locale,
+avec un dossier stable et `CARNET_PORT`. Les deux fichiers locaux sont
+ignorés par Git. Pour une installation ordinaire, laisser le profil de
+démo absent. Si Git suivait l'ancien `.envrc`, sauvegarder ses modifications
+locales avant d'appliquer le patch de transition, puis les reporter dans
+le nouveau fichier local.
 
 Ne viser qu'un répertoire de données fictives. Utiliser un autre
 `pp_demo_dir` pour une autre série d'essais ou pour repartir du jeu de démo
@@ -138,7 +129,7 @@ et appliquer les patches dans l'ordre livré :
 ```bash
 git am /tmp/patches-petits-pas/<nom-du-patch>.patch
 python3 manage.py migrate --noinput
-python3 manage.py runserver "127.0.0.1:$PORT"
+python3 manage.py runserver "127.0.0.1:$CARNET_PORT"
 ```
 
 Pour un lot sans migration, la commande `migrate` peut être omise. Avec

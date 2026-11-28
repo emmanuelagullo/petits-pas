@@ -1,0 +1,5 @@
+<ul class="liste">
+{% for proposition in propositions %}
+<li>{{ proposition.titre }} — {{ proposition.numero }} · {{ proposition.get_etat_display }}</li>
+{% empty %}<li>Aucune proposition pour cette classe.</li>{% endfor %}
+</ul>

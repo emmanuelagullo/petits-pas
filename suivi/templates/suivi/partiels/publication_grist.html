@@ -8,10 +8,14 @@
 {% if publication_grist_reussie or publication_icones_grist %}
 {% firstof publication_grist_reussie.url publication_icones_grist.url as url_publication %}
 {% include "suivi/partiels/lien_invitation_grist.html" with url_grist_invitation=url_publication libelle_invitation="Copier le lien de suivi" usage_invitation="suivre" principal_invitation=True %}
+{% if url_catalogue_publication %}
+<a class="bouton discret" href="{{ url_catalogue_publication }}">Voir le catalogue</a>
+{% else %}
 <details>
 {% include "suivi/partiels/bouton_depliant.html" with libelle="Document Grist" only %}
 <p><a href="{{ url_publication }}">Ouvrir le document dans Grist</a></p>
 </details>
+{% endif %}
 {% endif %}
 {% if erreur_grist %}<ul class="messages"><li class="error" role="alert" id="erreur-grist"><strong>Publication Grist impossible.</strong> {{ erreur_grist }}</li></ul>{% endif %}
 {% firstof destination_grist.mode_contenu mode_destination_publiee as mode_actuel %}

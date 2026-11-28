@@ -339,6 +339,11 @@ def partage_classe(request, classe, contexte, action):
             publication_grist(request, classe, contexte, action, normalise)
         except ValidationError as erreur:
             contexte["erreur_grist"] = " ".join(erreur.messages)
+        publication = contexte.get("publication_grist_reussie") or contexte.get("publication_icones_grist")
+        if publication:
+            from .publication_grist import retour_catalogue_publication
+
+            contexte["url_catalogue_publication"] = retour_catalogue_publication(classe, publication["url"])
         if contexte.get("publication_grist_reussie"):
             InformationsPartageReferentielClasse.objects.update_or_create(classe=classe, defaults=enregistrement)
             presenter_publication_grist(request, classe, contexte, donnees["identifiant"])

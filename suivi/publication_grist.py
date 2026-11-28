@@ -1,5 +1,6 @@
 """Publication directe et choix facultatif de la destination Grist."""
 from copy import deepcopy
+from hashlib import sha256
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -7,8 +8,9 @@ from django.core.exceptions import ValidationError
 from .icones_partagees import externaliser_png
 from .identites_referentiels import competences_document
 from .models import DestinationPublicationGrist, PartageGristClasse
+from .navigation import lien
 from .services.catalogues_externes import (
-    MODES_CATALOGUE_GRIST, adresse_grist, enregistrer_mode_catalogue_grist,
+    MODES_CATALOGUE_GRIST, adresse_grist, catalogues_grist_connus, reglages_catalogues_classe, enregistrer_mode_catalogue_grist,
     enregistrer_nom_catalogue_grist, numerotation_grist_globale, suggestions_catalogues_grist,
 )
 from .services.publications_grist import destination_grist, meme_contenu_grist, publier_edition_grist, publier_icones_grist
@@ -44,6 +46,20 @@ def presenter_publication_grist(request, classe, contexte, identifiant):
         modes_catalogue_grist=MODES_CATALOGUE_GRIST,
         modele_grist=getattr(settings, "GRIST_MODELE_URL", ""),
     )
+
+
+def retour_catalogue_publication(classe, url):
+    document = adresse_grist(url)[1]
+    espace = PartageGristClasse.objects.filter(classe=classe, actif=True).first()
+    if espace and adresse_grist(espace.url)[1] == document:
+        ancre = "referentiels-espace-" + document
+    else:
+        catalogues = catalogues_grist_connus(reglages_catalogues_classe(classe))
+        connue = next((url for url in catalogues if adresse_grist(url)[1] == document), None)
+        if connue is None:
+            return ""
+        ancre = "catalogue-" + sha256(connue.encode()).hexdigest()[:12]
+    return lien("suivis_referentiels_classe", classe.pk, catalogue=ancre, ancre=ancre)
 
 
 def publication_grist(request, classe, contexte, action, document):

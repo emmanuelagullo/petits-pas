@@ -21,7 +21,7 @@ from .autorisations import (GERER_REFERENTIEL_CLASSE, GERER_REFERENTIEL_ECOLE, I
                             VOIR_SUIVI, autorise, charger_classe_autorisee)
 from .contexte_ecole import ecole_courante
 from .identites_referentiels import identifiant_source_classe, identifiant_source_ecole
-from .models import ChoixApplicationAnnuel, DestinationPublicationGrist, Ecole, VersionReferentiel, annee_scolaire_pour
+from .models import ChoixApplicationAnnuel, DestinationPublicationGrist, Ecole, PropositionReferentiel, VersionReferentiel, annee_scolaire_pour
 from .navigation import lien
 from .services.catalogue_fourni import REFERENTIELS_DEPART
 from .services.identites_grist import classes_grist_locales
@@ -769,6 +769,9 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
                    "actualisation": actualisation if classe.etat == classe.ACTIVE and any(
                        etat.get("suivre_catalogue") and etat.get("catalogue", {}).get("url")
                        for etat in reglages.values()) else "",
+                   "propositions_utilisateur": PropositionReferentiel.objects.filter(
+                       classe=classe, auteur=request.user,
+                   ).defer("document") if classe.etat == classe.ACTIVE else (),
                    "classe_active": classe.etat == classe.ACTIVE,
                    "groupes": list(groupes.values()), "destinations_publication": destinations_publication,
                    "ouvrir_destinations_publication": groupe_retour == "destinations-publication", "equipe_existante": equipe_existante,

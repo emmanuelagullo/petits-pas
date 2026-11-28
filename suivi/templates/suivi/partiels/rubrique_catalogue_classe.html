@@ -19,7 +19,7 @@
 <div class="entete-ligne-catalogue" data-barre-filtres data-barre-catalogue>
 <h3>Référentiels du catalogue</h3>
 <details id="import-zip-{{ groupe.ancre }}" data-panneau-filtre{% if examen_echange.import_zip_catalogue and not examen_echange.import_zip_termine %} open{% endif %}>
-{% include "suivi/partiels/bouton_depliant.html" with libelle="Ajouter un référentiel depuis un ZIP" principal=True only %}
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Ajouter un référentiel depuis un ZIP" only %}
 <div class="encadre">
 {% if examen_echange.import_zip_catalogue and not examen_echange.import_zip_termine %}
 {% contenu_echange_hote examen_echange %}
