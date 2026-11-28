@@ -110,18 +110,34 @@ démo absent. Si Git suivait l'ancien `.envrc`, sauvegarder ses modifications
 locales avant d'appliquer le patch de transition, puis les reporter dans
 le nouveau fichier local.
 
-Ne viser qu'un répertoire de données fictives. Utiliser un autre
-`pp_demo_dir` pour une autre série d'essais ou pour repartir du jeu de démo
-après une modification de celui-ci. Une base fictive déjà utilisée garde
-ses données lors d'un redémarrage.
-
-Après création ou modification du profil, exécuter `direnv allow`. Une
-seule fois, pour une base de démo neuve :
+Ce profil vise un seul dossier actif de données fictives. Pour préparer ou
+remettre à neuf cette démo, arrêter le serveur puis choisir une recette :
 
 ```bash
-python3 manage.py migrate --noinput
-python3 manage.py preparer_demonstration
+python3 manage.py preparer_demo_locale --neuve
+python3 manage.py preparer_demo_locale --neuve --avec-grist
+python3 manage.py preparer_demo_locale --neuve --avec-grist --zips
 ```
+
+Exécuter une seule de ces lignes. La commande prépare le nouveau jeu en
+appliquant les migrations avant de basculer le dossier actif. L’ancienne
+base et ses médias restent dans le dossier voisin daté, indiqué à l’écran.
+La clé locale est reprise. Après une évolution du jeu de données fictives,
+relancer la recette souhaitée. Pour une simple migration, garder la démo
+active et utiliser `migrate`. Un redémarrage se fait avec
+`python3 manage.py runserver "127.0.0.1:$CARNET_PORT"`.
+
+`--avec-grist` inscrit le catalogue d’essai de Petits Pas au niveau de
+l’école. Pour ajouter d’autres catalogues, répéter `--catalogue-grist URL`.
+La commande lit leur description, sans publication dans Grist. Les éditions
+restent à importer depuis l’interface. Si le profil fixe encore
+`CARNET_ESPACE_ESSAI=oui`, retirer ce réglage pour que l’affichage du
+catalogue fourni dépende de `--avec-grist`.
+
+`python3 manage.py preparer_demo_locale --zips` régénère seulement les
+fichiers de recette dans `/tmp/petits-pas-zips/` : une sélection et les
+éditions 1 et 2 du même référentiel. Les autres fichiers du dossier sont
+conservés.
 
 Pour appliquer une livraison et relancer la démo, garder le profil chargé
 et appliquer les patches dans l'ordre livré :

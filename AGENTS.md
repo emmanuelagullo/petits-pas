@@ -90,8 +90,9 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   Préciser les migrations et les vérifications utiles. Pour une recette
   locale, indiquer les profils `.envrc.example` et `.envrc.demo.example`
   à copier au premier lancement, puis les commandes de redémarrage de
-  CONTRIBUTING.md. L'initialisation des données fictives est
-  réservée à une nouvelle base, distincte des essais déjà saisis.
+  CONTRIBUTING.md. Pour réinitialiser la démo locale ou produire ses ZIP de
+  recette, documenter les options utiles de `preparer_demo_locale` dans la
+  section « Démonstration locale réutilisable » de ce guide.
 - Livrer les patches par dépôt avec l'ordre d'application, de publication et de
   vérification. Maintenir cette carte et les AGENTS.md affectés cohérents. Annoncer
   à l'avance tout changement de profils d'installation ou de commandes de
