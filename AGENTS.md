@@ -393,6 +393,20 @@ exports d'école.
   pédagogique documente un lien entre deux identités ; elle ne transfère aucun
   acquis. Lire MISES-A-JOUR-REFERENTIELS.org, GARDE-FOUS-REFERENTIELS.org et
   CORRESPONDANCES-REFERENTIELS.org.
+- Qualifier l'impact avant de choisir l'emplacement, le libellé et la
+  hiérarchie d'une action. Distinguer le premier choix, les adaptations
+  courantes, la révision avec continuité du suivi et le changement majeur.
+  Une fois la base choisie, son remplacement reste dans « Avancé — changer
+  la base de compétences », fermé par défaut et placé après les gestes
+  courants. Appliquer cette règle à tous les points d'entrée, y compris aux
+  raccourcis. Une nouvelle édition peut être signalée ; mettre en avant son
+  examen uniquement si le contrôle métier existant établit la continuité.
+  Conserver l'aperçu, les permissions et les confirmations renforcées prévus
+  dans GARDE-FOUS-REFERENTIELS.org. Avant de déplacer ou supprimer un accès,
+  vérifier le premier choix, une classe avec saisies, une révision avec
+  continuité et une révision avec retrait, déplacement de section ou
+  changement de source, ainsi que la lecture des classes closes et les
+  droits restreints.
 - Conserver une action principale et un retour à la liste filtrée. Afficher la
   portée et le résultat effectif avant confirmation. Orange et rouge signalent
   l'impact sur le suivi ; les erreurs de fichier ou de champ restent des

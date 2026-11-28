@@ -119,6 +119,19 @@ Les règles de permission et de confirmation de #R9b–#R9d sont inchangées.
 Deux fermetures de dépliables introduites dans les titres des pages de choix
 sont également corrigées.
 
+La visibilité du geste avant le clic fait partie du garde-fou. Une fois
+la base choisie, l’en-tête indique la base utilisée. Le remplacement se
+prépare dans « Avancé — changer la base de compétences », fermé par défaut.
+Les raccourcis depuis les compétences, les catalogues et la fiche de classe
+respectent cette hiérarchie. Le premier choix de la base proposée, avant
+saisies, peut rester directement accessible.
+
+Une édition disponible peut être signalée. Pour mettre en avant son examen
+dans le parcours courant, vérifier la continuité avec le même contrôle que
+l’aperçu d’adoption. Un retrait, un changement de section ou un changement
+de source conserve le parcours renforcé. Vérifier la hiérarchie à l’entrée
+et la confirmation finale, avec et sans saisies et pour les rôles concernés.
+
 * #R9g — audit de présentation et recherche
 
 La consultation présentait son caractère de lecture seule et ses filtres comme
