@@ -65,12 +65,34 @@ l’élève et peut [ajouter un bilan daté]({{< relref "/guide/observer/ajouter
 
 ## Préparer les carnets pour les familles
 
+Les mêmes observations servent aux deux façons de préparer le carnet.
+Rémi peut les transformer en cartes pour construire un carnet papier avec les
+élèves, ou les réunir dans un carnet PDF à remettre aux familles. Il peut par
+exemple utiliser les cartes en classe et préparer un PDF pour rendre compte
+des progrès à la fin d’une période.
+
+### Construire un carnet papier avec les élèves
+
+Dans **Préparer une édition**, Rémi choisit
+[**Cartes à découper**]({{< relref "/guide/carnets/generer-carnets-classe" >}}#préparer-des-cartes-pour-le-cahier-de-lélève).
+Petits Pas prépare les planches à imprimer à partir des traces ou des
+compétences choisies. Rémi peut inclure une photo, un commentaire ou laisser
+une place pour écrire ou dessiner. Les cartes portent le nom de l’élève.
+Une fois les planches imprimées et découpées, les élèves peuvent revenir sur
+leurs réalisations et coller les cartes dans leur carnet avec l’enseignant.
+
+{{< capture-guide src="captures/guide/carnets/cartes-decouper.png" alt="Planche de cartes avec le nom de l’élève, des compétences et une place pour écrire ou dessiner" caption="Les cartes préparées dans Petits Pas peuvent être imprimées, découpées puis utilisées avec les élèves dans leur carnet papier." >}}
+
+### Préparer un carnet PDF pour la famille
+
 Rémi [prévisualise le carnet d’un élève]({{< relref "/guide/carnets/previsualiser-carnet" >}}),
 relit les observations et les bilans, puis
 [choisit le contenu à présenter]({{< relref "/guide/carnets/choisir-contenu-mise-en-page" >}}).
-Il peut ensuite préparer [les carnets de toute la classe]({{< relref "/guide/carnets/generer-carnets-classe" >}}).
+Petits Pas assemble le document. Rémi peut [télécharger le carnet
+PDF]({{< relref "/guide/carnets/telecharger-pdf-individuel" >}}) pour le
+transmettre à la famille ou préparer [les carnets de la classe]({{< relref "/guide/carnets/generer-carnets-classe" >}}).
 
-{{< capture-guide src="captures/carnet.png" alt="Aperçu du carnet de suivi d’un élève fictif" caption="Le carnet donne à la famille des repères sur les progrès de l’élève." >}}
+{{< capture-guide src="captures/carnet.png" alt="Aperçu du carnet de suivi d’un élève fictif avant téléchargement" caption="L’aperçu permet de relire le carnet avant de télécharger le PDF destiné à la famille." >}}
 
 ## Construire le référentiel de la classe
 

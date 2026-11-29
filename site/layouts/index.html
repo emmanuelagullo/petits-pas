@@ -3,7 +3,10 @@
     <div>
       <p class="eyebrow">Suivi des apprentissages en maternelle</p>
       <h1>Chaque progrès compte.<br>Chaque équipe doit garder la main.</h1>
-      <div class="lede">{{ .Content }}</div>
+      <div class="lede">
+        {{ partial "resume-petits-pas.html" . }}
+        <p><a href="{{ relref . "/presentation/" }}">Lire la suite · Découvrir Petits Pas, de l’observation au carnet</a></p>
+      </div>
       <div class="actions">
         <a class="button primary" href="{{ "demarrer/" | relURL }}">Choisir comment démarrer</a>
         <a class="button" href="{{ "demonstration/" | relURL }}">Essayer Petits Pas</a>
