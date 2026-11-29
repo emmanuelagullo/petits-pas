@@ -9,6 +9,8 @@ indique où commencer, qui peut agir et ce que l’application doit produire.
 Il décrit l’interface disponible aujourd’hui ; lorsqu’une fonction n’est pas
 encore proposée, cela est signalé explicitement.
 
+[Découvrir Petits Pas, de l’observation au carnet]({{< relref "/presentation/" >}}).
+
 ## Selon votre façon de travailler
 
 - [Avec le service de votre école]({{< relref "/guide/service/" >}}) :

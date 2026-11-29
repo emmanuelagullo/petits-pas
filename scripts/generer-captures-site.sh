@@ -64,6 +64,7 @@ export CARNET_STATIC_ROOT="$dossier_captures/static"
 export CARNET_ENVIRONNEMENT_EPHEMERE=oui CARNET_DEBUG=1
 export CARNET_HOSTS=127.0.0.1,localhost CARNET_FORCER_HTTPS=non
 export CARNET_EMAIL_DESACTIVE=oui CARNET_ANTIBRUTEFORCE=non
+export CARNET_GRIST_PARTAGE_SERVEUR=oui
 port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
 
 python3 manage.py migrate --noinput

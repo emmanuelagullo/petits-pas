@@ -290,6 +290,7 @@ captures-demonstration:
     CARNET_DEBUG: "1"
     CARNET_HOSTS: "127.0.0.1,localhost"
     PORT: "8000"
+    CARNET_GRIST_PARTAGE_SERVEUR: "oui"
   before_script:
     - python3 -m pip install --requirement requirements.lock
     - python3 -m pip install --requirement requirements-captures.txt

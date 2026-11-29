@@ -120,6 +120,13 @@ Le script génère les captures des deux profils dans `site/static/captures/`
 à partir d’une école fictive temporaire. Il utilise un port local distinct
 et conserve la démo de travail.
 
+## Imprimer la présentation
+
+Après avoir préparé les captures, ouvrir
+<http://localhost:1313/presentation/>. Dans le navigateur, choisir **Imprimer**
+puis **Enregistrer au format PDF**. La page web et l’impression utilisent le
+même texte et la même capture.
+
 ## Construction en CI
 
 Les jobs `site-public` et `pages` héritent de la même définition Hugo dans

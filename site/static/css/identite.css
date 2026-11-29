@@ -16,3 +16,12 @@
 .parcours-alternatifs > .parcours { margin: 0; }
 .parcours-alternatifs > .parcours > h3 { margin-top: 0; }
 .comptes-essai .demo-access h3 { margin: 0 0 .5rem; }
+
+@media print {
+  body:has(.presentation-petits-pas) .site-header,
+  body:has(.presentation-petits-pas) .site-footer,
+  body:has(.presentation-petits-pas) .skip-link { display: none; }
+  .presentation-petits-pas { width: auto; padding: 0; }
+  .presentation-petits-pas h2 { break-after: avoid; }
+  .presentation-petits-pas figure { break-inside: avoid; }
+}

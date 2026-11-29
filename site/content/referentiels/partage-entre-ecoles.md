@@ -13,12 +13,15 @@ référentiel de la classe.
 
 ## Collaborer dans un espace de partage
 
-Dans **Compétences → Catalogues et partage**, ouvrez **Espace de partage**.
+Dans **Compétences → Catalogues et partage**, ouvrez **Rejoindre un espace de partage**.
 Renseignez le lien du document Grist, cochez **Partager le référentiel de cette
 classe dans cet espace**, puis choisissez **Rejoindre l’espace de partage**.
 Une autre classe peut rejoindre le même espace. Dans la rubrique de l’espace,
 **Synchroniser maintenant** permet de relancer l’échange quand la commande est
 proposée. Dépliez l’état de synchronisation pour consulter le résultat.
+
+{{< capture-guide src="captures/referentiels/partage-espace.png" alt="Rubrique Rejoindre un espace de partage dans la classe fictive des Coccinelles" caption="Collez le lien du document de l’équipe, puis confirmez le partage du référentiel de la classe." >}}
+
 
 Le document reçoit les rubriques et compétences communes visibles, avec les
 textes et illustrations pédagogiques. Les observations, les élèves et leurs

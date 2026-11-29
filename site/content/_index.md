@@ -13,3 +13,5 @@ Vous pouvez **démarrer sans compétences prédéfinies**, avec des catégories 
 compléter au fil des réussites, ou **partir d’un référentiel**. Dans les deux
 cas, une compétence peut être ajoutée pour un élève ou quelques élèves,
 sans devenir un objectif attendu pour toute la classe.
+
+[Découvrir Petits Pas, de l’observation au carnet]({{< relref "/presentation/" >}}).

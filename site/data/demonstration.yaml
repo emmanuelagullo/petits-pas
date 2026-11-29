@@ -492,6 +492,20 @@ scenarios:
     titre: Ajouter un référentiel au catalogue de la classe
     legende: Le ZIP est examiné dans la rubrique Référentiels ajoutés par la classe.
 
+  - id: partage-espace-pedagogique
+    profil: remi
+    parcours: guide
+    etapes:
+      - { action: classe, classe: coccinelles }
+      - { action: lien, nom: "Compétences" }
+      - { action: lien, nom: "Catalogues et partage" }
+      - { action: selecteur, selecteur: 'summary:visible:has-text("Rejoindre un espace de partage"), button:visible:has-text("Rejoindre un espace de partage")' }
+      - { action: visible, selecteur: '[data-raccordement-grist] input[name="grist"]' }
+    cible: "#carte-espace-partage"
+    capture: referentiels/partage-espace.png
+    titre: Rejoindre un espace de partage
+    legende: La classe choisit de partager son référentiel en rejoignant l’espace.
+
   - id: guide-traces-par-eleve
     profil: remi
     parcours: guide
