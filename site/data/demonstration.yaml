@@ -311,6 +311,20 @@ scenarios:
     capture: guide/observer/trace.png
     titre: Ajouter une trace datée
     legende: Le formulaire associe un commentaire ou une photographie fictive à une compétence sans en changer l'état.
+  - id: guide-trace-commune
+    profil: remi
+    parcours: guide
+    etapes:
+      - { action: classe, classe: coccinelles }
+      - { action: lien, nom: "Saisir pour toute la classe" }
+      - { action: selecteur, selecteur: '#catalogue-resultats a.entree:has-text("Je tiens bien mon crayon")' }
+      - { action: lien, nom: "Ajouter une trace commune" }
+      - { action: visible, selecteur: '#formulaire-trace-commune input[type=checkbox]' }
+    cible: "#formulaire-trace-commune"
+    capture: guide/observer/trace-commune.png
+    titre: Choisir les élèves d’une trace commune
+    legende: Le commentaire et l’éventuelle photo sont préparés une fois pour les élèves sélectionnés.
+
   - id: guide-bilan
     profil: remi
     parcours: guide

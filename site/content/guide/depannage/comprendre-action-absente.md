@@ -29,6 +29,8 @@ non autorisée qu’un dossier ou une photographie existe réellement.
 Il ne faut donc pas déduire d’une page introuvable que les données ont été
 supprimées.
 
+{{< capture-guide src="captures/roles/diane/classe-sans-suivi.png" alt="Classe ouverte par la direction sans accès aux observations des élèves" caption="Dans l’école fictive, Diane gère la classe. Les actions de suivi apparaissent pour les personnes qui en ont la charge." >}}
+
 ## Vérifications dans l’ordre
 
 1. Revenir à l’accueil et ouvrir la classe depuis la liste proposée.

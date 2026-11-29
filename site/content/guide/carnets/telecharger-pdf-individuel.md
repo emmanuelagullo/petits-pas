@@ -30,6 +30,8 @@ Le bouton **Imprimer depuis le navigateur** constitue une autre sortie : il
 ouvre la fonction d’impression du navigateur au lieu de générer le PDF côté
 serveur.
 
+{{< capture-guide src="captures/carnet.png" alt="Aperçu du carnet de suivi d’un élève fictif" caption="Relisez le carnet d’un élève avant de l’enregistrer en PDF." >}}
+
 ## Résultat attendu
 
 Le téléchargement porte un nom de la forme `carnet-prenom-nom.pdf`. La

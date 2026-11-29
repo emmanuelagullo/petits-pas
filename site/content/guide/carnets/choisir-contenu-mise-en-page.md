@@ -31,6 +31,8 @@ Ouvrir **Mise en page**.
 3. Choisir si les sous-rubriques doivent être affichées.
 4. Relire l’aperçu après chaque choix.
 
+{{< capture-guide src="captures/carnet.png" alt="Carnet fictif avec les compétences et les traces choisies" caption="L’aperçu montre l’effet des choix de contenu et de présentation avant le téléchargement." >}}
+
 ## Résultat attendu
 
 L’aperçu est recalculé avec la combinaison choisie. Lorsqu’un responsable

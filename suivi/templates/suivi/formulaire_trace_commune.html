@@ -5,7 +5,7 @@
 <h1>{% if commune %}Modifier la trace commune{% else %}Ajouter une trace commune{% endif %}</h1>
 <p>Le commentaire et la photo seront partagés avec les élèves associés. &lt;prenom&gt; sera remplacé par le prénom de chacun dans son carnet.</p>
 {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p><p>Si vous aviez choisi une photo, sélectionnez-la à nouveau.</p>{% endif %}
-<form method="post" enctype="multipart/form-data" class="formulaire" data-formulaire-modifie data-eleves-requis{% if erreur %} data-brouillon{% endif %}>
+<form id="formulaire-trace-commune" method="post" enctype="multipart/form-data" class="formulaire" data-formulaire-modifie data-eleves-requis{% if erreur %} data-brouillon{% endif %}>
   {% csrf_token %}
   {% if retour_eleve %}<input type="hidden" name="retour_eleve" value="{{ retour_eleve.pk }}">{% endif %}
   {% include "suivi/partiels/champs_trace.html" with photo_actuelle=commune.photo date_requise=True saisie_trace=saisie_trace %}

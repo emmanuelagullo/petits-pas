@@ -22,6 +22,8 @@ les enfants seront automatiquement sélectionnés.
 3. Cocher les enfants concernés. **Sélectionner toute la classe** coche les élèves disponibles, puis vous pouvez ajuster la sélection. Cliquer sur **Enregistrer la trace commune**. Le texte `<prenom>` ou `<prénom>` est remplacé par le prénom de chacun dans son carnet.
 4. Pour modifier une trace existante, cliquer sur **Voir les traces communes** depuis la compétence lorsque des traces existent. Les modifications touchent tous les enfants encore associés. Décocher un enfant retire uniquement son attribution.
 
+{{< capture-guide src="captures/guide/observer/trace-commune.png" alt="Formulaire de trace commune et choix des élèves des Coccinelles" caption="Rédigez une seule trace, puis cochez les élèves qui doivent la retrouver dans leur suivi." >}}
+
 Une photo de groupe peut montrer d'autres enfants que ceux sélectionnés. Vérifier avant diffusion que sa présence dans les carnets destinés aux familles convient à toutes les personnes visibles. L'ajout d'une trace ne change pas l'état d'acquisition.
 
 Avant l'enregistrement, un compteur indique combien d'élèves seront associés.
