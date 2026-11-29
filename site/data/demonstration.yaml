@@ -343,6 +343,7 @@ scenarios:
       - { action: lien, nom: "Saisir pour toute la classe" }
       - { action: lien, nom: "Grille de suivi" }
       - { action: visible, selecteur: "[data-defilement-grille] tbody tr" }
+    cible: "#tableau-suivi-1"
     capture: guide/observer/grille-classe.png
     titre: Consulter la grille de suivi d’une classe
     legende: Les élèves sont en lignes. Les compétences sont regroupées par rubrique et sous-rubrique.
@@ -446,6 +447,7 @@ scenarios:
       - { action: classe, classe: cerfs_volants }
       - { action: lien, nom: "Saisir pour toute la classe" }
       - { action: selecteur, selecteur: '.action-classement a:has-text("+ Ajouter une compétence")' }
+      - { action: visible, selecteur: "#recherche-catalogue:has(.soumission-catalogue button[hidden])" }
       - { action: remplir, selecteur: '#q', texte: "J’assemble une mosaïque de galets" }
       - { action: selecteur, selecteur: '[data-creation-competence] > summary' }
       - { action: lien, nom: "Suivre pour les élèves sélectionnés" }
@@ -505,6 +507,74 @@ scenarios:
     capture: referentiels/partage-espace.png
     titre: Rejoindre un espace de partage
     legende: La classe choisit de partager son référentiel en rejoignant l’espace.
+
+  - id: presentation-saisie-classe
+    profil: remi
+    parcours: guide
+    etapes:
+      - { action: classe, classe: mesanges }
+      - { action: lien, nom: 'Saisir pour toute la classe' }
+      - { action: visible, selecteur: '#catalogue-resultats' }
+    capture: presentation/saisie-classe.png
+    titre: Saisie collective
+    legende: Écran de l’école fictive.
+
+  - id: presentation-resultats
+    profil: remi
+    parcours: guide
+    etapes:
+      - { action: classe, classe: coccinelles }
+      - { action: lien, nom: 'Compétences' }
+      - { action: visible, selecteur: "#recherche-catalogue:has(.soumission-catalogue button[hidden])" }
+      - { action: remplir, selecteur: '#q', texte: 'crayon' }
+      - { action: visible, selecteur: '[data-effacer-recherche] a' }
+      - { action: visible, selecteur: '#catalogue-resultats :text("Je tiens bien mon crayon")' }
+    capture: presentation/resultats.png
+    titre: Retrouver une compétence par son libellé
+    legende: Les résultats restent rangés par rubrique.
+
+  - id: presentation-recherche
+    profil: remi
+    parcours: guide
+    etapes:
+      - { action: classe, classe: cerfs_volants }
+      - { action: lien, nom: "Saisir pour toute la classe" }
+      - { action: selecteur, selecteur: '.action-classement a:has-text("+ Ajouter une compétence")' }
+      - { action: visible, selecteur: "#recherche-catalogue:has(.soumission-catalogue button[hidden])" }
+      - { action: remplir, selecteur: '#q', texte: "J’assemble une mosaïque de galets" }
+      - { action: selecteur, selecteur: '[data-creation-competence] > summary' }
+      - { action: visible, selecteur: 'a:has-text("Suivre pour les élèves sélectionnés")' }
+    cible: "#recherche-catalogue"
+    capture: presentation/recherche.png
+    titre: Rechercher et créer une compétence
+    legende: Écran de l’école fictive.
+
+  - id: presentation-sources
+    profil: remi
+    parcours: guide
+    etapes:
+      - { action: classe, classe: mesanges }
+      - { action: lien, nom: 'Compétences' }
+      - { action: selecteur, selecteur: '#recherche-catalogue .commandes-filtres button[aria-controls]' }
+      - { action: visible, selecteur: '#recherche-catalogue select[name=source]' }
+    cible: "#recherche-catalogue"
+    capture: presentation/sources.png
+    titre: Parcourir les référentiels disponibles
+    legende: Écran de l’école fictive.
+
+  - id: presentation-zip-export
+    profil: remi
+    parcours: guide
+    etapes:
+      - { action: classe, classe: mesanges }
+      - { action: lien, nom: 'Compétences' }
+      - { action: selecteur, selecteur: 'summary:visible:has-text("Préparer un export"), button:visible:has-text("Préparer un export")' }
+      - { action: lien, nom: 'Exporter le référentiel de la classe' }
+      - { action: visible, selecteur: 'button[value=telecharger-classe]' }
+    cible: "#partager-competences"
+    capture: presentation/zip-export.png
+    titre: Préparer un ZIP du référentiel
+    legende: Écran de l’école fictive.
 
   - id: guide-traces-par-eleve
     profil: remi

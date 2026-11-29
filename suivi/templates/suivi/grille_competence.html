@@ -50,7 +50,7 @@
     <li id="libelle-{{ colonne.numero }}">{{ colonne.competence.libelle }}</li>
   {% endfor %}</ol>
   {% endif %}
-  <div class="defilement-grille" data-defilement-grille tabindex="0" role="region" aria-label="Tableau de suivi {{ forloop.counter }}">
+  <div id="tableau-suivi-{{ forloop.counter }}" class="defilement-grille" data-defilement-grille tabindex="0" role="region" aria-label="Tableau de suivi {{ forloop.counter }}">
   <table class="matrice-suivi">
     <thead>
       <tr><th rowspan="3" scope="col">Élève</th>{% for nom, largeur in groupe.rubriques %}<th colspan="{{ largeur }}">{{ nom }}</th>{% endfor %}{% if competence %}<th rowspan="3" scope="col">Notes de séance</th>{% endif %}</tr>
