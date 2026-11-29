@@ -3,7 +3,7 @@
 {% include "suivi/partiels/bouton_depliant.html" with libelle="En attente" pastille="etat-catalogue" etat_synchronisation=True only %}
 <div class="etat-synchronisation-catalogue">
 <p role="status" data-etat-espace>Vérification du partage en attente.</p>
-<button type="button" class="bouton discret" data-relancer-synchro hidden><span aria-hidden="true">↻</span> <span data-libelle-synchro>Synchroniser maintenant</span></button>
+<button type="button" class="bouton discret" data-relancer-synchro hidden>{% include "suivi/partiels/icone_action.html" with icone="actualisation" only %} <span data-libelle-synchro>Synchroniser maintenant</span></button>
 <details data-details-synchro hidden>
 {% include "suivi/partiels/bouton_depliant.html" with libelle="Dernières synchronisations" resume="Dans cet onglet" only %}
 <ol data-journal-synchro class="liste"></ol>

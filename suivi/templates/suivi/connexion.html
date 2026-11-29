@@ -3,6 +3,7 @@
 {% block contenu %}
 <h1>Carnet de suivi des apprentissages</h1>
 <p class="sous-titre">Connectez-vous avec votre compte Petits Pas.</p>
+<div class="connexion-disposition">
 <form method="post" class="encadre">
   {% csrf_token %}
   <label for="nom_utilisateur">Nom d'utilisateur
@@ -14,4 +15,6 @@
   {% if email_disponible or acces_local_disponible %}<p class="aide"><a href="{% url 'mot_de_passe_oublie' %}">Mot de passe oublié ?</a></p>{% else %}<p class="aide">Mot de passe oublié ? Contactez la direction de l’école.</p>{% endif %}
   <div class="actions"><button class="bouton" type="submit">Entrer</button></div>
 </form>
+{% include "suivi/partiels/progres_ana.html" only %}
+</div>
 {% endblock %}

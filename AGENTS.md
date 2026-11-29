@@ -97,6 +97,11 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   `.envrc.example` et `.envrc.demo.example`. Les commandes et la
   procédure de remise à zéro Grist sont dans « Démonstration locale
   réutilisable » de `CONTRIBUTING.md`.
+- Quand une livraison touche la documentation, indiquer comment prévisualiser
+  localement le support modifié après le `git am`. Pour le site et le Guide
+  pratique, donner `sh scripts/visualiser-site.sh` et l’adresse de la page
+  concernée sous `http://localhost:1313/`. Pour un PDF ou un rendu distinct,
+  préciser sa commande de génération et le fichier à ouvrir.
 - Livrer les patches par dépôt avec l'ordre d'application, de publication et de
   vérification. Maintenir cette carte et les AGENTS.md affectés cohérents. Annoncer
   à l'avance tout changement de profils d'installation ou de commandes de

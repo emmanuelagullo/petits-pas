@@ -10,15 +10,7 @@
         <a class="button" href="{{ "demarrer/" | relURL }}">Autres modes d’installation</a>
       </div>
     </div>
-    <div class="demo-card" aria-label="Aperçu illustratif de Petits Pas">
-      <div class="demo-bar"><span></span><span></span><span></span></div>
-      <p class="demo-kicker">Classe des Lucioles</p>
-      <h2>Les progrès d'Ana</h2>
-      <div class="progress"><i></i><i></i><i></i><i></i></div>
-      <div class="demo-item"><b>Explorer le monde</b><small>Observation ajoutée aujourd'hui</small></div>
-      <div class="demo-item"><b>Mobiliser le langage</b><small>Acquisition en cours</small></div>
-      <p class="fiction">Données entièrement fictives</p>
-    </div>
+    {{ partial "progres-ana.html" . }}
   </section>
 
   <section class="principles shell" aria-label="Principes du projet">

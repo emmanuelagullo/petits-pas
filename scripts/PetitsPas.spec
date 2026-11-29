@@ -1,12 +1,21 @@
 # -*- mode: python ; coding: utf-8 -*-
+from functools import partial
 from pathlib import Path
+import sys
 from pas_communs.construction import assembler
 
 racine = next((p for p in (Path(SPECPATH).resolve(), Path(SPECPATH).resolve().parent)
     if (p / "scripts/lancer-local.py").is_file()), None)
 if racine is None:
     raise FileNotFoundError(f"Lanceur introuvable depuis {SPECPATH}")
-collation = assembler(racine, globals(), nom="PetitsPas", settings="carnet.settings",
+# Passer l’icône aux cibles natives sans changer les autres options du socle.
+construction = dict(globals())
+icones = racine / "scripts/icones"
+if sys.platform == "win32":
+    construction["EXE"] = partial(EXE, icon=str(icones / "PetitsPas.ico"))
+elif sys.platform == "darwin":
+    construction["BUNDLE"] = partial(BUNDLE, icon=str(icones / "PetitsPas.icns"))
+collation = assembler(racine, construction, nom="PetitsPas", settings="carnet.settings",
     ressources=[("version-application.txt", "."), ("suivi/templates", "suivi/templates"),
                 ("suivi/static", "suivi/static"), ("referentiel", "referentiel")],
     paquets=["comptes", "suivi"], paquets_ressources=["django.contrib.admin"],

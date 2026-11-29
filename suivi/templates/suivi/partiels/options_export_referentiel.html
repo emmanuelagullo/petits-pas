@@ -75,6 +75,6 @@ placeholder="{{ nom_catalogue_propose }}"></p>
 <p class="aide" id="aide-destination-grist" data-aide-destination-grist{% if choix_catalogue_grist or lien_grist_saisi %} hidden{% endif %}>Choisissez un catalogue ou collez son lien pour publier dans Grist.</p>
 </div>
 </div>
-<button type="submit" class="bouton" name="action" value="telecharger-classe" aria-describedby="resume-export-classe" formnovalidate>Télécharger le ZIP du référentiel</button>
+<button type="submit" class="bouton" name="action" value="telecharger-classe" aria-describedby="resume-export-classe" formnovalidate>{% include "suivi/partiels/icone_action.html" with icone="telechargement" only %} Télécharger le ZIP du référentiel</button>
 <button type="submit" class="bouton" name="action" value="publier-grist" data-mode-grist="{{ mode_actuel }}" aria-describedby="resume-export-classe">{% if mode_actuel == "icones" %}Publier les icônes dans Grist{% else %}Publier dans Grist{% endif %}</button>
 </form>

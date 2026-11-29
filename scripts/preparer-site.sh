@@ -4,6 +4,11 @@ set -eu
 
 racine=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 destination="$racine/site/content/conception/documents"
+cp "$racine/scripts/icones/PetitsPas.ico" "$racine/site/static/favicon.ico"
+
+# La carte d’exemple est également rendue sur la page de connexion Django.
+cp "$racine/suivi/templates/suivi/partiels/progres_ana.html" \
+   "$racine/site/layouts/partials/progres-ana.html"
 
 mkdir -p "$destination"
 find "$destination" -maxdepth 1 -type f -name '*.org' -delete

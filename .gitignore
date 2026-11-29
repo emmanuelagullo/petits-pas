@@ -44,3 +44,7 @@ site/static/essais/
 # Profil local direnv, éventuellement porteur d’une clé de démo.
 /.envrc
 /.envrc.demo
+
+# Carte issue du template de connexion
+/site/layouts/partials/progres-ana.html
+/site/static/favicon.ico

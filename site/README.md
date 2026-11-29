@@ -68,6 +68,20 @@ l'application.
 
 ## Construction locale
 
+Pour prévisualiser le site et le Guide pratique depuis la racine du dépôt :
+
+```sh
+sh scripts/visualiser-site.sh
+```
+
+Ouvrir <http://localhost:1313/>. Le script initialise le thème épinglé si
+nécessaire et prépare les contenus générés avant de démarrer Hugo. Le
+profil `.envrc.guix` fournit déjà Hugo. Avec un environnement sans Guix,
+installer Hugo Extended comme indiqué ci-dessous. Le profil de démo Django
+est facultatif. Après une modification d’une source copiée par
+`preparer-site.sh`, relancer le script pour rafraîchir sa copie.
+
+
 ```sh
 sh scripts/preparer-site.sh
 hugo --source site --minify

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block titre %}Carnet de suivi{% endblock %}</title>
 {% if not generation_pdf %}
+<link rel="icon" type="image/svg+xml" href="{% static 'suivi/petits-pas.svg' %}">
 <link rel="stylesheet" href="{% static 'suivi/carnet.css' %}">
 <script src="{% static 'suivi/htmx.min.js' %}" defer></script>
 <script src="{% static 'suivi/reprise-csrf.js' %}" defer></script>

@@ -63,7 +63,7 @@
   {% for nom, valeur in contexte_ajout.items %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}
 {% if recherche_initiale %}<input type="hidden" name="recherche_initiale" value="{{ recherche_initiale }}">{% endif %}
   <div class="actions soumission-catalogue">
-    <button type="submit" class="bouton discret">Rechercher</button>
+    <button type="submit" class="bouton discret">{% include "suivi/partiels/icone_action.html" with icone="recherche" only %} Rechercher</button>
     <span data-effacer-recherche>{% if q %}<a href="{{ url_effacer }}">Effacer la recherche</a>{% endif %}</span>
     <div data-actions-catalogue>{% include "suivi/partiels/creation_catalogue.html" %}</div>
   </div>

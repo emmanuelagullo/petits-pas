@@ -27,6 +27,11 @@ fi
 
 applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 mkdir -p "$applications"
+icone="$destination/_internal/suivi/static/suivi/petits-pas.svg"
+if [[ -f "$icone" ]]; then
+    icones="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
+    install -Dm644 -- "$icone" "$icones/petits-pas.svg"
+fi
 if [[ -f "$racine/actuelle" ]]; then
     precedente=$(<"$racine/actuelle")
     if [[ "$precedente" != "$empreinte" ]]; then
@@ -39,6 +44,7 @@ Type=Application
 Name=Petits Pas
 Comment=Carnet de suivi des apprentissages
 Exec="$destination/PetitsPas"
+Icon=petits-pas
 Terminal=true
 Categories=Education;
 EOF

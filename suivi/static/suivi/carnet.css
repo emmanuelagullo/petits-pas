@@ -1396,3 +1396,51 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
 .verification-zip-automatique [data-verifier-zip-manuellement]:not(.verification-zip-reessayer) {
   display: none;
 }
+
+/* La carte fictive reste secondaire dans la page de connexion. */
+.connexion-disposition > .demo-card { display: none; }
+@media (min-width: 62rem) {
+  .connexion-disposition {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+    align-items: start;
+    gap: 2rem;
+  }
+  .connexion-disposition > .demo-card {
+    display: block;
+    padding: 1.5rem;
+    border: 1px solid #cdd8d2;
+    border-radius: 1.25rem;
+    background: white;
+  }
+  .connexion-disposition .demo-bar,
+  .connexion-disposition .progress { display: flex; gap: .375rem; }
+  .connexion-disposition .demo-bar span {
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: #fff2c9;
+  }
+  .connexion-disposition .progress i {
+    flex: 1;
+    height: .45rem;
+    border-radius: 1rem;
+    background: #3f735e;
+  }
+  .connexion-disposition .progress i:last-child { background: #fff2c9; }
+  .connexion-disposition .demo-item {
+    display: grid;
+    gap: .125rem;
+    margin-top: .625rem;
+    padding: .75rem;
+    border-radius: .625rem;
+    background: #eef5f1;
+  }
+}
+.icone-action {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -.125em;
+  margin-inline-end: .25em;
+}
