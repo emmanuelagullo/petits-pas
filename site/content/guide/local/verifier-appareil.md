@@ -22,13 +22,11 @@ Notez appareil, système, navigateur, version de Petits Pas et résultat : réus
 difficile ou impossible. [Signaler une difficulté]({{< relref "/guide/demarrage-aide" >}}),
 sans joindre de données d’élèves.
 
-Les bancs automatisés Linux, Windows et Mac ne prouvent pas le fonctionnement sur
-toutes les tablettes. Dans le navigateur, la limite actuelle de **256 Mio avant
-compression** est une limite de l’application, pas du disque : la base reste
-en mémoire. Depuis #PWA11, les photos enregistrées sont lues à la demande ;
-depuis #PWA12, les transferts ZIP utilisent des fichiers temporaires sur disque. Les
-quotas du navigateur peuvent être atteints plus tôt. Ne provoquez pas de panne
-avec des données à conserver.
+Pour les premiers essais sur un appareil, utilisez l’école fictive. Dans le
+navigateur, Petits Pas peut conserver jusqu’à **256 Mio de données**. Le
+navigateur peut manquer de place avant cette limite. Consultez le volume
+enregistré dans **Outils de l’application** et conservez une sauvegarde hors
+de l’appareil.
 
 Le [protocole détaillé](https://gitlab.inria.fr/petits-pas/petits-pas/-/blob/main/pwa/ESSAIS-APPAREILS.md)
 permet d’approfondir ces retours.

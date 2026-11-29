@@ -59,13 +59,7 @@ Vous pouvez ensuite
 
 * Commencer avec des catégories seules
 
-La proposition annuelle peut être *Démarrer sans compétences prédéfinies* :
-domaines et sous-domaines sans compétences. *Partir d’un référentiel* conserve
-le catalogue existant. Les nouvelles classes reprennent la proposition de
-l’école ; les classes existantes ne basculent pas automatiquement.
-L’ajout courant d’une réussite concerne seulement les élèves sélectionnés.
-Adopter ensuite une base reste avancé et conserve ces compétences et traces.
-Voir [[{{< relref "/guide/observer/ajouter-reussite" >}}][le suivi libre]].
+Si l’école propose des rubriques seules, la nouvelle classe démarre sans liste de compétences. Consultez [[{{< relref "/guide/eleves-classes/referentiels-ecole" >}}#commencer-avec-des-categories-seules][le choix de départ de l’école]].
 
 
 * Construire le suivi compétence par compétence
@@ -73,7 +67,7 @@ Voir [[{{< relref "/guide/observer/ajouter-reussite" >}}][le suivi libre]].
 À la création, cochez *Partir d’un suivi vide* pour conserver le référentiel
 proposé comme catalogue. Depuis la classe, ouvrez *Compétences*, recherchez
 l’entrée souhaitée et cliquez sur *Ajouter au suivi*. La recherche s’actualise
-pendant la frappe. Dans *Source*, vous pouvez aussi choisir un autre
+pendant la frappe. Dans *Filtres → Parcourir*, vous pouvez aussi choisir un autre
 référentiel autorisé ou une autre classe accessible dans votre école.
 Reprendre une compétence conserve son identité.
 

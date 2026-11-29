@@ -52,10 +52,4 @@ pas nécessaires pour les adaptations courantes.
 
 * Commencer avec des catégories seules
 
-La proposition annuelle peut être *Démarrer sans compétences prédéfinies* :
-domaines et sous-domaines sans compétences. *Partir d’un référentiel* conserve
-le catalogue existant. Les nouvelles classes reprennent la proposition de
-l’école ; les classes existantes ne basculent pas automatiquement.
-L’ajout courant d’une réussite concerne seulement les élèves sélectionnés.
-Adopter ensuite une base reste avancé et conserve ces compétences et traces.
-Voir [[{{< relref "/guide/observer/ajouter-reussite" >}}][le suivi libre]].
+L’école peut [[{{< relref "/guide/eleves-classes/referentiels-ecole" >}}#commencer-avec-des-categories-seules][proposer des rubriques seules]] aux nouvelles classes. Pour ajouter ensuite les compétences, consultez [[{{< relref "/guide/eleves-classes/ajouter-competences" >}}][Ajouter ou reprendre une compétence]].

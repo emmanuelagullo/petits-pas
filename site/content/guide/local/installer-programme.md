@@ -1,5 +1,5 @@
 +++
-title = "Installer ou mettre à jour le programme autonome"
+title = "Installer ou mettre à jour le programme installé"
 description = "Installer Petits Pas sur un ordinateur et retrouver l’école après une mise à jour."
 fiche = true
 categorie = "local"
@@ -24,14 +24,12 @@ statut = "disponible"
    nécessaire. Le programme apparaît ensuite dans le menu **Démarrer** sous
    le nom **Petits Pas**.
 3. Ouvrez **Petits Pas** depuis le menu Démarrer. Lors du premier démarrage,
-   l’écran **Installer Petits Pas** permet de créer l’école et son premier
-   compte. Conservez les identifiants choisis. Les nouvelles versions issues du
-   démarrage simplifié proposent **Préparer aussi ma première classe**, coché :
+   l’écran **Bienvenue dans Petits Pas** permet de créer l’école et son premier
+   compte. Conservez les identifiants choisis. Le formulaire propose **Préparer aussi ma première classe**, coché :
    nom, année et référentiel permettent d’ouvrir directement l’ajout des élèves.
    Vous recevez les droits de direction et de responsable de cette classe dans
-   l’application. Décochez pour créer seulement l’école. La release 0.7 ne
-   comporte pas encore cette option ; créez la classe après connexion et
-   affectez son responsable.
+   l’application. Décochez pour créer seulement l’école. Si l’option est absente dans votre version, créez la classe après connexion
+   et affectez son responsable.
 
 **Si Windows affiche « Windows a protégé votre ordinateur ».** L’installateur
 n’est pas encore signé numériquement : ce message ne signifie pas que le fichier est
@@ -143,7 +141,7 @@ fenêtre si Zenity est disponible, ou dans le terminal. Les outils Linux de gest
 
 Faites vos essais avec des données fictives. Avant d’utiliser des données
 réelles, préparez avec l’école la [protection des données]({{< relref "/proteger-donnees/" >}})
-et vérifiez le fonctionnement sur votre appareil. Le programme autonome ne synchronise pas l’école entre plusieurs
+et vérifiez le fonctionnement sur votre appareil. Le programme installé ne synchronise pas l’école entre plusieurs
 ordinateurs.
 
 ## Choisir le départ pédagogique

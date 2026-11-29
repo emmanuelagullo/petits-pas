@@ -4,37 +4,31 @@ description = "Ouvrir Petits Pas, conserver son école et préparer les impressi
 fiche = true
 categorie = "local"
 publics = ["direction"]
-intentions = ["PWA", "hors ligne", "navigateur", "transfert", "PDF"]
+intentions = ["hors ligne", "navigateur", "transfert", "PDF"]
 prerequis = "Un navigateur compatible est nécessaire ; utilisez uniquement des données fictives pour les essais."
 depart = "Page d’accueil de Petits Pas dans le navigateur"
 statut = "disponible"
 +++
 
 Petits Pas conserve l’école dans le navigateur de cet appareil. Il peut
-fonctionner hors ligne après le premier téléchargement. Depuis #PWA13, la version
-maintenue est destinée à la production sur ordinateur. Un contrôle au démarrage
-vérifie la compatibilité de votre appareil.
-Vérifiez la version affichée et ses nouveautés : une ancienne publication reste
-destinée aux essais fictifs. Les parcours sont vérifiés avec Chromium sous Linux, et avec Chromium, Chrome
-et Edge sous Windows. Firefox, Safari, macOS et les tablettes restent à qualifier ;
-utilisez des données fictives pour les essayer.
+fonctionner hors ligne après le premier téléchargement. Au démarrage,
+Petits Pas vérifie la compatibilité du navigateur. Pour savoir comment
+essayer sur votre appareil, consultez [la fiche de vérification]({{< relref "/guide/local/verifier-appareil" >}}).
 
 ## Ouvrir et préparer l’école
 
-L'adresse d'essai est [Petits Pas dans le navigateur]({{< adresse-pwa >}}).
+L’adresse pour retrouver votre école est [Petits Pas dans le navigateur]({{< adresse-pwa >}}).
 Conservez cette adresse pour retrouver les données de ce navigateur.
 
 Ouvrez cette adresse dans un navigateur compatible, puis attendez le premier chargement.
-Sur une installation vide, **Installer Petits Pas** permet de créer l’école
-et le premier compte personnel. Selon la version publiée, le formulaire propose
+Si aucune école n’a encore été créée, l’écran **Bienvenue dans Petits Pas**
+permet de créer l’école et le premier compte personnel. Selon la version publiée, le formulaire propose
 **Préparer aussi ma première classe**, coché par défaut. Indiquez son nom,
 l’année scolaire et le référentiel ; vous deviendrez responsable de cette classe
 et pourrez directement ajouter les élèves. Le référentiel est proposé
 pour l’école et adopté par la classe. Décochez l’option pour préparer seulement
 l’école. Si cette option est absente, connectez-vous, créez la classe puis
- affectez son responsable. Une CI réussie ne signifie pas que cette nouvelle
-version a été publiée. Conservez cette adresse pour
-les prochaines ouvertures. Chaque appareil garde sa propre école ; pour
+affectez son responsable. Conservez cette adresse pour les prochaines ouvertures. Chaque appareil garde sa propre école ; pour
 transférer les données vers un autre appareil, utilisez une sauvegarde ZIP.
 Une école créée lors d'un essai local sur l'ordinateur doit également être
 transférée par un ZIP pour être retrouvée à cette nouvelle adresse.
@@ -50,14 +44,13 @@ s’ouvre. La version se trouve dans **Outils de l’application**, replié par 
 Si le démarrage reste bloqué, ouvrez **Détails à transmettre pour obtenir
 de l’aide** et communiquez ces détails à la personne qui accompagne votre
 essai. Gardez tout ZIP de récupération dans un emplacement protégé.
-Les installations Windows, Android et iPad sont à observer au fil des essais.
 
 ## Sauvegarder et transférer
 
 Avec un compte de direction, ouvrez **Outils de l’application → Ouvrir les sauvegardes locales** ou **Gérer l’école → Sauvegardes locales**,
 puis **Télécharger une sauvegarde**. Le ZIP contient l’école, les comptes,
 les carnets, les photos et la clé locale. Conservez-le dans un lieu protégé.
-Il peut être restauré dans le programme autonome avec une version compatible.
+Il peut être restauré dans le programme installé avec une version compatible.
 
 La page indique le dernier ZIP préparé sur cet appareil. Elle propose de
 télécharger une nouvelle copie si aucun export n’a été enregistré ou après sept jours.
@@ -65,7 +58,7 @@ Vérifiez le téléchargement et gardez une copie hors de l’appareil : cette d
 ne confirme pas que le fichier a été conservé. Après un transfert, continuez
 les saisies sur une seule copie : les appareils ne se synchronisent pas.
 
-Pour importer un ZIP issu du programme autonome, choisissez-le dans
+Pour importer un ZIP issu du programme installé, choisissez-le dans
 **Restaurer une sauvegarde**, puis cliquez sur **Vérifier la sauvegarde**.
 Vérifiez les détails, puis choisissez **Annuler** ou **Confirmer la
 restauration**. La confirmation remplace les données présentes sur cet appareil.
@@ -76,15 +69,9 @@ décompression, avec au plus 5 000 fichiers et 64 Mio par fichier ou pour la
 base. La photo préparée et sa version pour le carnet comptent comme deux
 fichiers. Le volet **Outils de l’application** affiche le volume enregistré. Une alerte
 reste visible dès 205 Mio. Les
-photos enregistrées sont lues à la demande ; depuis #PWA12, les ZIP sont
-également transférés progressivement. Il faut garder assez d’espace libre
-pour les fichiers temporaires et l’état de récupération. Une erreur de stockage
-impose de fermer puis rouvrir l’application pour retrouver le dernier état
-confirmé. Ces limites ne garantissent pas le fonctionnement sur toute tablette.
-Les gros ZIP peuvent prendre plusieurs minutes : gardez la page ouverte.
-Si le délai de quinze minutes est dépassé, le moteur est arrêté. Fermez puis
-rouvrez pour vérifier le dernier état confirmé avant toute nouvelle saisie.
-Vérifiez la version affichée dans l’aide.
+gros fichiers ZIP peuvent prendre plusieurs minutes. Gardez la page ouverte.
+Si l’opération s’interrompt, fermez puis rouvrez Petits Pas et vérifiez le
+dernier état de votre école avant de reprendre vos saisies.
 Une nouvelle connexion peut être nécessaire
 après 12 heures ; elle est toujours nécessaire après fermeture puis réouverture.
 
@@ -93,7 +80,7 @@ après 12 heures ; elle est toujours nécessaire après fermeture puis réouvert
 Depuis le carnet ou une grille, ouvrez **Préparer l’impression / PDF**, puis
 **Imprimer / enregistrer en PDF**. Choisissez « Enregistrer au format PDF »
 dans la fenêtre d’impression si le navigateur le propose. Les photos restent
-sur cet appareil. La mise en page peut différer de celle du programme autonome.
+sur cet appareil. La mise en page peut différer de celle du programme installé.
 
 La préparation pour plusieurs enfants réunit leurs carnets dans un seul
 document à imprimer ; elle ne produit pas un ZIP de PDF séparés.

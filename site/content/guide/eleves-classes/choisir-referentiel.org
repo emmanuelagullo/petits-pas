@@ -150,10 +150,4 @@ classe. Le changement demande ensuite sa propre confirmation.
 
 * Commencer avec des catégories seules
 
-La proposition annuelle peut être *Démarrer sans compétences prédéfinies* :
-domaines et sous-domaines sans compétences. *Partir d’un référentiel* conserve
-le catalogue existant. Les nouvelles classes reprennent la proposition de
-l’école ; les classes existantes ne basculent pas automatiquement.
-L’ajout courant d’une réussite concerne seulement les élèves sélectionnés.
-Adopter ensuite une base reste avancé et conserve ces compétences et traces.
-Voir [[{{< relref "/guide/observer/ajouter-reussite" >}}][le suivi libre]].
+La direction peut [[{{< relref "/guide/eleves-classes/referentiels-ecole" >}}#commencer-avec-des-categories-seules][proposer des rubriques seules]] aux nouvelles classes. Si vous choisissez ensuite un référentiel de base, utilisez le parcours avancé décrit dans cette fiche. Les compétences ciblées et les traces restent accessibles.

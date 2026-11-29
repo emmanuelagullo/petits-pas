@@ -121,6 +121,9 @@ Ouvrir *Pourquoi un référentiel manque-t-il ?* : vérifier l’année et une
   service si une offre manque.
 
 * Commencer avec des catégories seules
+:PROPERTIES:
+:CUSTOM_ID: commencer-avec-des-categories-seules
+:END:
 
 La proposition annuelle peut être *Démarrer sans compétences prédéfinies* :
 domaines et sous-domaines sans compétences. *Partir d’un référentiel* conserve
@@ -130,107 +133,31 @@ L’ajout courant d’une réussite concerne seulement les élèves sélectionn�
 Adopter ensuite une base reste avancé et conserve ces compétences et traces.
 Voir [[{{< relref "/guide/observer/ajouter-reussite" >}}][le suivi libre]].
 
-* Échanger et composer des compétences
+* Recevoir ou transmettre un référentiel pour l’école
 
-Dans *Référentiels de l’école → Exporter un référentiel*, choisissez une
-édition à télécharger ou sélectionnez les compétences à partager. Depuis le
-détail d’une compétence ajoutée, *Partager cette compétence* prépare un ZIP
-avec le libellé proposé, sa section, la provenance et la licence que vous
-indiquez, et éventuellement une icône fournie par le catalogue.
+Dans *Référentiels de l’école*, ouvrez *Importer un référentiel*. Choisissez
+le fichier ZIP, relisez la provenance et l’aperçu, puis confirmez l’ajout au
+catalogue de l’école. Si le fichier doit servir uniquement à une classe,
+voir [[{{< relref "/guide/eleves-classes/importer-zip-competences" >}}][les deux parcours pour recevoir un ZIP dans une classe]].
 
-Pour recevoir un fichier, ouvrez *Importer un référentiel*, choisissez
-*Examiner le fichier*, relisez la
-provenance et les éventuels écarts, puis confirmez l’import. L’édition entre
-dans le catalogue de l’école. Le suivi des classes se modifie ensuite depuis
-le catalogue de compétences ou l’écran d’adoption.
+Pour envoyer une édition déjà présente au catalogue de l’école, ouvrez
+*Exporter une édition*. Dans *Composer une édition à partager*, vous
+pouvez aussi préparer un nouveau référentiel à partir de compétences
+reprises ou créées pour l’école. Le brouillon est personnel et peut être
+repris après reconnexion.
 
 Dans *Référentiels de l’école → Autorisation d’import des responsables de classe*,
-la direction peut autoriser les responsables des classes actives à importer
-depuis leur classe. Le réglage est désactivé par défaut et vaut pour toute
-l’école. Les responsables importent dans le catalogue commun. Si l’école
-restreint les choix pour l’année, la direction doit encore autoriser l’édition
-avant qu’une classe puisse la choisir.
+la direction peut ouvrir l’import au catalogue commun depuis une classe.
+Si les choix annuels sont restreints, une édition doit encore être autorisée
+pour qu’une classe puisse la choisir. L’import ne change pas sa base.
 
-Dans *Composer une édition à partager*, vous pouvez mélanger des reprises et
-des créations, ranger les créations dans plusieurs rubriques et conserver
-un brouillon personnel pour l’école et l’année, accessible après reconnexion. Le téléchargement prépare l’édition
-numérotée à relire avant import. Gardez le même identifiant de référentiel
-pour les éditions successives et donnez un nouveau numéro à chaque révision.
+* Examiner une proposition d’une classe
 
-* Proposer un ZIP à la direction
+Depuis *Compétences*, le menu *⋯* donne accès à *Proposer au catalogue
+de l’école*. La direction retrouve la demande dans *Propositions reçues*
+et peut l’accepter ou la refuser. La classe retrouve la réponse dans
+*Catalogues et partage → Mes propositions à l’école*.
 
-Depuis les réglages du référentiel de la classe, ouvrez *Proposer un
-référentiel à la direction*. Examinez le ZIP, ajoutez éventuellement une
-note, puis envoyez la proposition. La direction voit un compteur
-*Propositions reçues* dans le bandeau et peut examiner, accepter ou refuser
-la proposition. La décision figure dans *Mes propositions* pour la classe.
-Si l’école conserve une liste annuelle restrictive, l’édition doit encore
-être autorisée pour l’année. Chaque classe choisit ensuite si elle l’adopte.
-
-La proposition est visible aux comptes de la même installation. Si les
-postes utilisent des installations séparées, transmettez le ZIP comme
-fichier. Voir [[{{< relref "/referentiels/partage-entre-ecoles" >}}][partager des référentiels entre écoles]].
-
-* Découvrir et suivre des référentiels
-
-Dans le volet *Importer*, les référentiels suivis apparaissent
-directement. Depuis une classe, la source de sa base adoptée passe en
-tête quand elle figure dans les catalogues connus. *Choisir un catalogue
-source* permet de sélectionner un catalogue ou de coller un lien Grist.
-Ouvrez *Découvrir des référentiels* pour gérer les suivis.
-Les référentiels de l’instance et ceux fournis avec Petits Pas
-figurent dans le premier catalogue. Chaque catalogue en ligne regroupe
-ses propres référentiels. Ouvrez *Lien du catalogue* pour retrouver son
-adresse et *Détails* sur un référentiel pour voir ses éditions.
-*Ajouter un catalogue par lien* examine un document public de
-=grist.numerique.gouv.fr= compatible avec Petits Pas. Le lien reste
-disponible dans le répertoire de l’école.
-
-*Suivre* mémorise votre choix pour l’école. *Vérifier les nouveautés* relit
-les catalogues suivis. Examinez l’édition avant de confirmer l’import.
-Chaque classe choisit ensuite si elle adopte l’édition. *Ne plus suivre*
-retire le suivi et laisse les éditions reçues dans le catalogue de l’école.
-La lecture Grist de ce pilote s’effectue depuis le serveur Petits Pas.
-
-* Partager le référentiel courant d’une classe
-
-Dans les réglages du référentiel d’une classe active, ouvrez *Exporter un
-référentiel*. Le volet *Partager le référentiel courant de cette classe*
-s’affiche en premier. Depuis l’écran d’échange de l’école, choisissez une
-classe dans le volet *Exporter*. Le titre, la licence et l’édition
-s’affichent avec la base adoptée. *Modifier les informations* permet
-d’ajuster les valeurs proposées. Gardez le même identifiant pour les
-révisions de votre référentiel et choisissez un nouveau numéro si le
-contenu de l’édition ZIP a changé.
-
-Téléchargez le ZIP ou publiez dans Grist. *Examiner le contenu* permet
-de relire les compétences, leurs formulations et leurs illustrations. Relisez
-les textes libres pour écarter toute mention individuelle. Les observations,
-les suivis ciblés et les photos ne sont pas exportés. Pour transmettre la
-base telle qu’elle figure au catalogue, ouvrez *Référentiels de l’école*,
-puis *Exporter un référentiel*.
-
-* Publier le référentiel d’une classe dans Grist
-
-Dans le partage du référentiel courant, collez le lien du catalogue Grist
-la première fois, puis cliquez sur *Publier dans Grist*. La dernière
-destination où vous avez publié ce référentiel dans cette école est
-proposée. Les catalogues suivis et les autres destinations déjà utilisées
-restent disponibles dans le sélecteur. *Choisir le catalogue ou le
-référentiel* permet de sélectionner un autre catalogue ou un référentiel
-déjà publié. Chaque référentiel commence à l’édition 1. Une nouvelle
-publication augmente son numéro si le contenu a changé. Les anciens
-catalogues qui relient leurs compétences au seul numéro d’édition
-conservent une numérotation commune.
-*Examiner le contenu* reste disponible pour relire l’édition.
-
-Dans un document Grist vierge, Petits Pas crée la table nécessaire lors
-de la première publication. Un document déjà utilisé doit contenir une
-table =Editions= avec
-=Numero= (entier), =Referentiel=, =Titre= et =Contenu= (texte). Petits Pas
-écrit une édition complète dans une ligne et vérifie sa présence. Le
-document doit autoriser l’écriture pour la connexion utilisée. Réservez
-les essais avec un document ouvert en écriture à des contenus fictifs.
-
-Utiliser *Suivre ce catalogue* pour vérifier ses nouveautés avant même de
-choisir un référentiel à suivre.
+Pour publier le référentiel d’une classe, suivre les nouveautés d’un catalogue ou
+rejoindre l’espace de l’équipe, consulter
+[[{{< relref "/referentiels/partage-entre-ecoles" >}}][Partager des référentiels entre écoles]].

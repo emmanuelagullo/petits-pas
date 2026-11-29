@@ -36,7 +36,7 @@ créer une variante, elle devient une compétence distincte.
 
 ## Échanger un fichier ZIP
 
-1. À l’école qui prépare le référentiel, ouvrez **Référentiels de l’école → Exporter un référentiel**. Téléchargez l’édition complète ou une sélection de compétences.
+1. À l’école qui prépare le référentiel, ouvrez **Référentiels de l’école → Exporter une édition** pour télécharger une édition du catalogue de l’école. Pour partager le référentiel actuel ou une sélection de compétences d’une classe, partez de **Compétences → Préparer un export**.
 2. Vérifiez les formulations libres et les illustrations avant de transmettre le ZIP. Gardez les formulations génériques et les icônes que l’équipe a le droit de diffuser. Retirez tout nom d’élève, toute photo d’enfant et toute image de production identifiable. Vérifiez la provenance, la licence et les crédits.
 3. L’école destinataire ouvre **Importer un référentiel**, examine le fichier puis confirme son ajout au catalogue. Si ses choix annuels sont restreints, elle autorise l’édition pour l’année voulue. Une classe peut ensuite examiner l’adoption ou reprendre quelques compétences.
 4. Pour une révision, gardez l’identifiant du référentiel et des compétences existantes. Donnez un nouveau numéro d’édition. L’école destinataire retrouve l’ancienne édition dans l’aperçu des écarts et peut conserver les adaptations de ses classes lors de la mise à jour.
@@ -66,7 +66,7 @@ Une **sélection de compétences** peut être reçue comme un référentiel dist
 dans un catalogue. Chaque compétence garde son origine.
 
 
-Depuis **Compétences**, utilisez **Sélectionner des compétences à partager**
+Depuis **Compétences**, utilisez **Sélectionner des compétences à exporter**
 dans **Préparer un export**, en bas de la liste, puis cochez les compétences. Vous pouvez changer de
 filtre ou de référentiel. **Compétences cochées** permet de revoir aussi celles
 qui sont hors du filtre courant. **Partager les compétences sélectionnées**

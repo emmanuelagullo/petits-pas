@@ -1,5 +1,5 @@
 +++
-title = "Télécharger le programme autonome"
+title = "Télécharger le programme installé"
 description = "Trouver la version de test adaptée à son ordinateur."
 fiche = true
 categorie = "local"
@@ -18,10 +18,8 @@ statut = "disponible"
 
 Consultez les [notes de toutes les versions]({{< relref "/notes-versions/" >}}),
 y compris les étapes qui n’ont pas donné lieu à un programme publié.
-Pour la version 0.9.1, lisez aussi les [changements de 0.9]({{< relref "/notes-versions/0.9.org" >}}) :
-0.9.1 corrige sa publication et en reprend les nouveautés.
-Les notes de [0.10]({{< relref "/notes-versions/0.10.org" >}}) présentent les changements
-et les précautions de mise à jour de la version actuelle.
+Pour une mise à jour, consultez les notes de la version que vous allez
+installer.
 
 ## Choisir un téléchargement
 

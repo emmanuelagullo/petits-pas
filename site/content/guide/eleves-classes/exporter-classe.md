@@ -42,7 +42,7 @@ et gardez le nouveau mot de passe séparément.
 Dans une nouvelle installation locale de version compatible, ouvrez
 **Vérifier un ZIP sans remplacer mon école**, puis **Utiliser ce ZIP comme école
 sur cet appareil**. Vous pouvez d’abord [vérifier le ZIP dans une copie indépendante]({{< relref "/guide/local/verifier-zip/" >}}).
-La PWA conserve ses limites de volume ; utilisez le programme Windows, Mac ou Linux si
+Petits Pas dans le navigateur conserve ses limites de volume ; utilisez le programme Windows, Mac ou Linux si
 la copie les dépasse.
 
 Connectez-vous avec votre identifiant et le nouveau mot de passe. Vous êtes
