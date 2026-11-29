@@ -7,21 +7,48 @@ Le dépôt source et les versions publiées sont disponibles à l’adresse :
 
 * À venir
 
-- Passer d’un élève à l’autre dans les carnets et les bilans. Enregistrer
-  un bilan et retrouver sa date dans le formulaire du prochain élève.
+* 0.17 — 2026-11-29
+
+Cette version facilite le travail sur le référentiel de la classe et les
+échanges de compétences entre collègues. Le site propose une présentation
+illustrée, de l’observation en classe au carnet remis aux familles.
+
+** Compétences et référentiels
 
 - Construire le référentiel de la classe à partir de rubriques seules ou
   d’un référentiel de départ. Ajouter des compétences à toute la classe ou
   les suivre pour les élèves concernés.
-- Parcourir les référentiels dans *Catalogues et partage*, choisir ceux qui
-  servent aux ajouts, suivre leurs nouveautés et rejoindre un espace de
-  partage avec des collègues.
-- Recevoir un ZIP pour compléter la classe ou ajouter un référentiel distinct
-  à ses catalogues. Partager le référentiel de la classe ou une sélection.
-- Reprendre ses essais ou démarrer avec une école fictive à jour dans le
-  navigateur et le programme installé.
-- Découvrir les usages de Petits Pas avec l’école fictive, la présentation
-  illustrée et les fiches du Guide pratique.
+- Parcourir les référentiels dans « Catalogues et partage », choisir ceux
+  qui servent aux ajouts et suivre leurs nouveautés. Examiner une nouvelle
+  édition avant de décider si elle devient la base de la classe.
+- Recevoir un ZIP pour compléter le référentiel de la classe ou conserver
+  un référentiel distinct dans ses catalogues. Partager le référentiel de
+  la classe ou une sélection de compétences.
+
+** Partager entre classes
+
+- Rejoindre un espace de partage pour mettre à disposition le référentiel
+  de sa classe et retrouver ceux de ses collègues. Les observations et le
+  suivi des élèves restent dans Petits Pas.
+- Partager le lien d’un catalogue ou une invitation à collaborer, selon le
+  parcours. Les mises à jour préservent les adaptations locales.
+
+** Carnets, bilans et école fictive
+
+- Passer d’un élève à l’autre dans les carnets et les bilans. Enregistrer
+  un bilan et retrouver sa date dans le formulaire du prochain élève.
+- Reprendre ses essais ou repartir avec une école fictive à jour dans le
+  navigateur et le programme installé. Le renouvellement concerne
+  uniquement l’espace d’essai.
+- Retrouver les étapes et les captures dans le Guide pratique, notamment
+  pour préparer des cartes à découper ou un carnet PDF.
+
+** Avant la mise à jour
+
+- Sur un appareil, conserver une sauvegarde récente hors de l’appareil.
+  Dans le navigateur, revenir à la même adresse et au même profil.
+- Pour un service existant, suivre la procédure habituelle avec sauvegarde,
+  installation des dépendances, migrations et collecte des fichiers statiques.
 
 * 0.16 — 2026-11-21
 
