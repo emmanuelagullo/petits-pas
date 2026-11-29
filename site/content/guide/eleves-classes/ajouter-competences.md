@@ -29,6 +29,18 @@ statut = "disponible"
 4. Vérifier le libellé, la section, le domaine et le sous-domaine si utile,
    puis enregistrer.
 
+### Retrouver une compétence ou en créer une
+
+{{< capture-guide src="captures/presentation/resultats.png" alt="Résultats de la recherche de compétences sur le mot crayon" caption="La recherche garde les rubriques des compétences retrouvées." >}}
+
+{{< capture-guide src="captures/presentation/recherche.png" alt="Recherche d’une compétence et proposition de création quand elle n’existe pas" caption="Rémi peut créer la compétence recherchée et choisir à qui elle sera proposée." >}}
+
+### Chercher dans un autre référentiel
+
+Dans **Filtres → Parcourir**, choisissez un référentiel disponible. Pour en découvrir d’autres, ouvrez [Catalogues et partage]({{< relref "/referentiels/partage-entre-ecoles" >}}#reprendre-des-compétences-depuis-un-catalogue).
+
+{{< capture-guide src="captures/presentation/sources.png" alt="Filtres de la page Compétences avec le choix du référentiel" caption="Les filtres permettent de chercher dans le référentiel de la classe ou de parcourir un autre référentiel." >}}
+
 ## Résultat attendu
 
 Créer dans une classe retient l’ajout uniquement dans cette classe annuelle.

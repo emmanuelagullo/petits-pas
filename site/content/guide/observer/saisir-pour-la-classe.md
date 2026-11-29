@@ -21,6 +21,13 @@ statut = "disponible"
 4. Utiliser **Saisir pour toute la classe** dans le fil d’Ariane pour retrouver
    la liste des compétences avec la section choisie.
 
+{{< capture-guide src="captures/presentation/saisie-classe.png" alt="Compétences proposées pour la saisie collective chez Les Mésanges" caption="En saisie collective, Rémi commence par choisir la compétence travaillée." >}}
+
+Pour partir d’un élève et retrouver ses compétences, ouvrez plutôt
+[son suivi individuel]({{< relref "/guide/observer/mettre-a-jour-acquisition" >}}).
+Après avoir choisi une compétence pour la classe, vous pouvez aussi
+[ajouter une même trace à plusieurs élèves]({{< relref "/guide/observer/traces-communes" >}}).
+
 ### Ajouter des traces individuelles
 
 Ouvrir le **+** de l’élève dans la liste de la compétence. **Enregistrer la trace**

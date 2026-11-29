@@ -10,6 +10,12 @@ depart = "Accueil → classe → élève"
 statut = "disponible"
 +++
 
+Depuis la classe, cliquez sur le nom de l’élève. Ses compétences sont
+rangées par domaine. Pour documenter une situation précise, vous pouvez
+[ajouter un commentaire ou une photo]({{< relref "/guide/observer/ajouter-trace-photo" >}}).
+
+{{< capture-guide src="captures/acquisitions.png" alt="Page d’un élève des Coccinelles avec ses compétences classées par rubrique" caption="Le suivi individuel réunit les compétences travaillées par l’élève, leurs états et les accès aux traces." >}}
+
 ## Étapes
 
 1. Ouvrir la classe, puis choisir l’élève.
@@ -34,7 +40,6 @@ une confirmation à chaque clic. Cliquer sur **Enregistrer la réussite** place
 la compétence à l’état **Réussi** avec la date choisie. Cela ne modifie aucune
 date de trace, de commentaire ou de photo. Les années closes restent en lecture seule.
 
-{{< capture-guide src="captures/acquisitions.png" alt="Liste des acquisitions d’une élève fictive, organisée par domaines" caption="La fiche d’un élève fictif, produite automatiquement depuis la démonstration." >}}
 
 ## Résultat attendu
 

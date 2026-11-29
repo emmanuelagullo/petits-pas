@@ -11,6 +11,8 @@ l’ajout, **Ajouter cette compétence à la classe** l’intègre au référent
 la classe. Dans la rubrique du catalogue, choisissez si vous souhaitez suivre les nouveautés. L’adoption d’un référentiel de base se fait dans les réglages du
 référentiel de la classe.
 
+{{< capture-guide src="captures/presentation/sources.png" alt="Filtres de la page Compétences avec le choix du référentiel" caption="Les filtres permettent de chercher dans le référentiel de la classe ou de parcourir un autre référentiel." >}}
+
 ## Collaborer dans un espace de partage
 
 Dans **Compétences → Catalogues et partage**, ouvrez **Rejoindre un espace de partage**.
@@ -42,6 +44,10 @@ créer une variante, elle devient une compétence distincte.
 Vous pouvez recevoir ce fichier sans connexion avec Petits Pas dans le navigateur
 une fois l’application ouverte sur cet appareil, ou avec le programme installé.
 Chaque école conserve son catalogue et ses données.
+
+Depuis une classe, ouvrez **Compétences → Préparer un export**, puis **Exporter le référentiel de la classe**. La classe destinataire retrouve les deux possibilités dans [Recevoir un ZIP de compétences]({{< relref "/guide/eleves-classes/importer-zip-competences" >}}).
+
+{{< capture-guide src="captures/presentation/zip-export.png" alt="Options et bouton de téléchargement du ZIP du référentiel de la classe" caption="Rémi relit ce qu’il va exporter avant de télécharger le fichier." >}}
 
 ## Mettre des ZIP relus à disposition
 
