@@ -1,1 +1,1 @@
-{{- .Site.Params.pwaURL | default "https://petits-pas.gitlabpages.inria.fr/petits-pas-pwa/" -}}{{- .Get "chemin" -}}
+{{- partial "adresse-pwa.html" .Site -}}{{- .Get "chemin" -}}
