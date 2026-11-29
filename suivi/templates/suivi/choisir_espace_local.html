@@ -7,7 +7,21 @@
 {% if identifiants %}<p>Enseignant : <strong>{{ identifiants.enseignant.utilisateur }}</strong>, mot de passe <strong>{{ identifiants.enseignant.mot_de_passe }}</strong>.<br>Direction : <strong>{{ identifiants.direction.utilisateur }}</strong>, mot de passe <strong>{{ identifiants.direction.mot_de_passe }}</strong>.</p>{% endif %}{% endif %}
 <button type="button" class="bouton" id="changer-espace" data-espace="{{ destination }}">Fermer et ouvrir l’autre espace</button>
 <p id="aide-espace" role="status">Cette action utilise la fenêtre du programme. Dans un navigateur externe, fermez le programme puis relancez-le avec --essai pour essayer, ou sans --essai pour revenir.</p>
+{% if renouvellement_essai %}
+{% if demo_plus_recente %}<p>Une démonstration plus récente est disponible</p>{% endif %}
+<details class="encadre">
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Repartir avec la démonstration à jour" niveau_titre=2 only %}
+<p>Les essais de l’école fictive seront remplacés. Les données de votre école habituelle seront conservées.</p>
+<button type="button" class="bouton" id="renouveler-essai">Remplacer mes essais</button>
+</details>
+{% endif %}
 <script>
+document.getElementById('renouveler-essai')?.addEventListener('click', async function () {
+  if (!window.pywebview?.api?.renouveler_essai) return;
+  this.disabled = true;
+  try { await window.pywebview.api.renouveler_essai(); }
+  finally { this.disabled = false; }
+});
 document.getElementById('changer-espace').onclick = async function () {
   if (!window.pywebview?.api?.changer_espace) return;
   this.disabled = true;

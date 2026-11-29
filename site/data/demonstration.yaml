@@ -1,5 +1,7 @@
 url: https://petits-pas.onrender.com
 ecole: Ma Belle École
+# Incrémenter si les données distribuées de l’école fictive évoluent.
+version_jeu: 1
 identifiants:
   enseignant:
     utilisateur: enseignant-demo

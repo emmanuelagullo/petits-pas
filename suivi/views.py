@@ -504,13 +504,22 @@ def choisir_espace_local(request):
     if not settings.MODE_LOCAL or getattr(settings, "MODE_PWA", False):
         raise Http404
     import json
+    from pathlib import Path
+    from .essai_local import version_installee
+
+    version_disponible = 0
     try:
-        identifiants = json.loads((settings.BASE_DIR / "referentiel/demo/ecole-fictive.json").read_text())["identifiants"]
+        notice = json.loads((settings.BASE_DIR / "referentiel/demo/ecole-fictive.json").read_text(encoding="utf-8"))
+        identifiants = notice["identifiants"]
+        version_disponible = notice.get("version_jeu", 0)
     except (OSError, ValueError, KeyError):
         identifiants = None
     return render(request, "suivi/choisir_espace_local.html",
                   {"destination": "habituel" if settings.ESPACE_ESSAI or settings.ESPACE_APERCU else "essai",
-                   "identifiants": identifiants})
+                   "identifiants": identifiants,
+                   "renouvellement_essai": settings.ESPACE_ESSAI and bool(version_disponible),
+                   "demo_plus_recente": settings.ESPACE_ESSAI and version_disponible > version_installee(
+                       Path(settings.DATABASES["default"]["NAME"]).parent)})
 
 
 @never_cache

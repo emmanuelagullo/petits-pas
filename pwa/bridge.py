@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZipFile
 
+from suivi.essai_local import MARQUEUR, installer_ecole_fictive, version_installee
 from suivi.paquet_local import verifier_migrations_paquet
 
 DATA = Path("/data")
@@ -65,9 +66,12 @@ def initialize(origin, version, base="/", essai=False, apercu=False):
             raise RuntimeError("Relations de la base locale invalides.")
 
 
-def restore_demo(snapshot):
-    from suivi.essai_local import installer_ecole_fictive
-    installer_ecole_fictive(bytes(snapshot), DATA)
+def restore_demo(snapshot, version):
+    installer_ecole_fictive(bytes(snapshot), DATA, version=version)
+
+
+def demo_version():
+    return version_installee(DATA)
 
 
 def restore(snapshot):
@@ -88,7 +92,7 @@ def restore(snapshot):
 def restore_file(name, content):
     """Fichiers vérifiés par OPFS ; pas de migration dans le Worker de secours."""
     parts = Path(name).parts
-    if (name not in {"carnet.sqlite3", "secret-key", "suivi-sauvegarde.json"}
+    if (name not in {"carnet.sqlite3", "secret-key", "suivi-sauvegarde.json", MARQUEUR}
             and not name.startswith("media/")) or name.startswith("/") or ".." in parts or "\\" in name:
         raise ValueError("Chemin local invalide")
     target = DATA / name
@@ -120,6 +124,9 @@ def inventory_apercu():
     files = {name: describe(copie.etape / name) for name in ["carnet.sqlite3", "secret-key"]}
     files.update({p.relative_to(copie.etape).as_posix(): describe(p)
                   for p in (copie.etape / "media").rglob("*") if p.is_file()})
+    marqueur = DATA / MARQUEUR
+    if marqueur.exists():
+        files[MARQUEUR] = describe(marqueur)
     from suivi.paquet_local import FORMAT, VERSION
     manifeste = json.dumps({"format": FORMAT, "version": VERSION,
         "created_at": "2000-01-01T00:00:00+00:00", "files": {k: v["hash"] for k, v in files.items()}})

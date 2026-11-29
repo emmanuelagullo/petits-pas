@@ -6,7 +6,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
-from suivi.essai_local import installer_ecole_fictive
+from suivi.essai_local import installer_ecole_fictive, version_installee
 from suivi.paquet_local import creer_sauvegarde
 
 spec = importlib.util.spec_from_file_location("lanceur_essai", Path(__file__).with_name("lancer-local.py"))
@@ -26,6 +26,8 @@ class EssaiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dossier:
             root = Path(dossier).resolve(); defaut = root / "paquet-autonome"; essai = root / "essai-fictif"
             with self.assertRaises(ValueError): local.choisir_paquet(essai, defaut, True)
+            with self.assertRaises(ValueError): local.choisir_paquet(essai / "mon-ecole", defaut, True)
+            with self.assertRaises(ValueError): local.choisir_paquet(root, defaut, True)
             try:
                 essai.symlink_to(defaut, target_is_directory=True)
             except OSError:
@@ -44,6 +46,18 @@ class EssaiTests(unittest.TestCase):
             original = (destination / "carnet.sqlite3").read_bytes()
             with self.assertRaises(ValueError): installer_ecole_fictive(zip.getvalue(), destination)
             self.assertEqual((destination / "carnet.sqlite3").read_bytes(), original)
+            with self.assertRaises(Exception):
+                installer_ecole_fictive(b"invalide", destination, version=2, renouveler=True)
+            self.assertEqual((destination / "carnet.sqlite3").read_bytes(), original)
+            self.assertEqual(version_installee(destination), 0)
+            with closing(sqlite3.connect(destination / "carnet.sqlite3")) as db, db:
+                db.execute("UPDATE preuve SET nom = 'essai modifié'")
+            ancien = installer_ecole_fictive(zip.getvalue(), destination, version=2, renouveler=True)
+            self.assertEqual(version_installee(destination), 2)
+            self.assertEqual((destination / "carnet.sqlite3").read_bytes(), original)
+            with closing(sqlite3.connect(ancien / "carnet.sqlite3")) as db:
+                self.assertEqual(db.execute("SELECT nom FROM preuve").fetchone()[0], "essai modifié")
+
             (root / "occupe").mkdir(); (root / "occupe/conserver").write_text("intact")
             with self.assertRaises(ValueError): installer_ecole_fictive(zip.getvalue(), root / "occupe")
             self.assertEqual((root / "occupe/conserver").read_text(), "intact")

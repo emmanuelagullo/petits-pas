@@ -362,8 +362,13 @@ du Service Worker et du préparateur de publication.
 Le mode d’essai est transmis par la coque dans les messages init/secours. Le
 Worker configure le suffixe OPFS/IndexedDB avant toute lecture. Les noms
 habituels restent inchangés ; le verrou commun impose un seul espace ouvert.
-Le ZIP commun est validé avant son installation, seulement si l’espace d’essai
-est vierge. Retour, relance, secours et mise à jour conservent leur espace ;
+Le ZIP commun est validé avant son installation. Un espace d’essai déjà
+initialisé est repris par défaut. La notice embarque `version_jeu`, issue de
+`site/data/demonstration.yaml`. Incrémenter cette version lorsque les données
+fictives distribuées évoluent. Un essai installé avant ce repère est considéré
+comme antérieur au jeu courant. Dans les outils de l’espace d’essai, le
+renouvellement explicite prépare le ZIP avant d’activer un nouvel état OPFS.
+Le binaire utilise le même ZIP et la même version, dans son dossier d’essai. Retour, relance, secours et mise à jour conservent leur espace ;
 aucune restauration n’est effectuée pour revenir à l’école habituelle.
 
 L’entrée `essai.html` n’existe pas dans les anciens bundles : un ancien Service

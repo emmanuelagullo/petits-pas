@@ -13,6 +13,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 from threading import Event, RLock, Thread
+from zipfile import BadZipFile
 
 from pas_communs import local as bureau
 from pas_communs import moteur, notification, pango_macos
@@ -188,9 +189,10 @@ def verifier_distribution(projet):
 def choisir_paquet(habituel, defaut, essai=False):
     habituel = Path(habituel).expanduser().resolve()
     destination = Path(defaut).parent / "essai-fictif"
-    if destination.is_symlink() or destination.resolve() == habituel:
+    espace_essai = destination.resolve()
+    if destination.is_symlink() or habituel.is_relative_to(espace_essai) or espace_essai.is_relative_to(habituel):
         raise ValueError("L'espace d'essai doit être distinct du paquet habituel, sans lien symbolique.")
-    return destination.resolve() if essai else habituel
+    return espace_essai if essai else habituel
 
 
 def arguments_espace(arguments, espace, dossier=None):
@@ -334,16 +336,12 @@ def main():
 
     os.chdir(projet)
     sys.path.insert(0, str(projet))
-    if arguments.essai and not (paquet / "carnet.sqlite3").exists():
-        from suivi.essai_local import installer_ecole_fictive
-        archive = projet / "referentiel/demo/ecole-fictive.zip"
-        if not archive.exists():
-            raise SystemExit("L'école fictive manque. Depuis les sources, lancez scripts/construire-ecole-fictive.py.")
-        installer_ecole_fictive(archive, paquet)
     # Le verrou protège aussi la première écriture de la clé.
     try:
         paquet.parent.mkdir(parents=True, exist_ok=True)
         with verrouiller(paquet):
+            if arguments.essai and not (paquet / "carnet.sqlite3").exists():
+                installer_demonstration(projet, paquet)
             cle = bureau.initialiser_paquet(paquet, nom_base="carnet.sqlite3")
             configurer_environnement(paquet, cle)
             redemarrer = executer(paquet, projet, arguments)
@@ -358,6 +356,17 @@ def main():
             os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
         else:
             os.execv(sys.executable, [sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]])
+
+
+def installer_demonstration(projet, paquet, *, renouveler=False):
+    import json
+    from suivi.essai_local import installer_ecole_fictive
+
+    archive = projet / "referentiel/demo/ecole-fictive.zip"
+    if not archive.is_file():
+        raise ValueError("L’école fictive manque. Depuis les sources, lancez scripts/construire-ecole-fictive.py.")
+    version = json.loads(archive.with_suffix(".json").read_text(encoding="utf-8"))["version_jeu"]
+    installer_ecole_fictive(archive, paquet, version=version, renouveler=renouveler)
 
 
 def executer(paquet, projet, arguments):
@@ -434,6 +443,7 @@ def executer(paquet, projet, arguments):
 
     requetes = RLock()
     redemarrage_demande = Event()
+    renouvellement_demande = Event()
     fenetre = None
 
     class CommandesFenetre:
@@ -454,6 +464,17 @@ def executer(paquet, projet, arguments):
                 redemarrage_demande.set()
                 fenetre.destroy()
                 return True
+
+        def renouveler_essai(self):
+            if not arguments.essai or fenetre is None:
+                return False
+            with requetes:
+                if restauration_en_attente() is not None or redemarrage_demande.is_set():
+                    return False
+                renouvellement_demande.set()
+                redemarrage_demande.set()
+                fenetre.destroy()
+            return True
 
         def ouvrir_apercu(self):
             from suivi import apercu_local
@@ -515,6 +536,14 @@ def executer(paquet, projet, arguments):
             annuler_preparation()
         from suivi import apercu_local
         apercu_local.annuler()
+        if renouvellement_demande.is_set():
+            from django.db import connections
+
+            connections.close_all()
+            try:
+                installer_demonstration(projet, paquet, renouveler=True)
+            except (ValueError, OSError, BadZipFile) as cause:
+                notifier_systeme()(f"Renouvellement de la démonstration impossible : {cause}")
     return redemarrage_demande.is_set()
 
 

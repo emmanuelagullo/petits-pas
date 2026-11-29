@@ -69,7 +69,7 @@ def construire(destination):
     configuration = yaml.safe_load((ROOT / "site/data/demonstration.yaml").read_text())
     notice.write_text(json.dumps({"identifiants": configuration["identifiants"],"donnees": "fictives uniquement", "source_commit": commit,
         "scenario_sha256": revision, "zip_sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
-        "format_zip": 1, "installation": "À ouvrir dans l'espace d'essai ; une restauration remplace l'école locale."},
+        "version_jeu": configuration["version_jeu"], "format_zip": 1, "installation": "À ouvrir dans l'espace d'essai ; une restauration remplace l'école locale."},
         ensure_ascii=False, indent=2) + "\n")
     print("ZIP fictif préparé :", destination)
 

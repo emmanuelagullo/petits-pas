@@ -51,3 +51,13 @@ ZIP avant restauration suit [le parcours de vérification séparée]({{< relref 
 Une version intégrant le chantier Suivi libre propose la quatrième classe de Rémi, démarrée sans compétences prédéfinies. Le même scénario est utilisé par le ZIP, le navigateur et le programme.
 
 Voir [le suivi libre et ses règles]({{< relref "/guide/observer/ajouter-reussite" >}}).
+
+## Repartir avec les données de la démonstration
+
+Dans l’espace d’essai, **Une démonstration plus récente est disponible**
+s’affiche si le jeu fourni avec l’application a changé. Dans le navigateur,
+ouvrez **Outils de l’application**. Dans le programme installé, ouvrez
+**Revenir à mon école habituelle** pour retrouver les commandes de l’espace.
+Ouvrez **Repartir avec la démonstration à jour**, puis confirmez
+**Remplacer mes essais**. Les essais en cours sont remplacés par l’école
+fictive fournie. Les données de votre école habituelle sont conservées.

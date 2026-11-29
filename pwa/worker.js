@@ -70,7 +70,10 @@ async function process(message) {
     python.runPython('from pwa.crypto import configure; configure()');
     bridge = python.pyimport('pwa.bridge');
     media = mediaFiles(python.FS);
-    if (restored?.files) {
+    const renewed = ESSAI && message.kind === 'init' && message.renouveler === true;
+    const notice = ESSAI && message.kind === 'init'
+      ? await (await fetch('./ecole-fictive.json')).json() : null;
+    if (!renewed && restored?.files) {
       for (const [name, entry] of Object.entries(restored.files)) {
         if (name.startsWith('media/')) {
           // Vérification transitoire, une photo à la fois ; aucune copie MEMFS.
@@ -79,7 +82,7 @@ async function process(message) {
         } else call('restore_file', name, await restored.read(entry));
       }
       call('restore_media_index', JSON.stringify(restored.files));
-    } else if (restored) call('restore', restored);
+    } else if (!renewed && restored) call('restore', restored);
     else if (APERCU) throw new Error("Aucun ZIP à vérifier dans cet espace. Revenez à l’école habituelle pour ouvrir une copie.");
     else if (ESSAI && message.kind === 'init') {
       const reponse = await fetch('./ecole-fictive.zip');
@@ -88,7 +91,7 @@ async function process(message) {
       const attendu = config.assets.find(asset => asset.url === '/ecole-fictive.zip')?.sha256;
       const somme = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', archive)), b => b.toString(16).padStart(2, '0')).join('');
       if (!attendu || somme !== attendu) throw new Error("ZIP fictif altéré : ouverture refusée.");
-      call('restore_demo', archive);
+      call('restore_demo', archive, notice.version_jeu);
     }
     if (message.kind === 'recovery') {
       const context = await beginTransfers();
@@ -98,14 +101,15 @@ async function process(message) {
     progress('Ouverture de l’école et vérification de la base…');
     call('initialize', location.origin, config.application_version || config.version, BASE, ESSAI, APERCU);
     progress('Enregistrement de l’état initial…');
-    const durability = await persist('', false, true);
+    const durability = await persist('', renewed, true);
     initialized = true;
     let apercuDisponible = false;
     configurerEspace(false, true);
     try {apercuDisponible = !!(await load());}
     catch { /* Une copie endommagée ne bloque pas l'école habituelle. */ }
     finally {configurerEspace(ESSAI, APERCU);}
-    return {durationMs: performance.now() - started, restored: !!restored, durability, apercuDisponible};
+    return {durationMs: performance.now() - started, restored: !!restored, durability, apercuDisponible,
+      demoPlusRecente: !!notice && notice.version_jeu > call('demo_version')};
   }
   if (!initialized) throw new Error('Runtime indisponible');
   if (message.kind === 'release-export') {

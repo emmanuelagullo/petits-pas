@@ -340,7 +340,26 @@ try {
     worker.addEventListener('message', event => {
       if (event.data?.kind === 'progress') status.textContent = event.data.text;
     });
-    const initial = await rpc({kind: 'init', essai: ESSAI, apercu: APERCU});
+    const renouveler = ESSAI && !APERCU && sessionStorage.getItem('renouveler-essai') === 'oui';
+    if (renouveler) sessionStorage.removeItem('renouveler-essai');
+    const initial = await rpc({kind: 'init', essai: ESSAI, apercu: APERCU, renouveler});
+    document.querySelector('#renouveler-essai').hidden = !ESSAI || APERCU;
+    document.querySelector('#essai-plus-recent').hidden = !initial.demoPlusRecente;
+    document.querySelector('#confirmer-renouvellement').onclick = async event => {
+      if (applyingUpdate) return;
+      applyingUpdate = true;
+      event.target.disabled = true;
+      try {
+        await Promise.allSettled(pendingHttp);
+        await rpc({kind: 'checkpoint'});
+        sessionStorage.setItem('renouveler-essai', 'oui');
+        location.reload();
+      } catch (error) {
+        applyingUpdate = false;
+        event.target.disabled = false;
+        status.textContent = String(error.message);
+      }
+    };
     document.querySelector('#copie-disponible').hidden = APERCU || !initial.apercuDisponible;
     ready = true;
     showVolume(initial.durability);
