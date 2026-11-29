@@ -3,61 +3,49 @@ title = "Démarrer"
 description = "Choisir où conserver votre école et préparer les premiers pas."
 +++
 
-Plusieurs personnes peuvent utiliser Petits Pas avec leur compte personnel,
-quelle que soit la façon de travailler. La différence est l’accès aux mêmes
-données depuis plusieurs appareils.
+{{< ouvrir-pwa libelle="Démarrer dans le navigateur" >}}
+Ouvrez Petits Pas pour préparer votre école sur cet appareil.
+Pour découvrir les gestes avec des données fictives, passez par
+[Essayer Petits Pas]({{< relref "/demonstration/" >}}).
 
-{{< parcours mode="service" titre="Avec le service de votre école" >}}
-**À privilégier pour travailler depuis plusieurs appareils sur les mêmes données.**
+{{< /ouvrir-pwa >}}
 
-Demandez à votre direction si Petits Pas est disponible pour votre école.
-Obtenez l’adresse du service et une invitation à votre nom. Après connexion,
-retrouvez votre classe ; si elle manque, demandez votre affectation à la direction.
+Au premier démarrage, suivez les [étapes dans le navigateur]({{< relref "/guide/local/essayer-navigateur" >}}).
+L’ajout d’une icône est facultatif. Après le premier téléchargement,
+l’application peut fonctionner hors ligne.
 
-- [Accepter une invitation]({{< relref "/guide/equipe/accepter-invitation" >}}).
-- [Préparer une classe]({{< relref "/guide/eleves-classes/creer-activer-classe" >}}), selon vos droits.
-- Vous préparez l’utilisation dans une école ? Demandez à votre institution si
-  elle propose un hébergement. Sinon, une personne compétente peut suivre les
-  [informations de mise en service]({{< relref "/dsi/" >}}).
-
-[Vous souhaitez d’abord essayer ?]({{< relref "/demonstration/" >}})
-{{< /parcours >}}
-
-{{< parcours mode="appareil" titre="Sur cet appareil" >}}
-Les données de l’école restent sur cet appareil ; elles ne sont pas envoyées à
-un service partagé. Plusieurs personnes peuvent s’y relayer avec leur compte.
-Les appareils ne se synchronisent pas. Le premier téléchargement et les mises
-à jour nécessitent une connexion ; conservez une sauvegarde hors de l’appareil.
-
-### Dans le navigateur de cet appareil
-
-[Ouvrir Petits Pas]({{< adresse-pwa >}}),
-puis suivre les [étapes de démarrage dans le navigateur]({{< relref "/guide/local/essayer-navigateur" >}}).
-L’application peut ensuite fonctionner hors ligne. L’ajout d’une icône est
-proposé selon le navigateur ; il n’est pas nécessaire pour utiliser l’onglet.
-Les essais actuels utilisent uniquement des données fictives.
+## Autres façons de démarrer
 
 ### Avec le programme à télécharger
 
 [Choisir le téléchargement Windows, Mac ou Linux]({{< relref "/guide/local/telecharger-programme" >}}),
 puis [installer et ouvrir le programme]({{< relref "/guide/local/installer-programme" >}}).
 
-### Préparer l’école et la première classe
+### Avec le service de votre école
 
-Dans les deux options, au premier démarrage, créer l’école et le premier compte personnel. Si l’écran
-propose **Préparer aussi ma première classe**, cette option cochée prépare la
-classe et vous en attribue la responsabilité. Choisissez le référentiel de départ,
-qui sera proposé pour l’école et adopté par cette classe. Après validation,
-ajoutez les élèves. Vous pouvez décocher l’option pour préparer seulement l’école.
-Ce compte permet de gérer l’école dans l’application, sans attribuer une fonction officielle.
+Demandez à votre direction ou à votre hiérarchie si un service Petits Pas
+est déployé pour votre école. Si c’est le cas, demandez l’adresse du service
+et une invitation à votre nom. Après connexion, si votre classe manque,
+demandez votre affectation à la direction. Ce mode permet de retrouver les
+mêmes données depuis plusieurs appareils.
 
-Ce démarrage simplifié est présent dans le code actuel ; il sera disponible dans
-les publications qui l’intègrent. La version 0.7 crée d’abord l’école : préparez
-ensuite la classe et affectez son responsable avec les fiches du Guide.
+- [Accepter une invitation]({{< relref "/guide/equipe/accepter-invitation" >}}).
+- [Préparer une classe]({{< relref "/guide/eleves-classes/creer-activer-classe" >}}), selon vos droits.
+- Pour une mise en service par votre institution, voir les
+  [informations d’hébergement]({{< relref "/dsi/" >}}).
 
-Dans les deux options, suivre le [parcours sur cet appareil]({{< relref "/guide/local/" >}}).
-[Vous souhaitez d’abord essayer ?]({{< relref "/demonstration/" >}})
-{{< /parcours >}}
+## Préparer l’école et la première classe sur cet appareil
+
+Dans le navigateur comme avec le programme, créez l’école et le premier
+compte personnel. Si l’écran propose **Préparer aussi ma première classe**,
+cette option cochée prépare la classe et vous en attribue la responsabilité.
+Vous pouvez la décocher pour préparer seulement l’école. Le premier compte
+permet de gérer l’école dans Petits Pas.
+
+Plusieurs personnes peuvent se relayer sur cet appareil avec leur compte.
+Conservez une sauvegarde hors de l’appareil. Le partage de référentiels est
+distinct du partage des données de suivi des élèves entre appareils.
+Voir le [guide d’utilisation sur cet appareil]({{< relref "/guide/local/" >}}).
 
 ## Avant d’utiliser les données des élèves
 

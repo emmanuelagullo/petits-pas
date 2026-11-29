@@ -1,0 +1,8 @@
+{{- $chemin := .Get "chemin" | default "" -}}
+{{- $url := printf "%s%s" (partial "adresse-pwa.html" .Site) $chemin -}}
+<section class="parcours parcours-appareil" aria-labelledby="dans-votre-navigateur">
+  <h2 id="dans-votre-navigateur">Dans votre navigateur</h2>
+  {{ .Inner | .Page.RenderString }}
+  <p class="actions"><a class="button primary" href="{{ $url }}">{{ .Get "libelle" }}</a></p>
+  {{ if eq (.Get "comptes") "oui" }}{{ partial "acces-demonstration.html" . }}{{ end }}
+</section>

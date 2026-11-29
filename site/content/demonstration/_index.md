@@ -3,37 +3,34 @@ title = "Essayer Petits Pas"
 description = "Essayer la même école fictive en ligne ou sur cet appareil."
 +++
 
-Choisissez où essayer la même école fictive. Utilisez uniquement des données fictives.
+{{< ouvrir-pwa chemin="essai.html" libelle="Essayer dans le navigateur" comptes="oui" >}}
+Découvrez Petits Pas avec l’école fictive. Vos essais sont conservés sur cet
+appareil, dans un espace distinct de votre école habituelle.
 
-{{< parcours mode="service" titre="Dans la démonstration partagée" demonstration="oui" comptes="oui" >}}
-L’école est partagée entre tous les visiteurs : chacun peut voir et modifier
-les essais des autres. Les modifications sont régulièrement effacées.
+{{< /ouvrir-pwa >}}
 
-**Cette démonstration peut prendre quelques minutes à démarrer. Un écran noir
-peut apparaître pendant le chargement : c’est normal pour cette démonstration
-jetable. Patientez jusqu’à l’ouverture de Petits Pas.**
-
-N’y saisissez aucun nom d’enfant réel, commentaire personnel, photographie ou
-document privé. La remise à zéro n’est pas une garantie de confidentialité
-ni un effacement à la demande.
-{{< /parcours >}}
-
-{{< parcours mode="appareil" titre="Sur cet appareil" comptes="oui" >}}
-Vos essais sont conservés dans un espace distinct de votre école habituelle.
-Les autres visiteurs n’y ont pas accès.
-
-### Dans votre navigateur
-
-[Ouvrir l’espace d’essai]({{< adresse-pwa chemin="essai.html" >}}).
+## Autres façons d’essayer
 
 ### Avec le programme à télécharger
 
 [Télécharger une version publiée]({{< relref "/guide/local/telecharger-programme" >}}),
 puis [installer le programme]({{< relref "/guide/local/installer-programme" >}}).
-Si votre version propose **Essayer avec l’école fictive**, cliquez sur ce bouton,
-puis **Fermer et ouvrir l’autre espace**. La version 0.7 ne propose pas ce bouton :
-consultez les précautions ci-dessous avant un essai avec un ZIP.
-{{< /parcours >}}
+Ouvrir **Essayer avec l’école fictive**, puis **Fermer et ouvrir l’autre espace**.
+Si votre version ne propose pas cette commande, suivez le parcours ZIP ci-dessous.
+
+### Avec la démonstration partagée
+
+**Prévoyez quelques minutes au démarrage.** Après avoir cliqué, vous pouvez
+voir une page sur fond noir intitulée « Welcome to Render ». Laissez cet
+onglet ouvert et attendez que l’écran de connexion de Petits Pas apparaisse.
+
+La démonstration est jetable. Les visiteurs partagent la même école fictive,
+peuvent voir et modifier les essais des autres, et les modifications sont
+régulièrement effacées. Utilisez les comptes fictifs indiqués plus haut.
+N’y saisissez aucun nom d’enfant réel, commentaire personnel, photographie
+ou document privé.
+
+{{< ouvrir-demo-partagee >}}
 
 ## Retrouver son école ou essayer un ZIP
 

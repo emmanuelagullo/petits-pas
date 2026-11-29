@@ -5,9 +5,9 @@
       <h1>Chaque progrès compte.<br>Chaque équipe doit garder la main.</h1>
       <div class="lede">{{ .Content }}</div>
       <div class="actions">
-        {{ $pwaURL := partial "adresse-pwa.html" .Site }}
-        <a class="button primary" href="{{ printf "%sessai.html" $pwaURL }}">Essayer dans le navigateur</a>
-        <a class="button" href="{{ "demarrer/" | relURL }}">Autres modes d’installation</a>
+        <a class="button primary" href="{{ "demarrer/" | relURL }}">Choisir comment démarrer</a>
+        <a class="button" href="{{ "demonstration/" | relURL }}">Essayer Petits Pas</a>
+        <a class="button" href="{{ "projet/genese/" | relURL }}">Comprendre le projet</a>
       </div>
     </div>
     {{ partial "progres-ana.html" . }}
