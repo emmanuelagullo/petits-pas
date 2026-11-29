@@ -3,7 +3,31 @@
 set -euo pipefail
 cd "$(dirname -- "$0")/.."
 
-python3 -c 'import playwright.sync_api' || {
+python_captures=python3
+if [[ $# == 1 && "$1" == --guix ]]; then
+    navigateur=${PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH:-$(command -v chromium || command -v ungoogled-chromium || true)}
+    moteur_js=$(command -v node || true)
+    if [[ ! -x "$navigateur" || ! -x "$moteur_js" ]]; then
+        echo 'Chargez le profil .envrc.guix pour utiliser Chromium et Node.js.' >&2
+        exit 1
+    fi
+    export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$navigateur" PLAYWRIGHT_NODEJS_PATH="$moteur_js"
+    version_python=$(python3 -c 'import sys; print(sys.implementation.cache_tag)')
+    version_playwright=$(<requirements-captures.txt)
+    venv="${XDG_CACHE_HOME:-$HOME/.cache}/petits-pas/captures/$version_python/$version_playwright"
+    python_captures="$venv/bin/python"
+    if [[ ! -x "$python_captures" ]]; then
+        python3 -m venv --system-site-packages --without-pip "$venv"
+    fi
+    if ! "$python_captures" -c 'import importlib.metadata as m, sys; assert m.version("playwright") == sys.argv[1]' "${version_playwright#playwright==}" 2>/dev/null; then
+        python3 -m pip --python "$python_captures" install --requirement requirements-captures.txt
+    fi
+elif (( $# )); then
+    echo "Usage : bash scripts/generer-captures-site.sh [--guix]" >&2
+    exit 2
+fi
+
+"$python_captures" -c 'import playwright.sync_api' || {
     echo 'Installez Playwright Python et Chromium (voir site/README.md).' >&2
     exit 1
 }
@@ -46,10 +70,12 @@ python3 manage.py migrate --noinput
 python3 manage.py preparer_demonstration
 
 capturer() {
-    CARNET_MODE_LOCAL="$1" python3 manage.py runserver "127.0.0.1:$port" --noreload         >>"$dossier_captures/serveur.log" 2>&1 &
+    CARNET_MODE_LOCAL="$1" python3 manage.py runserver "127.0.0.1:$port" --noreload \
+        >>"$dossier_captures/serveur.log" 2>&1 &
     serveur=$!
     shift
-    python3 scripts/capturer-demonstration.py --base-url "http://127.0.0.1:$port"         --output "$dossier_captures/images" "$@"
+    "$python_captures" scripts/capturer-demonstration.py --base-url "http://127.0.0.1:$port" \
+        --output "$dossier_captures/images" "$@"
     arreter_serveur
 }
 capturer non

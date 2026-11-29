@@ -94,27 +94,31 @@ Le résultat est écrit dans `site/public/`, répertoire ignoré par Git.
 
 ## Régénérer les captures du site
 
-Dans l’environnement Python du projet, installer une fois le navigateur de
-recette si nécessaire :
+Avec le profil `.envrc.guix` chargé par direnv :
 
 ```sh
-python3 -m pip install playwright
-python3 -m playwright install chromium
+direnv allow
+bash scripts/generer-captures-site.sh --guix
+sh scripts/visualiser-site.sh
 ```
 
-Avec le profil Guix, un Chromium déjà installé peut aussi être utilisé.
-Donner le chemin de son exécutable dans
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` avant de lancer la commande.
+Le premier lancement installe Playwright Python dans un environnement placé
+sous `${XDG_CACHE_HOME:-$HOME/.cache}/petits-pas/captures/`. Il utilise Node.js
+et le Chromium du profil Guix. Il n’installe pas un autre navigateur. Le
+paquet `node-playwright-core` de Guix n’est pas nécessaire pour le script Python.
+
+Hors Guix, dans l’environnement Python du projet :
 
 ```sh
+python3 -m pip install -r requirements-captures.txt
+python3 -m playwright install chromium
 bash scripts/generer-captures-site.sh
 sh scripts/visualiser-site.sh
 ```
 
 Le script génère les captures des deux profils dans `site/static/captures/`
-à partir d’une école fictive temporaire. Il utilise un port local distinct et
-laisse la démo de travail intacte. Les schémas rendus par Hugo sont visibles
-dès la prévisualisation.
+à partir d’une école fictive temporaire. Il utilise un port local distinct
+et conserve la démo de travail.
 
 ## Construction en CI
 

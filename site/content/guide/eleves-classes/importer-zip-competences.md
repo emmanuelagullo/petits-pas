@@ -10,9 +10,21 @@ depart = "Classe → Compétences"
 statut = "disponible"
 +++
 
-Un ZIP de compétences contient le contenu pédagogique à échanger. Pour
-restaurer une école ou une classe depuis une sauvegarde, consultez
-[le guide des sauvegardes]({{< relref "/guide/local/restaurer-paquet" >}}).
+Un ZIP de compétences est un fichier que vous pouvez recevoir d’une autre
+classe ou d’une autre école. Il peut contenir un référentiel entier ou une
+sélection de compétences. Les rubriques, les textes et les éventuelles
+illustrations de compétences voyagent avec le fichier. Les noms des élèves
+et leurs observations restent dans l’école qui l’a envoyé.
+
+**Le même fichier peut servir de deux façons.**
+
+- **Vous voulez retrouver ces compétences dans les prochaines saisies ?**
+  Ajoutez-les au référentiel de votre classe.
+- **Vous voulez garder le contenu reçu à part et y piocher au besoin ?**
+  Ajoutez-le comme référentiel dans les catalogues de votre classe.
+
+Pour retrouver une école entière, utilisez le
+[guide de restauration d’une sauvegarde]({{< relref "/guide/local/restaurer-paquet" >}}).
 
 ## Ajouter les compétences au référentiel de la classe
 

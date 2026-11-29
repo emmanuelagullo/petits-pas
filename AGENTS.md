@@ -105,8 +105,10 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   Si un écran, une illustration ou un scénario de capture change, donner
   aussi la commande de régénération avant la prévisualisation. Pour les
   captures du site, utiliser `bash scripts/generer-captures-site.sh` et
-  préciser les prérequis du navigateur au premier lancement. Pour les
-  schémas produits par Hugo, la prévisualisation suffit.
+  préciser les prérequis du navigateur au premier lancement. Avec le profil
+  Guix, donner `bash scripts/generer-captures-site.sh --guix`. Dans la
+  documentation d’usage, employer « Petits Pas dans le navigateur »,
+  « programme installé » et « service de l’école ».
 - Livrer les patches par dépôt avec l'ordre d'application, de publication et de
   vérification. Maintenir cette carte et les AGENTS.md affectés cohérents. Annoncer
   à l'avance tout changement de profils d'installation ou de commandes de

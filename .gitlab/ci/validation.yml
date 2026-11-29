@@ -292,7 +292,7 @@ captures-demonstration:
     PORT: "8000"
   before_script:
     - python3 -m pip install --requirement requirements.lock
-    - python3 -m pip install "playwright==1.63.0"
+    - python3 -m pip install --requirement requirements-captures.txt
     - python3 -m pip check
   script:
     - test ! -e carnet.sqlite3
