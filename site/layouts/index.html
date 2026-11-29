@@ -5,7 +5,7 @@
       <h1>Chaque progrès compte.<br>Chaque équipe doit garder la main.</h1>
       <div class="lede">
         {{ partial "resume-petits-pas.html" . }}
-        <p><a href="{{ relref . "/presentation/" }}">Lire la suite · Découvrir Petits Pas, de l’observation au carnet</a></p>
+        <p class="lire-suite"><a href="{{ relref . "/presentation/" }}">Lire la suite · Découvrir Petits Pas, de l’observation au carnet <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="actions">
         <a class="button primary" href="{{ "demarrer/" | relURL }}">Choisir comment démarrer</a>

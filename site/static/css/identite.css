@@ -25,3 +25,12 @@
   .presentation-petits-pas h2 { break-after: avoid; }
   .presentation-petits-pas figure { break-inside: avoid; }
 }
+
+.hero .lire-suite {
+  margin-block-start: 1.25rem;
+  font-weight: 700;
+}
+.hero .lire-suite a {
+  color: var(--accent-dark);
+  text-underline-offset: .2em;
+}
