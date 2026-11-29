@@ -3,22 +3,23 @@ title = "Essayer Petits Pas"
 description = "Essayer la même école fictive en ligne ou sur cet appareil."
 +++
 
-{{< ouvrir-pwa chemin="essai.html" libelle="Essayer dans le navigateur" comptes="oui" >}}
+{{< ouvrir-pwa chemin="essai.html" libelle="Essayer dans le navigateur" >}}
 Découvrez Petits Pas avec l’école fictive. Vos essais sont conservés sur cet
 appareil, dans un espace distinct de votre école habituelle.
 
 {{< /ouvrir-pwa >}}
 
-## Autres façons d’essayer
+{{< comptes-demonstration >}}
 
-### Avec le programme à télécharger
+{{< alternatives titre="Autres façons d’essayer" >}}
+{{< alternative mode="appareil" titre="Avec le programme à télécharger" >}}
 
-[Télécharger une version publiée]({{< relref "/guide/local/telecharger-programme" >}}),
-puis [installer le programme]({{< relref "/guide/local/installer-programme" >}}).
+[Installez le programme]({{< relref "/guide/local/installer-programme" >}}).
 Ouvrir **Essayer avec l’école fictive**, puis **Fermer et ouvrir l’autre espace**.
 Si votre version ne propose pas cette commande, suivez le parcours ZIP ci-dessous.
 
-### Avec la démonstration partagée
+{{< /alternative >}}
+{{< alternative mode="service" titre="Avec la démonstration partagée" demonstration="oui" >}}
 
 **Prévoyez quelques minutes au démarrage.** Après avoir cliqué, vous pouvez
 voir une page sur fond noir intitulée « Welcome to Render ». Laissez cet
@@ -26,11 +27,13 @@ onglet ouvert et attendez que l’écran de connexion de Petits Pas apparaisse.
 
 La démonstration est jetable. Les visiteurs partagent la même école fictive,
 peuvent voir et modifier les essais des autres, et les modifications sont
-régulièrement effacées. Utilisez les comptes fictifs indiqués plus haut.
+régulièrement effacées.
 N’y saisissez aucun nom d’enfant réel, commentaire personnel, photographie
 ou document privé.
 
-{{< ouvrir-demo-partagee >}}
+[Voir les comptes de démonstration](#comptes-demonstration).
+{{< /alternative >}}
+{{< /alternatives >}}
 
 ## Retrouver son école ou essayer un ZIP
 

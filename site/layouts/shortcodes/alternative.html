@@ -1,0 +1,10 @@
+{{- $mode := .Get "mode" -}}
+<section class="parcours parcours-{{ $mode }}">
+  <h3>{{ .Get "titre" }}</h3>
+  {{ .Inner | .Page.RenderString }}
+  {{ if eq (.Get "demonstration") "oui" }}
+    <p class="actions"><a class="button" href="{{ .Site.Data.demonstration.url }}" rel="external">Ouvrir la démonstration partagée</a></p>
+  {{ else if eq $mode "appareil" }}
+    <p class="actions"><a class="button" href="{{ relref . "/guide/local/telecharger-programme" }}">Télécharger le programme</a></p>
+  {{ end }}
+</section>

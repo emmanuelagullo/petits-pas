@@ -7,3 +7,12 @@
    à tout le contenu, ce qui réduit la largeur minimale des colonnes à une lettre et coupe
    « Version » ou « Nouveautés » au milieu du mot dès que le tableau compte cinq colonnes. */
 .prose th, .prose td { overflow-wrap: break-word; }
+
+.parcours-alternatifs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+.parcours-alternatifs > .parcours { margin: 0; }
+.parcours-alternatifs > .parcours > h3 { margin-top: 0; }
+.comptes-essai .demo-access h3 { margin: 0 0 .5rem; }

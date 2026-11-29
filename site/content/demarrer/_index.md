@@ -1,10 +1,11 @@
 +++
-title = "Démarrer"
+title = "Démarrer avec votre école"
 description = "Choisir où conserver votre école et préparer les premiers pas."
 +++
 
 {{< ouvrir-pwa libelle="Démarrer dans le navigateur" >}}
-Ouvrez Petits Pas pour préparer votre école sur cet appareil.
+Préparez votre espace de travail ou rejoignez celui de votre école.
+Dans le navigateur, vous préparez votre école sur cet appareil.
 Pour découvrir les gestes avec des données fictives, passez par
 [Essayer Petits Pas]({{< relref "/demonstration/" >}}).
 
@@ -14,14 +15,14 @@ Au premier démarrage, suivez les [étapes dans le navigateur]({{< relref "/guid
 L’ajout d’une icône est facultatif. Après le premier téléchargement,
 l’application peut fonctionner hors ligne.
 
-## Autres façons de démarrer
+{{< alternatives titre="Autres façons de démarrer" >}}
+{{< alternative mode="appareil" titre="Avec le programme à télécharger" >}}
 
-### Avec le programme à télécharger
+[Installez et ouvrez le programme]({{< relref "/guide/local/installer-programme" >}})
+sous Windows, macOS ou Linux.
 
-[Choisir le téléchargement Windows, Mac ou Linux]({{< relref "/guide/local/telecharger-programme" >}}),
-puis [installer et ouvrir le programme]({{< relref "/guide/local/installer-programme" >}}).
-
-### Avec le service de votre école
+{{< /alternative >}}
+{{< alternative mode="service" titre="Avec le service de votre école" >}}
 
 Demandez à votre direction ou à votre hiérarchie si un service Petits Pas
 est déployé pour votre école. Si c’est le cas, demandez l’adresse du service
@@ -33,6 +34,9 @@ mêmes données depuis plusieurs appareils.
 - [Préparer une classe]({{< relref "/guide/eleves-classes/creer-activer-classe" >}}), selon vos droits.
 - Pour une mise en service par votre institution, voir les
   [informations d’hébergement]({{< relref "/dsi/" >}}).
+
+{{< /alternative >}}
+{{< /alternatives >}}
 
 ## Préparer l’école et la première classe sur cet appareil
 

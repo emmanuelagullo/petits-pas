@@ -4,5 +4,4 @@
   <h2 id="dans-votre-navigateur">Dans votre navigateur</h2>
   {{ .Inner | .Page.RenderString }}
   <p class="actions"><a class="button primary" href="{{ $url }}">{{ .Get "libelle" }}</a></p>
-  {{ if eq (.Get "comptes") "oui" }}{{ partial "acces-demonstration.html" . }}{{ end }}
 </section>

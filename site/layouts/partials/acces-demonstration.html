@@ -1,14 +1,21 @@
-<div class="comptes-essai">
+{{- $communs := false -}}
+{{- if reflect.IsMap . -}}{{ $communs = .comptesCommuns }}{{- end -}}
+<div class="comptes-essai"{{ if $communs }} id="comptes-demonstration"{{ end }}>
+{{ if $communs }}
+<h2>Comptes de démonstration</h2>
+<p>Les mêmes comptes fonctionnent dans le navigateur, dans le programme installé et dans la démonstration partagée.</p>
+{{ else }}
 <h3>Pour vous connecter</h3>
+{{ end }}
 {{- $demo := .Site.Data.demonstration -}}
 <div class="demo-access">
   <article>
-    <h4>Enseignant</h4>
+    {{ if $communs }}<h3>Enseignant</h3>{{ else }}<h4>Enseignant</h4>{{ end }}
     <span>Utilisateur : <code>{{ $demo.identifiants.enseignant.utilisateur }}</code></span>
     <span>Mot de passe : <code>{{ $demo.identifiants.enseignant.mot_de_passe }}</code></span>
   </article>
   <article>
-    <h4>Direction</h4>
+    {{ if $communs }}<h3>Direction</h3>{{ else }}<h4>Direction</h4>{{ end }}
     <span>Utilisateur : <code>{{ $demo.identifiants.direction.utilisateur }}</code></span>
     <span>Mot de passe : <code>{{ $demo.identifiants.direction.mot_de_passe }}</code></span>
   </article>
