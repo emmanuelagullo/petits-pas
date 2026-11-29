@@ -156,16 +156,72 @@ fichiers de recette dans `/tmp/petits-pas-zips/` : une sélection et les
 éditions 1 et 2 du même référentiel. Les autres fichiers du dossier sont
 conservés.
 
-Pour appliquer une livraison et relancer la démo, garder le profil chargé
-et appliquer les patches dans l'ordre livré :
+### Republier ou remettre à zéro les documents Grist
+
+Pour republier les trois scénarios de recette sans reconstruire la démo
+locale, charger `.envrc.demo` et exécuter :
+
+```bash
+python3 manage.py preparer_catalogues_grist_recette \
+  --demo "$CARNET_GRIST_DEMO_URL" \
+  --temporaire "$CARNET_GRIST_TEMPORAIRE_URL" \
+  --attention "$CARNET_GRIST_ATTENTION_URL" \
+  --ecrire
+```
+
+Le catalogue d’essai public se republie séparément :
+
+```bash
+python3 manage.py preparer_catalogues_grist_recette \
+  --essai 'https://grist.numerique.gouv.fr/o/docs/783rkjUx6UQT/Petits-Pas-Catalogue-de-demonstration' \
+  --ecrire
+```
+
+Une republication ajoute les éditions manquantes et vérifie les éditions
+déjà présentes. Un contenu différent pour la même édition peut bloquer la
+publication. Les classes et éditions ajoutées pendant les essais restent
+dans le document.
+
+Pour repartir à zéro **en conservant les URL**, vérifier dans Grist que
+chaque document concerné est bien dédié à la démonstration. Sauvegarder
+les essais à conserver, puis supprimer les tables créées par Petits Pas
+qui sont présentes dans le document : `Editions`, `PetitsPasEspace`,
+`PetitsPasClasses`, `PetitsPasContenus`, `PetitsPasContributions` et
+`PetitsPasIcones`. Cette opération efface aussi les publications effectuées
+pendant les essais. Le préparateur accepte un document sans tables ou
+avec une seule `Table1` vide. Relancer ensuite la commande du scénario
+concerné. Effacer les tables Grist ne supprime pas les copies déjà
+importées dans les classes ou les écoles.
+
+### Mettre à jour la démo après un patch
+
+Arrêter le serveur, garder le profil démo chargé et appliquer les patches
+dans l’ordre livré :
 
 ```bash
 git am /tmp/patches-petits-pas/<nom-du-patch>.patch
-python3 manage.py migrate --noinput
+```
+
+Appliquer ensuite les étapes qui correspondent au contenu du patch.
+
+| Changement livré | Mise à jour de la démo locale |
+| --- | --- |
+| Vue, template, script ou documentation sans migration | Conserver la base et redémarrer le serveur. |
+| Migration du modèle de données, y compris une migration de données | Exécuter `python3 manage.py migrate --noinput` pour conserver la base et les essais existants, puis redémarrer. |
+| Jeu de données fictives, peuplement initial ou catalogues préchargés modifiés | Exécuter `python3 manage.py preparer_demo_locale --neuve` avec les options voulues pour voir le nouveau jeu. La reconstruction applique déjà les migrations et conserve l’ancienne démo dans un dossier daté. |
+| ZIP de recette modifiés | Exécuter `python3 manage.py preparer_demo_locale --zips` pour régénérer les fichiers sans reconstruire la base. En cas de reconstruction, ajouter simplement `--zips` à la commande. |
+
+À tout moment, `python3 manage.py preparer_demo_locale --neuve` permet de
+repartir d’une démo neuve. Ajouter `--avec-grist` pour précharger le
+catalogue public en lecture et `--zips` pour les archives de recette.
+Réserver `--publier-grist-demo` à la publication voulue dans les documents
+de recette configurés dans `.envrc.demo`.
+
+```bash
 python3 manage.py runserver "127.0.0.1:$CARNET_PORT"
 ```
 
-Pour un lot sans migration, la commande `migrate` peut être omise. Avec
+Avec
 `runserver` et `CARNET_DEBUG=1`, les fichiers statiques sont lus depuis les
 sources. Pour un essai local avec Gunicorn, lancer `collectstatic --noinput`
 avant Gunicorn. `start-render.sh` sert au démarrage sur une base jetable

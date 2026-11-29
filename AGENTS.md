@@ -87,12 +87,16 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   modification de documentation seule ne nécessite pas de nouveau wheel.
 - Pour une livraison Petits Pas, fournir un lien de téléchargement direct
   et les commandes `git am /tmp/patches-petits-pas/<nom>.patch` dans l'ordre.
-  Préciser les migrations et les vérifications utiles. Pour une recette
-  locale, indiquer les profils `.envrc.example` et `.envrc.demo.example`
-  à copier au premier lancement, puis les commandes de redémarrage de
-  CONTRIBUTING.md. Pour réinitialiser la démo locale ou produire ses ZIP de
-  recette, documenter les options utiles de `preparer_demo_locale` dans la
-  section « Démonstration locale réutilisable » de ce guide.
+  Après les commandes d’application, donner les commandes adaptées à la
+  démo locale : redémarrage en conservant les données, migration de la base
+  existante, reconstruction si le jeu de données fictives a changé, ou
+  régénération des ZIP si nécessaire. Indiquer aussi, à titre facultatif,
+  la commande pour repartir sur une démo neuve, avec les options Grist et
+  ZIP pertinentes. Préciser toute écriture distante et les vérifications
+  utiles. Pour un premier lancement, renvoyer aux profils
+  `.envrc.example` et `.envrc.demo.example`. Les commandes et la
+  procédure de remise à zéro Grist sont dans « Démonstration locale
+  réutilisable » de `CONTRIBUTING.md`.
 - Livrer les patches par dépôt avec l'ordre d'application, de publication et de
   vérification. Maintenir cette carte et les AGENTS.md affectés cohérents. Annoncer
   à l'avance tout changement de profils d'installation ou de commandes de
