@@ -5,7 +5,7 @@ fiche = true
 categorie = "eleves-classes"
 publics = ["responsable", "direction"]
 intentions = ["compétence", "ajout", "créer", "reprendre", "référentiel", "rentrée"]
-prerequis = "Vous êtes responsable de la classe ou direction de l’école. La classe possède une base et ses choix sont ouverts."
+prerequis = "Vous pouvez gérer les compétences de la classe ou proposer des compétences au niveau de l’école."
 depart = "Classe → Compétences, ou Référentiels de l’école → Compétences proposées aux classes"
 statut = "disponible"
 +++
@@ -88,9 +88,8 @@ de l’école ne modifient plus ce carnet.
   servent au classement local. Les textes de la source restent consultables.
 - Un texte identique n’assimile jamais deux compétences. [Relier deux compétences]({{< relref "/guide/eleves-classes/relier-competences" >}})
   permet d’expliquer un rapprochement sans copier de réussite.
-- Une classe close reste consultable. Une classe sans base doit d’abord en
-  choisir une. Si la base ou les choix ont changé, reconsulter la page avant
-  d’enregistrer.
+- Une classe close reste consultable. Une classe peut démarrer avec des catégories seules. Si la base ou les choix
+  ont changé, reconsulter la page avant d’enregistrer.
 - Pour proposer un ancien ajout de l’école à la rentrée, la direction consulte
   la nouvelle année et clique sur **Proposer aux classes**.
   Les responsables peuvent aussi reprendre leurs ajouts précédents lorsqu’ils
@@ -103,6 +102,15 @@ et [choisir une base]({{< relref "/guide/eleves-classes/choisir-referentiel" >}}
 
 Pour commencer depuis la fiche d’un élève ou dans **Saisir pour toute la classe**, utiliser **+ Ajouter une compétence** quand le bouton est proposé dans la rubrique.
 
+Dans l’école fictive, connectez-vous avec le compte **Enseignant** pour ouvrir
+**Les Cerfs-volants**. Cette classe a commencé avec des rubriques sans compétences
+prédéfinies. Dans **Saisir pour toute la classe**, ouvrez **+ Ajouter une
+compétence** dans une rubrique et essayez le parcours ciblé avec des élèves
+fictifs. Avec **Les Mésanges**, qui utilisent une base, retrouvez la recherche
+et le classement en sous-domaines.
+
+{{< capture-guide src="captures/guide/observer/ajouter-reussite.png" alt="Formulaire de création d’une compétence pour des élèves fictifs" caption="Le suivi porte sur les élèves choisis. La saisie d’une réussite reste facultative." >}}
+
 Voir [le suivi libre et ses règles]({{< relref "/guide/observer/ajouter-reussite" >}}).
 
 Dans **Compétences**, la recherche conserve l’ordre des domaines et sous-domaines.
@@ -111,7 +119,7 @@ Dans le filtre **Source**, les référentiels des autres classes actives de
 l’école montrent leurs compétences communes visibles. Leurs suivis d’élèves
 restent accessibles selon les autorisations habituelles.
 
-Depuis **Compétences → Catalogues et suivis**, suivez un référentiel pour retrouver ses
-nouveautés. **Voir les changements** détaille les écarts. **Marquer comme vu**
+Depuis **Compétences → Catalogues et partage**, ouvrez le catalogue concerné
+pour retrouver ses référentiels et les réglages de mise à jour. **Voir les changements** détaille les écarts. **Marquer comme vu**
 enregistre l’état examiné par l’équipe. Une nouvelle édition peut être choisie
 depuis le résumé de mise à jour quand elle appartient au référentiel de la classe.

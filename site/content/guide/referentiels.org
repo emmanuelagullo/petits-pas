@@ -26,6 +26,11 @@ Ces réglages conservent les observations et l’identité des compétences.
 - [[{{< relref "/guide/carnets/personnaliser-presentation" >}}][Choisir les illustrations et les phrases proposées]] : préparer les images et les suggestions de rédaction, sans réécrire les commentaires existants.
 - [[{{< relref "/guide/eleves-classes/ajouter-competences" >}}][Ajouter des compétences]] : compléter la base avec des compétences propres à l’école ou à la classe.
 
+* Recevoir un ZIP de compétences
+
+[[{{< relref "/guide/eleves-classes/importer-zip-competences" >}}][Choisir la destination du ZIP]] : compléter le référentiel de la classe ou
+ajouter un référentiel distinct dans *Catalogues et partage*.
+
 * Préparer les propositions de l’école
 
 La direction commence par [[{{< relref "/guide/eleves-classes/referentiels-ecole" >}}][choisir ou valider les propositions pour l’année]], puis crée les classes et invite l’équipe.

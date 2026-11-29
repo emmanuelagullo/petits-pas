@@ -477,6 +477,21 @@ scenarios:
     titre: Rechercher par section
     legende: Le volet Filtres donne accès à la section et au classement.
 
+  - id: guide-zip-catalogue
+    profil: remi
+    parcours: guide
+    etapes:
+      - { action: classe, classe: mesanges }
+      - { action: lien, nom: "Compétences" }
+      - { action: lien, nom: "Catalogues et partage" }
+      - { action: selecteur, selecteur: 'summary:visible:has-text("Référentiels ajoutés par la classe"), button:visible:has-text("Référentiels ajoutés par la classe")' }
+      - { action: selecteur, selecteur: 'summary:visible:has-text("Ajouter un référentiel depuis un ZIP"), button:visible:has-text("Ajouter un référentiel depuis un ZIP")' }
+      - { action: visible, selecteur: 'details[id^="import-zip-"] input[type=file]' }
+    cible: 'section:has(> details > div details[id^="import-zip-"])'
+    capture: guide/classes/zip-catalogue.png
+    titre: Ajouter un référentiel au catalogue de la classe
+    legende: Le ZIP est examiné dans la rubrique Référentiels ajoutés par la classe.
+
   - id: guide-traces-par-eleve
     profil: remi
     parcours: guide
