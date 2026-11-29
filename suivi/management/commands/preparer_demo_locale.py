@@ -14,10 +14,19 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connections
 
+from suivi.configuration_demo import charger_configuration_demo
 from suivi.management.commands.preparer_catalogues_grist_recette import editions_recette
-from suivi.models import Ecole
+from suivi.models import Classe, Ecole
 from suivi.services.catalogues_externes import CATALOGUE_DEMONSTRATION, CATALOGUES_FOURNIS, lire_catalogue_grist
-from suivi.services.paquets_referentiels import empaqueter
+from suivi.services.import_sources_referentiels import importer_source
+from suivi.services.paquets_referentiels import empaqueter, lire_paquet
+
+
+VARIABLES_GRIST = {
+    "demo": "CARNET_GRIST_DEMO_URL",
+    "temporaire": "CARNET_GRIST_TEMPORAIRE_URL",
+    "attention": "CARNET_GRIST_ATTENTION_URL",
+}
 
 
 class Command(BaseCommand):
@@ -29,6 +38,7 @@ class Command(BaseCommand):
         parser.add_argument("--avec-grist", action="store_true", help="Inscrire le catalogue d’essai fourni.")
         parser.add_argument("--catalogue-grist", action="append", default=[], metavar="URL",
                             help="Inscrire un catalogue de recette supplémentaire, en lecture.")
+        parser.add_argument("--publier-grist-demo", action="store_true", help="Publier dans les documents de recette du profil.")
         parser.add_argument("--zips", action="store_true", help="Générer les ZIP fictifs dans /tmp/petits-pas-zips/.")
         parser.add_argument("--initialiser", action="store_true", help="Initialiser une base SQLite de démo vide.")
 
@@ -38,15 +48,16 @@ class Command(BaseCommand):
             raise CommandError("Choisissez une seule opération d’initialisation.")
         with_grist = options["avec_grist"]
         urls = options["catalogue_grist"]
-        if (with_grist or urls) and not (neuve or initialiser):
+        publier = options["publier_grist_demo"]
+        if (with_grist or urls or publier) and not (neuve or initialiser):
             raise CommandError("Les catalogues se préparent avec --neuve.")
         if not (neuve or initialiser or options["zips"]):
             raise CommandError("Choisissez --neuve, --zips ou les deux.")
         try:
             if neuve:
-                self.reconstruire(with_grist, urls)
+                self.reconstruire(with_grist, urls, publier)
             elif initialiser:
-                self.initialiser(with_grist, urls)
+                self.initialiser(with_grist, urls, publier)
             if options["zips"]:
                 self.generer_zips()
         except ValidationError as erreur:
@@ -74,10 +85,20 @@ class Command(BaseCommand):
                 raise CommandError("Le dossier de démo contient d’autres fichiers. Vérifiez le profil .envrc.demo.")
         return racine
 
-    def initialiser(self, with_grist, urls):
+    def initialiser(self, with_grist, urls, publier):
         racine = self.dossier()
         if (racine / "carnet.sqlite3").exists():
             raise CommandError("L’initialisation exige un fichier SQLite absent. Utilisez --neuve.")
+        recette = {scenario: os.environ.get(variable, "").strip() for scenario, variable in VARIABLES_GRIST.items()}
+        recette = {scenario: url for scenario, url in recette.items() if url}
+        if publier:
+            if not recette:
+                raise CommandError("Renseignez au moins une URL Grist de recette dans .envrc.demo.")
+            from suivi.services.catalogues_externes import adresse_grist
+
+            if any(adresse_grist(url)[1] == adresse_grist(CATALOGUE_DEMONSTRATION)[1] for url in recette.values()):
+                raise CommandError("Le catalogue public se publie avec la commande --essai dédiée.")
+            call_command("preparer_catalogues_grist_recette", ecrire=True, **recette)
         catalogues = {}
         if with_grist:
             catalogues[CATALOGUE_DEMONSTRATION] = CATALOGUES_FOURNIS[CATALOGUE_DEMONSTRATION]
@@ -86,15 +107,29 @@ class Command(BaseCommand):
             catalogues[catalogue["url"]] = catalogue
         call_command("migrate", interactive=False, verbosity=0)
         call_command("preparer_demonstration")
+        ecole = Ecole.objects.get()
+        configuration = charger_configuration_demo(settings.BASE_DIR / "site/data/demonstration.yaml")
+        classe = configuration["classes"]["coccinelles"]
+        coccinelles = Classe.objects.get(ecole=ecole, nom=classe["nom"], annee_scolaire=classe["annee_scolaire"])
+        premiere = next(editions_recette("temporaire"))[2]
+        importer_source(lire_paquet(empaqueter(premiere)), ecole=ecole, classe=coccinelles)
+        if publier and "temporaire" in recette:
+            catalogue = lire_catalogue_grist(recette["temporaire"])
+            catalogues[catalogue["url"]] = catalogue
+        if publier and "attention" in recette:
+            catalogue = lire_catalogue_grist(recette["attention"])
+            coccinelles.catalogues_propres = {
+                catalogue["url"]: {"catalogue": catalogue, "suivre_catalogue": False},
+            }
+            coccinelles.save(update_fields=["catalogues_propres"])
         if catalogues:
-            ecole = Ecole.objects.get()
             ecole.catalogues_referentiels = {
                 url: {"catalogue": catalogue, "suivre_catalogue": False}
                 for url, catalogue in catalogues.items()
             }
             ecole.save(update_fields=["catalogues_referentiels"])
 
-    def reconstruire(self, with_grist, urls):
+    def reconstruire(self, with_grist, urls, publier):
         racine = self.dossier()
         racine.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix=".petits-pas-demo-", dir=racine.parent) as temporaire:
@@ -106,6 +141,8 @@ class Command(BaseCommand):
                         "preparer_demo_locale", "--initialiser"]
             if with_grist:
                 commande.append("--avec-grist")
+            if publier:
+                commande.append("--publier-grist-demo")
             for url in urls:
                 commande.extend(("--catalogue-grist", url))
             env = dict(os.environ, CARNET_SQLITE_PATH=str(nouvelle / "carnet.sqlite3"),

@@ -415,6 +415,7 @@ RATELIMIT_CHANGEMENT_MOT_DE_PASSE = os.environ.get(
 MAINTENANCE_ANNONCE = os.environ.get("CARNET_MAINTENANCE_ANNONCE", "")
 
 GRIST_PARTAGE_SERVEUR = os.environ.get("CARNET_GRIST_PARTAGE_SERVEUR", "") == "oui"
+GRIST_TIMEOUT = int(os.environ.get("CARNET_GRIST_TIMEOUT", "5"))
 GRIST_MODELE_URL = os.environ.get("CARNET_GRIST_MODELE_URL", "")
 
 # Vide : hériter du défaut Petits Pas. « referentiel » : utiliser sa licence principale.

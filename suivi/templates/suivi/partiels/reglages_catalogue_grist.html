@@ -1,3 +1,4 @@
+{% if groupe.demonstration %}<p class="aide">Réservé aux données fictives.</p>{% endif %}
 <p>{% if groupe.essai %}Catalogue d’essai fourni par Petits Pas{% elif groupe.herite %}Proposé par l’école{% if groupe.personnalise %} · Réglage de la classe{% endif %}{% else %}Géré par la classe{% endif %}</p>
 {% if montrer_lien %}<p><a href="{{ groupe.lien|default:groupe.url }}">Ouvrir le document dans Grist</a></p>{% endif %}
 <form method="post" action="{{ action_catalogue }}">{% csrf_token %}

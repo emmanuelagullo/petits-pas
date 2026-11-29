@@ -615,6 +615,7 @@ def suivis_classe(request, classe_pk, contexte_espace=None, *, examen_echange=No
         references = {catalogues[ligne["version"].source.identifiant][2]["reference"]: ligne
                       for ligne in groupe["lignes"] if ligne.get("version") and ligne["version"].source.identifiant in catalogues}
         groupe.update(url=url, lien=catalogue.get("lien", url), essai=bool(catalogue.get("essai")),
+                      demonstration=bool(catalogue.get("demonstration")),
                       suivi=bool(reglages.get(url, {}).get("suivre_catalogue")),
                       lien_saisi=url_saisie if action_catalogue == "modifier-lien-catalogue" and groupe_poste == url else "",
                       erreur_lien=action_catalogue == "modifier-lien-catalogue" and groupe_poste == url,

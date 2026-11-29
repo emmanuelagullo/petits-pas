@@ -12,7 +12,7 @@
 {% include "suivi/partiels/bouton_depliant.html" with libelle=groupe.nom niveau_titre=niveau partiel_resume="suivi/partiels/resume_publication_catalogue.html" %}
 {% endwith %}
 {% else %}
-{% include "suivi/partiels/bouton_depliant.html" with libelle=groupe.nom resume=groupe.resume niveau_titre=2 partiel_resume=groupe.partiel_resume espace_actif=groupe.espace_actif partage_confirme=groupe.espace.partage_confirme nombre_recus=groupe.nombre_recus only %}
+{% include "suivi/partiels/bouton_depliant.html" with libelle=groupe.nom resume=groupe.resume niveau_titre=2 demonstration=groupe.demonstration partiel_resume=groupe.partiel_resume espace_actif=groupe.espace_actif partage_confirme=groupe.espace.partage_confirme nombre_recus=groupe.nombre_recus only %}
 {% endif %}
 <div{% if groupe.espace.partage.actif %} data-referentiels-espace="{{ url_catalogues }}"{% endif %}>
 {% if groupe.import_zip %}

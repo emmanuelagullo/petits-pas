@@ -4,9 +4,12 @@ from uuid import NAMESPACE_URL, uuid5
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
-from suivi.services.catalogues_externes import adresse_grist, enregistrer_nom_catalogue_grist, requete_api
+from suivi.services.catalogues_externes import (
+    adresse_grist, enregistrer_nom_catalogue_grist, marquer_demonstration_grist, requete_api,
+    scenario_demonstration_grist, tables_grist,
+)
 from suivi.services.import_sources_referentiels import lire_source
-from suivi.services.publications_grist import destination_grist, publier_edition_grist
+from suivi.services.publications_grist import destination_grist, document_preparable, publier_edition_grist
 from pwa.partage_grist import empreinte, texte_json
 
 
@@ -22,7 +25,7 @@ def uuid_recette(cle):
 
 
 def editions_recette(scenario):
-    _, classes = SCENARIOS[scenario]
+    _, classes = SCENARIOS["demo" if scenario == "essai" else scenario]
     for position, classe in enumerate(classes, start=1):
         identite = f"{scenario}-{position}"
         reference = f"grist-recette-{identite}"
@@ -30,7 +33,7 @@ def editions_recette(scenario):
         libelle = "Je décris les étapes de mon activité"
         if scenario == "attention" and position == 2:
             libelle = "Je raconte dans l’ordre ce que j’ai fait"
-        for edition in range(1, 3 if scenario == "temporaire" and position == 1 else 2):
+        for edition in range(1, 3 if scenario in {"temporaire", "essai"} and position == 1 else 2):
             yield reference, edition, {
                 "format": 2, "version": str(edition),
                 "source": {
@@ -90,24 +93,36 @@ class Command(BaseCommand):
             if options["essai"]:
                 if scenarios:
                     raise ValidationError("Utilisez --essai seul ou choisissez les scénarios de recette.")
-                scenarios = [("demo", "Petits Pas – Catalogue d’essai", options["essai"])]
+                scenarios = [("essai", "Petits Pas – Catalogue d’essai", options["essai"])]
             if not scenarios:
                 raise ValidationError("Indiquez au moins un document Grist.")
             documents = [adresse_grist(url)[1] for _, _, url in scenarios]
             if len(set(documents)) != len(documents):
                 raise ValidationError("Indiquez des documents Grist distincts.")
+            if options["ecrire"]:
+                for scenario, _, url in scenarios:
+                    prefixe, document = adresse_grist(url)
+                    tables = tables_grist(prefixe, document)
+                    marqueur = scenario_demonstration_grist(prefixe, document, tables)
+                    if marqueur != scenario and (marqueur or tables - {"Table1"}
+                                                  or not document_preparable(prefixe, document, tables)):
+                        raise ValidationError(f"Le document « {scenario} » doit être vierge ou déjà marqué pour ce scénario.")
             for scenario, nom, url in scenarios:
                 editions = list(editions_recette(scenario))
                 for _, _, source in editions:
                     lire_source(texte_json(source))
                 if options["ecrire"]:
+                    prefixe, document = adresse_grist(url)
+                    marquer_demonstration_grist(prefixe, document, scenario)
+                    if scenario_demonstration_grist(prefixe, document, tables_grist(prefixe, document)) != scenario:
+                        raise ValidationError("Le marqueur du document Grist n’a pas été confirmé.")
                     destination = destination_grist(url, preparer_vierge=True)
                     nom_actuel = enregistrer_nom_catalogue_grist(url, nom)
                     if nom_actuel != nom:
                         raise ValidationError(f"Un autre catalogue existe dans le document « {scenario} ».")
                     for reference, edition, source in editions:
                         publier_edition_grist(destination, reference, source["source"]["titre"], edition, source)
-                    if scenario == "demo" and not options["essai"]:
+                    if scenario == "demo":
                         remplir_espace(url, nom, editions)
                 self.stdout.write(f"{nom} · {len(editions)} éditions · {url}")
         except ValidationError as erreur:

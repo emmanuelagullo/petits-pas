@@ -9,23 +9,25 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import yaml
+from django.conf import settings
 from django.core.exceptions import ValidationError
 
 from .import_sources_referentiels import identifiant, texte
 
 HOTE_GRIST = "grist.numerique.gouv.fr"
-CATALOGUE_DEMONSTRATION = f"https://{HOTE_GRIST}/o/docs/sq1Lck5R9KFj"
+CATALOGUE_DEMONSTRATION = f"https://{HOTE_GRIST}/o/docs/783rkjUx6UQT"
 TAILLE_MAX = 1024 * 1024
 
 
 CATALOGUES_FOURNIS = {
     CATALOGUE_DEMONSTRATION: {
         "url": CATALOGUE_DEMONSTRATION,
-        "lien": CATALOGUE_DEMONSTRATION + "/petits-pas-essayer",
+        "lien": CATALOGUE_DEMONSTRATION + "/Petits-Pas-Catalogue-de-demonstration",
         "nom": "Petits Pas – Catalogue d’essai",
         "essai": True,
+        "demonstration": True,
         "referentiels": [
-            {"reference": f"grist-recette-demo-{index}", "titre": f"Référentiel des {classe}", "editions": [1]}
+            {"reference": f"grist-recette-essai-{index}", "titre": f"Référentiel des {classe}", "editions": [2, 1] if index == 1 else [1]}
             for index, classe in enumerate(("Mésanges", "Hirondelles", "Chardonnerets"), 1)
         ],
     },
@@ -80,7 +82,7 @@ def requete_api(prefixe, document, chemin, *, corps=None, methode=None):
     requete = Request(f"https://{HOTE_GRIST}{prefixe}/api/docs/{document}{chemin}",
                       data=corps, method=methode or ("PUT" if corps is not None else "GET"), headers=headers)
     try:
-        with build_opener(SansRedirection()).open(requete, timeout=5) as reponse:
+        with build_opener(SansRedirection()).open(requete, timeout=settings.GRIST_TIMEOUT) as reponse:
             donnees = reponse.read(TAILLE_MAX + 1)
         if len(donnees) > TAILLE_MAX:
             raise ValidationError("Le catalogue Grist dépasse la taille admise pour cet essai.")
@@ -237,6 +239,21 @@ def enregistrer_nom_catalogue_grist(url, nom, *, remplacer=False):
     return nom_catalogue_grist(prefixe, document, {TABLE_NOMS_GRIST})
 
 
+def scenario_demonstration_grist(prefixe, document, tables):
+    if TABLE_NOMS_GRIST not in tables:
+        return ""
+    lignes = lignes_grist(lire_api(prefixe, document, NOMS_GRIST))
+    valeurs = [ligne.get("Nom") for ligne in lignes if ligne.get("Identifiant") == "demonstration"]
+    return valeurs[0] if len(valeurs) == 1 and isinstance(valeurs[0], str) else ""
+
+
+def marquer_demonstration_grist(prefixe, document, scenario):
+    preparer_metadonnees_grist(prefixe, document, tables_grist(prefixe, document))
+    corps = json.dumps({"records": [{"require": {"Identifiant": "demonstration"},
+                                     "fields": {"Nom": scenario}}]}).encode()
+    requete_api(prefixe, document, NOMS_GRIST + "?noparse=true&onmany=none&noupdate=true", corps=corps)
+
+
 def lire_catalogue_grist(url, *, avec_lignes=False):
     prefixe, document, url, nom = document_grist(url)
     tables = tables_grist(prefixe, document)
@@ -262,6 +279,8 @@ def lire_catalogue_grist(url, *, avec_lignes=False):
     resultat = {"url": url, "nom": nom_partage or nom,
                 "referentiels": [] if mode == "icones" else referentiels,
                 "mode_contenu": mode, "libelle_contenu": MODES_CATALOGUE_GRIST[mode]}
+    if scenario_demonstration_grist(prefixe, document, tables):
+        resultat["demonstration"] = True
     return (resultat, lignes) if avec_lignes else resultat
 
 

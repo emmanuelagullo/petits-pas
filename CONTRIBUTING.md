@@ -134,6 +134,23 @@ restent à importer depuis l’interface. Si le profil fixe encore
 `CARNET_ESPACE_ESSAI=oui`, retirer ce réglage pour que l’affichage du
 catalogue fourni dépende de `--avec-grist`.
 
+Pour publier les scénarios fictifs dans les documents de recette et relancer
+la démo, renseigner dans `.envrc.demo` les variables
+`CARNET_GRIST_DEMO_URL` (Échange), `CARNET_GRIST_TEMPORAIRE_URL` (Éditions)
+et `CARNET_GRIST_ATTENTION_URL` (Adaptations), puis lancer :
+
+```bash
+python3 manage.py preparer_demo_locale --neuve --publier-grist-demo --zips
+```
+
+Éditions est inscrit au niveau de l’école, Adaptations pour Les Coccinelles.
+L’espace d’échange reste à rejoindre depuis l’interface. Les Coccinelles
+reçoivent aussi l’édition 1 du référentiel de recette ZIP. L’édition 2 se
+trouve parmi les fichiers à importer. Les destinations Grist sont vierges
+au premier envoi, puis reconnues par leur marqueur de scénario. Pour
+publier le catalogue public, utiliser séparément la commande
+`preparer_catalogues_grist_recette --essai URL --ecrire`.
+
 `python3 manage.py preparer_demo_locale --zips` régénère seulement les
 fichiers de recette dans `/tmp/petits-pas-zips/` : une sélection et les
 éditions 1 et 2 du même référentiel. Les autres fichiers du dossier sont
