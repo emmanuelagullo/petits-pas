@@ -3,6 +3,37 @@ title = "Partager des référentiels entre écoles"
 description = "Transmettre un catalogue pédagogique par ZIP et publier des éditions relues."
 +++
 
+## Reprendre des compétences depuis un catalogue
+
+Depuis **Compétences → Catalogues et partage**, ouvrez le catalogue et cliquez
+sur **Parcourir les compétences**. Lorsqu’une compétence est disponible pour
+l’ajout, **Ajouter cette compétence à la classe** l’intègre au référentiel de
+la classe. Les nouveautés d’un catalogue se règlent dans la rubrique du
+catalogue. L’adoption d’un référentiel de base se fait dans les réglages du
+référentiel de la classe.
+
+{{< schema-parcours "catalogue" >}}
+
+## Collaborer dans un espace de partage
+
+Dans **Compétences → Catalogues et partage**, ouvrez **Espace de partage**.
+Renseignez le lien du document Grist, cochez **Partager le référentiel de cette
+classe dans cet espace**, puis choisissez **Rejoindre l’espace de partage**.
+Une autre classe peut rejoindre le même espace. Dans la rubrique de l’espace,
+**Synchroniser maintenant** permet de relancer l’échange quand la commande est
+proposée. Dépliez l’état de synchronisation pour consulter le résultat.
+
+{{< schema-parcours "partage" >}}
+
+Le document reçoit les rubriques et compétences communes visibles, avec les
+textes et illustrations pédagogiques. Les observations, les élèves et leurs
+suivis ciblés restent dans Petits Pas. Si le document est public, les personnes
+qui obtiennent son lien peuvent y accéder selon les droits configurés dans Grist.
+Une classe qui souhaite seulement consulter peut ouvrir le catalogue sans
+publier. Lors d’une mise à jour, les modifications locales sont conservées
+pour les champs qui divergent. Une variante créée explicitement garde une
+identité propre.
+
 ## Échanger un fichier ZIP
 
 1. À l’école qui prépare le référentiel, ouvrez **Référentiels de l’école → Exporter un référentiel**. Téléchargez l’édition complète ou une sélection de compétences.
@@ -64,7 +95,7 @@ l’import dans les résultats du catalogue.
 ## Afficher les licences
 
 Ouvrez **[…]** en haut de **Compétences** ou de **Référentiels de l’école**,
-puis cochez **©**. Les licences et leurs réglages s’affichent pour la
+puis cochez **Afficher les licences**. Les licences et leurs réglages s’affichent pour la
 session. Les avertissements utiles au partage restent visibles dans les deux
 modes.
 

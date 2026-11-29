@@ -27,6 +27,8 @@ protégé, distinct du dossier du programme et du paquet de travail. Il contient
 la base de données SQLite, les médias et la clé nécessaire à la reprise :
 toute personne possédant cette archive peut accéder aux données qu’elle contient.
 
+{{< schema-parcours "sauvegarde" >}}
+
 Vérifiez que le téléchargement est terminé et que le fichier peut être retrouvé
 avant de compter sur cette copie. Répétez l’opération selon les besoins de
 l’école, notamment avant une mise à jour du programme. Le téléchargement

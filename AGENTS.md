@@ -102,6 +102,11 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   pratique, donner `sh scripts/visualiser-site.sh` et l’adresse de la page
   concernée sous `http://localhost:1313/`. Pour un PDF ou un rendu distinct,
   préciser sa commande de génération et le fichier à ouvrir.
+  Si un écran, une illustration ou un scénario de capture change, donner
+  aussi la commande de régénération avant la prévisualisation. Pour les
+  captures du site, utiliser `bash scripts/generer-captures-site.sh` et
+  préciser les prérequis du navigateur au premier lancement. Pour les
+  schémas produits par Hugo, la prévisualisation suffit.
 - Livrer les patches par dépôt avec l'ordre d'application, de publication et de
   vérification. Maintenir cette carte et les AGENTS.md affectés cohérents. Annoncer
   à l'avance tout changement de profils d'installation ou de commandes de

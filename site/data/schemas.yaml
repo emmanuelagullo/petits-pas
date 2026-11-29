@@ -1,0 +1,18 @@
+catalogue:
+  titre: Choisir une compétence dans un catalogue
+  etapes:
+    - {icone: catalogue, nom: Catalogue, action: Parcourir les compétences}
+    - {icone: personne, nom: Responsable de classe, action: Ajouter une compétence}
+    - {icone: appareil, nom: Référentiel de la classe}
+partage:
+  titre: Échanger des référentiels dans un espace partagé
+  etapes:
+    - {icone: appareil, nom: Classe des Coccinelles, action: Publie son référentiel}
+    - {icone: document, nom: Document Grist, action: Rend le référentiel disponible}
+    - {icone: appareil, nom: Classe des Mésanges}
+sauvegarde:
+  titre: Préparer une copie à conserver hors de l’appareil
+  etapes:
+    - {icone: appareil, nom: École sur cet appareil, action: Télécharger une sauvegarde}
+    - {icone: document, nom: ZIP de sauvegarde, action: Conserver la copie}
+    - {icone: support, nom: Emplacement protégé hors de l’appareil}

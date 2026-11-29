@@ -31,6 +31,10 @@ Ces réglages conservent les observations et l’identité des compétences.
 [[{{< relref "/guide/eleves-classes/importer-zip-competences" >}}][Choisir la destination du ZIP]] : compléter le référentiel de la classe ou
 ajouter un référentiel distinct dans *Catalogues et partage*.
 
+* Partager entre classes ou entre écoles
+
+[[{{< relref "/referentiels/partage-entre-ecoles" >}}][Parcourir un catalogue, collaborer dans un espace de partage ou transmettre un ZIP]].
+
 * Préparer les propositions de l’école
 
 La direction commence par [[{{< relref "/guide/eleves-classes/referentiels-ecole" >}}][choisir ou valider les propositions pour l’année]], puis crée les classes et invite l’équipe.

@@ -16,3 +16,36 @@
 .parcours-alternatifs > .parcours { margin: 0; }
 .parcours-alternatifs > .parcours > h3 { margin-top: 0; }
 .comptes-essai .demo-access h3 { margin: 0 0 .5rem; }
+
+.schema-parcours {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+}
+.schema-parcours figcaption { font-weight: 700; }
+.schema-parcours ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+}
+.schema-parcours li {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  align-content: start;
+  align-items: center;
+  gap: .25rem .6rem;
+  margin: 0;
+  padding: .75rem;
+  background: #f1f6f3;
+  border-radius: .5rem;
+}
+.prose .schema-parcours li + li { margin-top: 0; }
+.schema-parcours li > span { grid-column: 2; }
+.schema-parcours svg { width: 1.5rem; height: 1.5rem; color: var(--accent-dark); }
+@media (max-width: 42rem) {
+  .schema-parcours ol { grid-template-columns: 1fr; }
+  .schema-parcours li > span [aria-hidden] { display: inline-block; transform: rotate(90deg); }
+}

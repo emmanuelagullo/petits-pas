@@ -35,7 +35,7 @@ adaptations locales et les observations existantes sont conservés.
    catalogue contient déjà une édition précédente, le bouton propose
    **Ajouter l’édition … à …**.
 
-{{< capture-guide src="captures/guide/classes/zip-catalogue.png" alt="Rubrique Référentiels ajoutés par la classe avec son formulaire de sélection du ZIP" >}}
+{{< capture-guide src="captures/guide/classes/zip-catalogue.png" alt="Rubrique Référentiels ajoutés par la classe avec son formulaire de sélection du ZIP" caption="Le fichier est examiné dans le catalogue de la classe avant confirmation." >}}
 
 Le référentiel apparaît dans le catalogue de la classe. Vous pouvez
 **Parcourir les compétences** qu’il contient et, lorsque l’action est proposée,

@@ -92,6 +92,30 @@ après chaque modification de l'un des quatre documents Org sources.
 
 Le résultat est écrit dans `site/public/`, répertoire ignoré par Git.
 
+## Régénérer les captures du site
+
+Dans l’environnement Python du projet, installer une fois le navigateur de
+recette si nécessaire :
+
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
+```
+
+Avec le profil Guix, un Chromium déjà installé peut aussi être utilisé.
+Donner le chemin de son exécutable dans
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` avant de lancer la commande.
+
+```sh
+bash scripts/generer-captures-site.sh
+sh scripts/visualiser-site.sh
+```
+
+Le script génère les captures des deux profils dans `site/static/captures/`
+à partir d’une école fictive temporaire. Il utilise un port local distinct et
+laisse la démo de travail intacte. Les schémas rendus par Hugo sont visibles
+dès la prévisualisation.
+
 ## Construction en CI
 
 Les jobs `site-public` et `pages` héritent de la même définition Hugo dans

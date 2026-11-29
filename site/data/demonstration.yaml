@@ -487,7 +487,7 @@ scenarios:
       - { action: selecteur, selecteur: 'summary:visible:has-text("Référentiels ajoutés par la classe"), button:visible:has-text("Référentiels ajoutés par la classe")' }
       - { action: selecteur, selecteur: 'summary:visible:has-text("Ajouter un référentiel depuis un ZIP"), button:visible:has-text("Ajouter un référentiel depuis un ZIP")' }
       - { action: visible, selecteur: 'details[id^="import-zip-"] input[type=file]' }
-    cible: 'section:has(> details > div details[id^="import-zip-"])'
+    cible: "#ajout-zip-catalogue"
     capture: guide/classes/zip-catalogue.png
     titre: Ajouter un référentiel au catalogue de la classe
     legende: Le ZIP est examiné dans la rubrique Référentiels ajoutés par la classe.

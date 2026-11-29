@@ -1,0 +1,15 @@
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{{- if eq . "personne" -}}
+<circle cx="12" cy="7" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>
+{{- else if eq . "appareil" -}}
+<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>
+{{- else if eq . "catalogue" -}}
+<path d="M4 4h12v14H4zM8 18v3h12V7h-4M7 8h6m-6 4h6"/>
+{{- else if eq . "document" -}}
+<path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 4h8"/>
+{{- else if eq . "support" -}}
+<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 13h18m-5 2h2"/>
+{{- else -}}
+{{ errorf "Pictogramme de schéma inconnu : %s" . }}
+{{- end -}}
+</svg>
