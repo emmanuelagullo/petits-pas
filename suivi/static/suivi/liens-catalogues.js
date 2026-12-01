@@ -28,6 +28,7 @@
   const clé = 'catalogues';
   const intervalle = 30 * 60 * 1000;
   let enCours = false;
+  const travauxActifs = new Set();
 
   function présenter() {
     for (const nœud of document.querySelectorAll('[data-etat-catalogue]')) {
@@ -36,7 +37,9 @@
         suivi.enregistrer(référence, nœud.dataset.erreur);
         nœud.removeAttribute('data-resultat-manuel');
       }
-      suivi.afficher(nœud, suivi.lire(référence));
+      if (travauxActifs.has(référence)) suivi.activité(nœud);
+      else suivi.afficher(nœud, suivi.lire(référence));
+      suivi.prochain(nœud, suivi.prochaineÉchéance(référence, clé, intervalle));
     }
   }
 
@@ -54,6 +57,9 @@
   }
 
   async function vérifierCatalogue(travail, manuelle = false) {
+    const identifiant = référence(travail.classe, travail.url);
+    travauxActifs.add(identifiant);
+    présenter();
     const reponses = {};
     let erreur = 'Petits Pas n’a pas pu vérifier ce catalogue.';
     try {
@@ -84,7 +90,8 @@
         }
       }
     } catch {}
-    suivi.enregistrer(référence(travail.classe, travail.url), erreur);
+    travauxActifs.delete(identifiant);
+    suivi.enregistrer(identifiant, erreur);
     présenter();
     return erreur;
   }
@@ -146,5 +153,5 @@
   document.addEventListener('htmx:load', présenter);
   suivi.planifier(() => {
     if (suivi.dû(clé, intervalle)) sousVerrou(actualiser)?.catch(() => {});
-  });
+  }, présenter);
 })();

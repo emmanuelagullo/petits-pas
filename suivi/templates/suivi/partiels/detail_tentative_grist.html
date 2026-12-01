@@ -1,0 +1,5 @@
+<div class="aide" {{ attribut_etat }}="{{ cle_etat }}"{% if resultat_manuel %} data-resultat-manuel data-erreur="{{ erreur|default:'' }}"{% endif %} hidden>
+<strong data-derniere-tentative></strong>
+<div data-diagnostic-tentative></div>
+<div data-tentative-precedente></div>
+</div>

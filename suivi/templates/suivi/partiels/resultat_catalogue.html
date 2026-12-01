@@ -2,9 +2,10 @@
 <details class="commande-catalogue" data-panneau-filtre>
 {% include "suivi/partiels/bouton_depliant.html" with libelle="En attente" pastille="etat-catalogue" etat_synchronisation=True only %}
 <div class="etat-synchronisation-catalogue">
-<p class="aide" data-historique-espace="{% firstof groupe.espace.document_grist document_grist %}" hidden></p>
+{% firstof groupe.espace.document_grist document_grist as document_historique %}
+{% include "suivi/partiels/detail_tentative_grist.html" with attribut_etat="data-historique-espace" cle_etat=document_historique only %}
 <p role="status" data-etat-espace>Vérification du partage en attente.</p>
-<button type="button" class="bouton discret" data-relancer-synchro hidden>{% include "suivi/partiels/icone_action.html" with icone="actualisation" only %} <span data-libelle-synchro>Synchroniser maintenant</span></button>
+<div class="actions"><button type="button" class="bouton discret" data-relancer-synchro hidden>{% include "suivi/partiels/icone_action.html" with icone="actualisation" only %} <span data-libelle-synchro>Synchroniser maintenant</span></button> <small class="aide" data-prochain-passage hidden></small></div>
 <details data-details-synchro hidden>
 {% include "suivi/partiels/bouton_depliant.html" with libelle="Dernières synchronisations" resume="Dans cet onglet" only %}
 <ol data-journal-synchro class="liste"></ol>

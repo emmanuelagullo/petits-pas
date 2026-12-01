@@ -99,7 +99,10 @@
     return réponse.json();
   }
 
-  const grist = (url, options) => demander(url, {credentials: 'omit', ...options});
+  const grist = (url, options) => demander(url, {credentials: 'omit', ...options}).catch(cause => {
+    cause.grist = true;
+    throw cause;
+  });
   const json = (method, objet) => ({
     method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(objet),
   });
@@ -258,34 +261,63 @@
   document.addEventListener('htmx:afterSwap', activerPublicationÉquipe);
   if (!zone) return;
 
+  function diagnosticGrist(cause, étape) {
+    const code = /^HTTP (\d+)$/.exec(cause.message)?.[1];
+    const raisons = {
+      401: 'Grist demande un accès au document. Vérifiez son partage.',
+      403: 'Grist a refusé la demande. Vérifiez les droits sur le document.',
+      404: 'Grist n’a pas trouvé le document ou les données demandées.',
+      429: 'Grist reçoit trop de demandes. Réessayez plus tard.',
+    };
+    const détail = code ? raisons[code] || 'Grist a renvoyé une erreur (HTTP ' + code + ').'
+      : cause.name === 'TimeoutError' ? 'Grist n’a pas répondu dans le délai prévu.'
+      : cause instanceof SyntaxError ? 'La réponse de Grist est illisible.'
+      : cause instanceof TypeError ? 'Petits Pas n’a pas pu joindre Grist.'
+      : cause.message;
+    return étape + ' · ' + détail;
+  }
+
+  async function étapeGrist(libellé, action) {
+    try {
+      return await action();
+    } catch (cause) {
+      throw new Error(diagnosticGrist(cause, libellé));
+    }
+  }
+
   async function synchroniser(partage, propres) {
     const {api, table, id, nom, contenu, empreinte} = partage;
     const index = `${api}/tables/${table}/records`;
     const documents = `${api}/tables/PetitsPasContenus/records`;
-    await préparer(api, table, ['Identifiant', 'Nom', 'Empreinte']);
-    await préparer(api, 'PetitsPasContenus', ['Identifiant', 'Contenu']);
-    await préparer(api, 'PetitsPasEspace', ['Identifiant', 'Nom']);
-    const espace = api + '/tables/PetitsPasEspace/records';
-    let metadata = await grist(espace);
-    if (!metadata.records.some(r => r.fields.Identifiant === 'espace')) {
-      await grist(espace + '?noparse=true&noupdate=true&onmany=none', json('PUT', {
-        records: [{require: {Identifiant: 'espace'}, fields: {Nom: partage.nom_espace}}],
-      }));
-      metadata = await grist(espace);
-    }
+    const metadata = await étapeGrist('Préparation de l’espace', async () => {
+      await préparer(api, table, ['Identifiant', 'Nom', 'Empreinte']);
+      await préparer(api, 'PetitsPasContenus', ['Identifiant', 'Contenu']);
+      await préparer(api, 'PetitsPasEspace', ['Identifiant', 'Nom']);
+      const espace = api + '/tables/PetitsPasEspace/records';
+      let metadata = await grist(espace);
+      if (!metadata.records.some(r => r.fields.Identifiant === 'espace')) {
+        await grist(espace + '?noparse=true&noupdate=true&onmany=none', json('PUT', {
+          records: [{require: {Identifiant: 'espace'}, fields: {Nom: partage.nom_espace}}],
+        }));
+        metadata = await grist(espace);
+      }
+      return metadata;
+    });
     const nomPartage = metadata.records.find(r => r.fields.Identifiant === 'espace')?.fields.Nom;
     let confirme = null;
     if (contenu !== null) {
-      await publierIcônes(api, partage.icones);
-      const écrire = (url, fields) => grist(url + '?noparse=true&onmany=none',
-        json('PUT', {records: [{require: {Identifiant: id}, fields}]}));
-      await écrire(documents, {Contenu: contenu});
-      await écrire(index, {Nom: nom, Empreinte: empreinte});
+      await étapeGrist('Envoi du référentiel', async () => {
+        await publierIcônes(api, partage.icones);
+        const écrire = (url, fields) => grist(url + '?noparse=true&onmany=none',
+          json('PUT', {records: [{require: {Identifiant: id}, fields}]}));
+        await écrire(documents, {Contenu: contenu});
+        await écrire(index, {Nom: nom, Empreinte: empreinte});
+      });
       confirme = empreinte;
     }
-    let erreurRéception = false;
-    const {records} = await grist(index).catch(() => {
-      erreurRéception = true;
+    let erreurRéception = '';
+    const {records} = await grist(index).catch(cause => {
+      erreurRéception = diagnosticGrist(cause, 'Lecture des référentiels à recevoir');
       return {records: []};
     });
     const reçus = partage.recues;
@@ -297,7 +329,10 @@
     for (const identifiant of autres) {
       // L’index ne contient que des métadonnées. Le contenu local n’est jamais demandé.
       const filtre = encodeURIComponent(JSON.stringify({Identifiant: [identifiant]}));
-      const réponse = await grist(`${documents}?filter=${filtre}`).catch(() => null);
+      const réponse = await grist(`${documents}?filter=${filtre}`).catch(cause => {
+        erreurRéception ||= diagnosticGrist(cause, 'Réception d’un référentiel');
+        return null;
+      });
       if (réponse?.records.length !== 1) continue;
       const champs = réponse.records[0].fields;
       const icones = {};
@@ -306,8 +341,8 @@
           try {
             const {records: ressources} = await grist(api + cheminIcônes + filtreIcône(empreinte));
             if (ressources.length === 1) icônesLues.set(empreinte, ressources[0].fields.PNG);
-          } catch {
-            // Le serveur local signalera cette projection comme incomplète.
+          } catch (cause) {
+            erreurRéception ||= diagnosticGrist(cause, 'Réception d’une icône');
           }
         }
         if (icônesLues.has(empreinte)) icones[empreinte] = icônesLues.get(empreinte);
@@ -315,6 +350,7 @@
       lignes.push({...champs, icones});
     }
     let editions;
+    let erreurÉditions = '';
     try {
       const {tables} = await grist(api + '/tables');
       editions = [];
@@ -328,16 +364,22 @@
             Contenu: Contenu ? JSON.stringify({origine_classe_grist: origine}) : ''};
         });
       }
-    } catch {
-      // Une indisponibilité du catalogue ne bloque pas l’envoi ni la réception des classes.
+    } catch (cause) {
+      erreurÉditions = diagnosticGrist(cause, 'Lecture des éditions du catalogue');
     }
     const opérations = json('POST', {id, api, lignes, editions, nom: nomPartage || partage.nom_espace, confirme});
     opérations.headers['X-CSRFToken'] = csrf;
-    const résultat = await demander(adresse, opérations);
+    let résultat;
+    try {
+      résultat = await demander(adresse, opérations);
+    } catch {
+      return {erreurs: 1, erreurRéception: 'Petits Pas n’a pas pu enregistrer le résultat de la synchronisation.',
+        envoiEffectué: !!confirme};
+    }
     const nbAutres = new Set(records.map(({fields}) => fields.Identifiant)
       .filter(cle => /^[\da-f-]{36}$/i.test(cle) && !propres.has(cle))).size;
-    return {...résultat, nbAutres, nbNouveaux: lignes.length - résultat.erreurs,
-      erreurs: résultat.erreurs + autres.length - lignes.length + Number(erreurRéception), erreurRéception};
+    return {...résultat, envoiEffectué: !!confirme, nbAutres, nbNouveaux: lignes.length - résultat.erreurs,
+      erreurs: résultat.erreurs + autres.length - lignes.length + Number(!!erreurRéception) + Number(!!erreurÉditions), erreurRéception, erreurÉditions};
   }
 
   async function synchroniserÉquipe(partage) {
@@ -376,13 +418,12 @@
   const cléEspace = partage => 'espace:' + partage.id + ':' + partage.document;
   const cléPassage = 'espaces';
   const espaceAffiché = repèreEspace?.dataset.partage;
-  if (suivi && historique && espaceAffiché && historique.dataset.historiqueEspace) {
-    const dernier = suivi.lire(cléEspace({id: espaceAffiché, document: historique.dataset.historiqueEspace}));
-    suivi.afficher(historique, dernier);
-    if (dernier.dernierPassage) {
-      const échec = !!dernier.échecs;
-      afficher(échec ? dernier.erreur : 'Dernière synchronisation réussie.', échec ? 'À reprendre' : 'À jour', false);
-    }
+  const cléAffichée = historique && espaceAffiché
+    ? cléEspace({id: espaceAffiché, document: historique.dataset.historiqueEspace}) : null;
+  function présenter() {
+    if (!suivi || !cléAffichée) return;
+    if (!enCours && navigator.onLine) suivi.afficher(historique, suivi.lire(cléAffichée));
+    suivi.prochain(historique, suivi.prochaineÉchéance(cléAffichée, cléPassage, intervalle));
   }
 
   async function afficherRéception() {
@@ -414,7 +455,7 @@
       relancer.disabled = true;
       relancer.querySelector('[data-libelle-synchro]').textContent = 'Synchronisation en cours…';
     }
-    afficher('Envoi et réception des référentiels.', 'En cours', false);
+
     try {
       const {partages, propres} = await demander(adresse);
       for (const partage of partages) {
@@ -422,30 +463,31 @@
         const ciblé = manuelle && partage.id === espaceAffiché;
         if (!ciblé && (manuelle || suivi && !suivi.dû(clé, intervalle))) continue;
         const affiché = repèreEspace?.dataset.partage === partage.id;
+        if (affiché) afficher('Envoi et réception des référentiels.', 'En cours', false);
         try {
           const résultat = await synchroniser(partage, new Set(propres));
           if (affiché && projection && résultat.partage_confirme && !partage.erreur)
             projection.textContent = 'Référentiel de la classe partagé';
-          let problèmeÉquipe = false;
+          let problèmeÉquipe = '';
           try {
             await synchroniserÉquipe(partage);
-          } catch {
-            problèmeÉquipe = true;
+          } catch (cause) {
+            problèmeÉquipe = cause.grist ? diagnosticGrist(cause, 'Synchronisation du référentiel d’équipe')
+              : 'Petits Pas n’a pas pu traiter le référentiel d’équipe.';
           }
           if (affiché && résultat.nom) nomEspace.textContent = résultat.nom;
-          const erreur = partage.erreur || (résultat.erreurRéception
-            ? 'La réception n’a pas pu être vérifiée.'
-            : résultat.erreurs ? 'Des référentiels restent à recevoir.'
-            : problèmeÉquipe ? 'Le référentiel d’équipe reste à synchroniser.' : '');
-          const résultatPassage = suivi?.enregistrer(clé, erreur);
-          if (affiché && résultatPassage) suivi.afficher(historique, résultatPassage);
+          const erreur = partage.erreur || résultat.erreurRéception || résultat.erreurÉditions
+            || (résultat.erreurs ? 'Des référentiels ou leurs icônes restent à recevoir. Réessayez avec « Synchroniser maintenant ».' : problèmeÉquipe);
+          const partiel = !!erreur && (résultat.envoiEffectué || résultat.nbNouveaux > 0
+            || résultat.erreurÉditions && !résultat.erreurRéception || problèmeÉquipe && !résultat.erreurs);
+          suivi?.enregistrer(clé, erreur && partiel && résultat.envoiEffectué ? 'Envoi réussi. ' + erreur : erreur, partiel);
           if (affiché) {
             const envoyée = résultat.partage_confirme && !partage.erreur;
             const envoi = partage.erreur || (envoyée
               ? partage.contenu === null ? 'Référentiel de la classe déjà partagé.' : 'Référentiel de la classe envoyé.'
               : 'Envoi du référentiel en attente.');
-            const lectures = résultat.erreurRéception
-              ? 'Impossible de vérifier les référentiels à recevoir.' : résultat.erreurs
+            const lectures = résultat.erreurRéception || résultat.erreurÉditions
+              ? résultat.erreurRéception || résultat.erreurÉditions : résultat.erreurs
               ? 'Certains référentiels restent à recevoir.'
               : résultat.nbNouveaux
                 ? `${résultat.nbNouveaux} référentiel${résultat.nbNouveaux > 1 ? "s reçus ou mis à jour" : " reçu ou mis à jour"}.`
@@ -463,21 +505,20 @@
             afficher(envoi + ' ' + lectures + équipe + actualiserListe,
               résultat.erreurs || partage.erreur || problèmeÉquipe ? 'À reprendre' : 'À jour');
           }
-        } catch {
-          const message = 'Impossible de synchroniser cet espace Grist.';
-          const résultatPassage = suivi?.enregistrer(clé, message);
-          if (affiché) {
-            if (résultatPassage) suivi.afficher(historique, résultatPassage);
-            afficher(message, 'À reprendre');
-          }
+        } catch (cause) {
+          const message = cause.message || 'Petits Pas n’a pas pu terminer la synchronisation.';
+          suivi?.enregistrer(clé, message);
+          if (affiché) afficher('La synchronisation a échoué.', 'Échec');
         }
       }
       if (!manuelle) suivi?.enregistrer(cléPassage);
     } catch {
       if (!manuelle) suivi?.enregistrer(cléPassage, 'Impossible de joindre Petits Pas.');
+      if (cléAffichée) suivi?.enregistrer(cléAffichée, 'Impossible de joindre Petits Pas. Réessayez à la reconnexion.');
       afficher('Impossible de joindre Petits Pas. Réessayez à la reconnexion.', 'À reprendre');
     } finally {
       enCours = false;
+      présenter();
       if (relancer) {
         relancer.disabled = false;
         relancer.querySelector('[data-libelle-synchro]').textContent = 'Synchroniser maintenant';
@@ -501,5 +542,5 @@
     relancer.hidden = false;
     relancer.addEventListener('click', () => lancer(true));
   }
-  suivi?.planifier(lancer);
+  suivi?.planifier(lancer, présenter);
 })();

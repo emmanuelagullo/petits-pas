@@ -60,17 +60,19 @@
 {% elif groupe.url %}
 <details class="commande-catalogue" data-panneau-filtre{% if groupe.resultat or groupe.erreur and not groupe.erreur_lien %} open{% endif %}>
 {% if groupe.suivi %}
-{% include "suivi/partiels/bouton_depliant.html" with libelle="Auto" pastille="etat-catalogue" only %}
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Auto" pastille="etat-catalogue" etat_synchronisation=True only %}
 {% else %}
-{% include "suivi/partiels/bouton_depliant.html" with libelle="Manuel" pastille="etat-catalogue" only %}
+{% include "suivi/partiels/bouton_depliant.html" with libelle="Manuel" pastille="etat-catalogue" etat_synchronisation=True only %}
 {% endif %}
 <p>Actualisation {% if groupe.suivi %}automatique{% else %}manuelle{% endif %}</p>
-<p class="aide" data-etat-catalogue="{{ classe.pk }}:{{ groupe.url }}"{% if groupe.actualisation_manuelle %} data-resultat-manuel data-erreur="{{ groupe.erreur|default:'' }}"{% endif %} hidden></p>
+{% with cle_etat=classe.pk|stringformat:"s"|add:":"|add:groupe.url %}
+{% include "suivi/partiels/detail_tentative_grist.html" with attribut_etat="data-etat-catalogue" cle_etat=cle_etat resultat_manuel=groupe.actualisation_manuelle erreur=groupe.erreur only %}
+{% endwith %}
 {% include "suivi/partiels/resultat_catalogue.html" %}
 {% if classe_active %}
 <form method="post" action="{{ url_catalogues }}" data-actualiser-catalogue-classe="{{ classe.pk }}">{% csrf_token %}
 <input type="hidden" name="catalogue" value="{{ groupe.url }}">
-<button class="bouton discret" name="action" value="actualiser-catalogue">{% include "suivi/partiels/icone_action.html" with icone="actualisation" only %} Actualiser le catalogue</button>
+<div class="actions"><button class="bouton discret" name="action" value="actualiser-catalogue">{% include "suivi/partiels/icone_action.html" with icone="actualisation" only %} Actualiser le catalogue</button>{% if groupe.suivi %} <small class="aide" data-prochain-passage hidden></small>{% endif %}</div>
 <p role="status"></p>
 </form>
 {% endif %}
