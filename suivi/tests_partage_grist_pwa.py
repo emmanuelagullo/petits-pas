@@ -100,6 +100,7 @@ class PartageGristPWA(Base):
         vide = self.client.get(suivis, {"decouvrir": "1", "groupe": "document-fictif"})
         self.assertContains(vide, 'id="referentiels-espace-document-fictif" open')
         self.assertContains(vide, "Aucun référentiel reçu d’une autre installation.")
+        self.assertNotContains(vide, "Retrouvez les référentiels des classes de cette installation")
         url = reverse("synchroniser_grist")
         données = self.client.get(url).json()
         travail = données["partages"][0]

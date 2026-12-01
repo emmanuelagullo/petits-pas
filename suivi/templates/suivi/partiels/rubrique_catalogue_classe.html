@@ -36,7 +36,7 @@
 {% for ligne in groupe.lignes %}
 {% include "suivi/partiels/ligne_referentiel_catalogue.html" with indice_ligne=forloop.counter %}
 {% empty %}
-{% if groupe.espace.partage %}<p>Aucun référentiel reçu d’une autre installation. Les classes de cette installation sont accessibles dans « Autres classes ».</p>
+{% if groupe.espace.partage %}<p>Aucun référentiel reçu d’une autre installation.{% if nom_groupe_autres_classes %} Retrouvez les référentiels des classes de cette installation sous « {{ nom_groupe_autres_classes }} ».{% endif %}</p>
 {% elif groupe.url %}<p>Aucun référentiel dans ce catalogue.</p>{% endif %}
 {% endfor %}
 </div>

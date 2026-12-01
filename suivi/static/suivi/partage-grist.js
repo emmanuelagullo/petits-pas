@@ -147,13 +147,15 @@
       event.preventDefault();
       bouton.disabled = true;
       état.textContent = 'Retrait en cours…';
+      let suspensionConfirmée = false;
       try {
         await navigator.locks.request('petits-pas-grist:' + adresse, async () => {
-          const réponse = await fetch(formulaire.action, {
+          const réponse = await fetch(formulaire.getAttribute('action') || location.href, {
             method: 'POST', body: new FormData(formulaire), signal: AbortSignal.timeout(15000),
           });
           if (!réponse.ok) throw new Error('Préparation refusée');
           const {api, identifiant} = await réponse.json();
+          suspensionConfirmée = true;
           const {tables} = await grist(api + '/tables');
           const filtre = encodeURIComponent(JSON.stringify({Identifiant: [identifiant]}));
           const actions = [];
@@ -178,7 +180,9 @@
         if (projection) projection.textContent = 'Référentiel retiré de cet espace.';
         if (etat) etat.textContent = 'Synchronisation suspendue.';
       } catch {
-        état.textContent = 'Retrait non confirmé. Vérifiez l’accès au document et réessayez.';
+        état.textContent = suspensionConfirmée
+          ? 'Synchronisation suspendue. Le retrait dans Grist reste à confirmer. Vérifiez l’accès en écriture et réessayez.'
+          : 'Petits Pas n’a pas pu préparer le retrait. Rechargez la page et réessayez.';
       } finally {
         bouton.disabled = false;
       }
