@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from django.test import override_settings
 from django.urls import reverse
 
 from .models import AdoptionReferentiel, ChoixApplicationAnnuel, ChoixEcoleAnnuel, DestinationPublicationGrist, Observation, SourceReferentiel, VersionReferentiel
@@ -360,6 +361,26 @@ class CataloguesReferentiels(Base):
                                               "fragment_catalogue": "1"}, HTTP_HX_REQUEST="true")
         self.assertContains(confirme, "Édition ajoutée au catalogue de la classe.")
         self.assertNotContains(confirme, "<html")
+
+    @override_settings(MODE_PWA=True)
+    def test_actualisation_navigateur_distingue_catalogue_manuel_et_erreur_grist(self):
+        self.entrer()
+        adresse = "https://grist.numerique.gouv.fr/o/docs/catalogue-fictif"
+        reglage = {"catalogue": {"url": adresse, "nom": "Catalogue fictif"}, "suivre_catalogue": False}
+        self.classe.catalogues_propres = {adresse: reglage}
+        self.classe.save(update_fields=["catalogues_propres"])
+        route = reverse("actualiser_catalogues")
+        self.assertEqual(self.client.post(route, {}, content_type="application/json").json()["travaux"], [])
+        travail = {"classe": self.classe.pk, "url": adresse, "manuelle": True, "reponses": {}}
+        lecture = self.client.post(route, travail, content_type="application/json").json()["lecture"]
+        self.assertEqual(lecture, "https://grist.numerique.gouv.fr/o/docs/api/docs/catalogue-fictif")
+        travail["reponses"][lecture] = {"statut": 404}
+        retour = self.client.post(route, travail, content_type="application/json")
+        self.assertIn("Grist n’a pas trouvé", retour.json()["erreur"])
+        reglage["suivre_catalogue"] = True
+        self.classe.save(update_fields=["catalogues_propres"])
+        travaux = self.client.post(route, {}, content_type="application/json").json()["travaux"]
+        self.assertEqual(travaux, [{"classe": self.classe.pk, "url": adresse}])
 
     def test_actualisation_recoit_les_editions_connues_dans_le_perimetre_classe(self):
         import yaml

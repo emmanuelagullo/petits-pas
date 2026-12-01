@@ -24,6 +24,11 @@
 {% if partage_grist_disponible and request.user.is_authenticated and not generation_pdf %}
 <div hidden data-synchroniser-grist="{% url 'synchroniser_grist' %}">{% csrf_token %}</div>
 {% endif %}
+{% if request.user.is_authenticated and request.session.ecole_id and not generation_pdf %}
+<div hidden data-actualiser-grist="{% url 'actualiser_catalogues' %}" data-mode-local-navigateur="{{ mode_pwa|yesno:'oui,non' }}" data-profil="{{ request.user.pk }}:{{ request.session.ecole_id }}">{% csrf_token %}</div>
+<script src="{% static 'suivi/etat-synchronisation.js' %}" defer></script>
+<script src="{% static 'suivi/liens-catalogues.js' %}" defer></script>
+{% endif %}
 {% if request.user.is_authenticated and not generation_pdf %}
 {% if partage_grist_disponible or not mode_local %}
 <script src="{% static 'suivi/partage-grist.js' %}" defer></script>

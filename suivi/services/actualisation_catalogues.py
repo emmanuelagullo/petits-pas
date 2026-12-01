@@ -1,4 +1,7 @@
 """Actualisation des éditions déjà reçues, dans leur périmètre d’import."""
+from hashlib import sha256
+
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
@@ -11,24 +14,41 @@ from .identites_grist import classes_grist_locales
 from .import_sources_referentiels import importer_source
 
 
-def actualiser_catalogues_classe(utilisateur, classe):
+def actualiser_catalogues_classe(utilisateur, classe, *, details=None):
     if classe.etat != Classe.ACTIVE or not autorise(utilisateur, GERER_REFERENTIEL_CLASSE, classe):
         return 0, []
     nombre, erreurs = 0, []
-    regles = reglages_catalogues_classe(classe)
-    for url, reglage in regles.items():
-        if not reglage.get("suivre_catalogue") or not reglage.get("catalogue", {}).get("url"):
+    for url, reglage in catalogues_automatiques(classe).items():
+        cle = f"actualisation-grist:{classe.pk}:{sha256(url.encode()).hexdigest()}"
+        if details is not None and not cache.add(cle, True, timeout=30 * 60):
             continue
-        try:
-            catalogue = lire_catalogue_grist(reglage["catalogue"].get("lien", url))
-            if adresse_grist(catalogue["url"])[1] != adresse_grist(url)[1]:
-                raise ValidationError("L’adresse du catalogue a changé.")
-            nombre += actualiser_editions_connues(utilisateur, classe, {
-                **catalogue, "url": url, "lien": reglage["catalogue"].get("lien", url),
-            })
-        except ValidationError as erreur:
-            erreurs.append(f'{reglage["catalogue"]["nom"]} — {" ".join(erreur.messages)}')
+        editions, erreur = actualiser_catalogue(utilisateur, classe, url, reglage["catalogue"])
+        nombre += editions
+        if erreur:
+            erreurs.append(f'{reglage["catalogue"]["nom"]} — {erreur}')
+        if details is not None:
+            echecs = cache.get(cle + ":echecs", 0) + 1 if erreur else 0
+            cache.set(cle + ":echecs", echecs, timeout=24 * 60 * 60)
+            cache.set(cle, True, timeout=30 * 60 * 2 ** min(echecs, 3))
+            details.append({"url": url, "erreur": erreur})
     return nombre, erreurs
+
+
+def catalogues_automatiques(classe):
+    return {url: reglage for url, reglage in reglages_catalogues_classe(classe).items()
+            if reglage.get("suivre_catalogue") and reglage.get("catalogue", {}).get("url")}
+
+
+def actualiser_catalogue(utilisateur, classe, url, precedent):
+    try:
+        catalogue = lire_catalogue_grist(precedent.get("lien", url))
+        if adresse_grist(catalogue["url"])[1] != adresse_grist(url)[1]:
+            raise ValidationError("L’adresse du catalogue a changé.")
+        return actualiser_editions_connues(utilisateur, classe, {
+            **catalogue, "url": url, "lien": precedent.get("lien", url),
+        }), ""
+    except ValidationError as erreur:
+        return 0, " ".join(erreur.messages)
 
 
 def actualiser_editions_connues(utilisateur, classe, catalogue, *, manuelle=False):

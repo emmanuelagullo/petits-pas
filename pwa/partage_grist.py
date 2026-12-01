@@ -130,6 +130,7 @@ def contexte_raccordement(classe, partage, **options):
         "partage": partage,
         "grist": partage.url if partage else "",
         "espace_attendu": partage.url if partage else "",
+        "document_grist": adresse_grist(partage.url)[1] if partage else "",
         "nom_propose": nom_espace_propose(classe),
         "partage_confirme": bool(partage and partage.derniere_empreinte),
         "mode_pwa": getattr(settings, "MODE_PWA", False),
@@ -345,7 +346,7 @@ def synchroniser(request):
             except ValidationError as cause:
                 contenu, erreur = None, " ".join(cause.messages)
             cle = empreinte(contenu) if contenu else ""
-            travaux.append({"id": str(partage.identifiant),
+            travaux.append({"id": str(partage.identifiant), "document": document,
                 "api": f"https://{HOTE_GRIST}{prefixe}/api/docs/{document}",
                 "table": TABLE, "nom": partage.classe.nom,
                 "transfert_equipe": (reverse("transfert_equipe_grist", args=[partage.classe_id])

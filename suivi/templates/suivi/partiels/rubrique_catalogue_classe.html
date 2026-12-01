@@ -65,11 +65,13 @@
 {% include "suivi/partiels/bouton_depliant.html" with libelle="Manuel" pastille="etat-catalogue" only %}
 {% endif %}
 <p>Actualisation {% if groupe.suivi %}automatique{% else %}manuelle{% endif %}</p>
+<p class="aide" data-etat-catalogue="{{ classe.pk }}:{{ groupe.url }}"{% if groupe.actualisation_manuelle %} data-resultat-manuel data-erreur="{{ groupe.erreur|default:'' }}"{% endif %} hidden></p>
 {% include "suivi/partiels/resultat_catalogue.html" %}
 {% if classe_active %}
-<form method="post" action="{{ url_catalogues }}">{% csrf_token %}
+<form method="post" action="{{ url_catalogues }}" data-actualiser-catalogue-classe="{{ classe.pk }}">{% csrf_token %}
 <input type="hidden" name="catalogue" value="{{ groupe.url }}">
 <button class="bouton discret" name="action" value="actualiser-catalogue">{% include "suivi/partiels/icone_action.html" with icone="actualisation" only %} Actualiser le catalogue</button>
+<p role="status"></p>
 </form>
 {% endif %}
 </details>

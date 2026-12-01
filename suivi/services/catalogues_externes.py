@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from contextvars import ContextVar
 from uuid import UUID
 from http.client import HTTPException
 from urllib.error import HTTPError
@@ -17,6 +18,7 @@ from .import_sources_referentiels import identifiant, texte
 HOTE_GRIST = "grist.numerique.gouv.fr"
 CATALOGUE_DEMONSTRATION = f"https://{HOTE_GRIST}/o/docs/783rkjUx6UQT"
 TAILLE_MAX = 1024 * 1024
+lecteur_grist_local = ContextVar("lecteur_grist_local", default=None)
 
 
 CATALOGUES_FOURNIS = {
@@ -72,6 +74,9 @@ class SansRedirection(HTTPRedirectHandler):
 
 
 def lire_api(prefixe, document, chemin=""):
+    lecteur = lecteur_grist_local.get()
+    if lecteur is not None:
+        return lecteur(f"https://{HOTE_GRIST}{prefixe}/api/docs/{document}{chemin}")
     return requete_api(prefixe, document, chemin)
 
 
@@ -88,15 +93,29 @@ def requete_api(prefixe, document, chemin, *, corps=None, methode=None):
             raise ValidationError("Le catalogue Grist dépasse la taille admise pour cet essai.")
         return json.loads(donnees) if donnees or corps is None else None
     except HTTPError as erreur:
-        if erreur.code in (401, 403) and corps is not None:
-            raise ValidationError("Grist n’autorise pas l’écriture dans ce document.") from erreur
-        if erreur.code in (401, 403):
-            raise ValidationError(
-                "Ce catalogue demande un accès Grist. Ouvrez le document chez le fournisseur pour vérifier son partage."
-            ) from erreur
-        raise ValidationError("Ce catalogue Grist est indisponible.") from erreur
-    except (OSError, HTTPException, ValueError) as erreur:
-        raise ValidationError("La réponse du catalogue Grist est indisponible ou illisible.") from erreur
+        raise erreur_http_grist(erreur.code, ecriture=corps is not None, document=not chemin) from erreur
+    except TimeoutError as erreur:
+        raise ValidationError("Grist n’a pas répondu dans le délai prévu.") from erreur
+    except (OSError, HTTPException) as erreur:
+        if isinstance(getattr(erreur, "reason", None), TimeoutError):
+            raise ValidationError("Grist n’a pas répondu dans le délai prévu.") from erreur
+        raise ValidationError("Petits Pas n’a pas pu joindre Grist.") from erreur
+    except (UnicodeError, ValueError) as erreur:
+        raise ValidationError("Grist a répondu dans un format que Petits Pas ne peut pas lire.") from erreur
+
+
+def erreur_http_grist(code, *, ecriture=False, document=False):
+    if code in (401, 403):
+        if ecriture:
+            return ValidationError("Grist n’autorise pas l’écriture dans ce document.")
+        return ValidationError("Ce catalogue demande un accès Grist. Ouvrez le document chez le fournisseur pour vérifier son partage.")
+    if code == 404:
+        if document:
+            return ValidationError("Grist n’a pas trouvé le document. Vérifiez son lien et ses droits d’accès.")
+        return ValidationError("Grist n’a pas trouvé les données demandées dans le document. Vérifiez le contenu du catalogue.")
+    if code == 429:
+        return ValidationError("Grist reçoit trop de demandes. Réessayez plus tard.")
+    return ValidationError(f"Grist n’a pas pu traiter la demande (HTTP {code}).")
 
 
 def lignes_grist(reponse):

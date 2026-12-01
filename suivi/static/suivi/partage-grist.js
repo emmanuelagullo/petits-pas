@@ -370,6 +370,20 @@
   const listeReçue = document.querySelector('[data-referentiels-espace]');
   const compteur = document.querySelector('[data-compte-referentiels]');
   let réceptionÀAfficher = false;
+  const suivi = window.PetitsPasSynchronisation;
+  const intervalle = 3 * 60 * 1000;
+  const historique = document.querySelector('[data-historique-espace]');
+  const cléEspace = partage => 'espace:' + partage.id + ':' + partage.document;
+  const cléPassage = 'espaces';
+  const espaceAffiché = repèreEspace?.dataset.partage;
+  if (suivi && historique && espaceAffiché && historique.dataset.historiqueEspace) {
+    const dernier = suivi.lire(cléEspace({id: espaceAffiché, document: historique.dataset.historiqueEspace}));
+    suivi.afficher(historique, dernier);
+    if (dernier.dernierPassage) {
+      const échec = !!dernier.échecs;
+      afficher(échec ? dernier.erreur : 'Dernière synchronisation réussie.', échec ? 'À reprendre' : 'À jour', false);
+    }
+  }
 
   async function afficherRéception() {
     if (!listeReçue || !réceptionÀAfficher || listeReçue.contains(document.activeElement)) return;
@@ -389,7 +403,7 @@
     réceptionÀAfficher = false;
   }
 
-  async function vérifier() {
+  async function vérifier(manuelle) {
     if (enCours) return;
     if (!navigator.onLine) {
       afficher('La synchronisation reprendra à la reconnexion.', 'Hors ligne', false);
@@ -404,6 +418,9 @@
     try {
       const {partages, propres} = await demander(adresse);
       for (const partage of partages) {
+        const clé = cléEspace(partage);
+        const ciblé = manuelle && partage.id === espaceAffiché;
+        if (!ciblé && (manuelle || suivi && !suivi.dû(clé, intervalle))) continue;
         const affiché = repèreEspace?.dataset.partage === partage.id;
         try {
           const résultat = await synchroniser(partage, new Set(propres));
@@ -416,6 +433,12 @@
             problèmeÉquipe = true;
           }
           if (affiché && résultat.nom) nomEspace.textContent = résultat.nom;
+          const erreur = partage.erreur || (résultat.erreurRéception
+            ? 'La réception n’a pas pu être vérifiée.'
+            : résultat.erreurs ? 'Des référentiels restent à recevoir.'
+            : problèmeÉquipe ? 'Le référentiel d’équipe reste à synchroniser.' : '');
+          const résultatPassage = suivi?.enregistrer(clé, erreur);
+          if (affiché && résultatPassage) suivi.afficher(historique, résultatPassage);
           if (affiché) {
             const envoyée = résultat.partage_confirme && !partage.erreur;
             const envoi = partage.erreur || (envoyée
@@ -441,10 +464,17 @@
               résultat.erreurs || partage.erreur || problèmeÉquipe ? 'À reprendre' : 'À jour');
           }
         } catch {
-          if (affiché) afficher('Réessayez quand le document est accessible.', 'À reprendre');
+          const message = 'Impossible de synchroniser cet espace Grist.';
+          const résultatPassage = suivi?.enregistrer(clé, message);
+          if (affiché) {
+            if (résultatPassage) suivi.afficher(historique, résultatPassage);
+            afficher(message, 'À reprendre');
+          }
         }
       }
+      if (!manuelle) suivi?.enregistrer(cléPassage);
     } catch {
+      if (!manuelle) suivi?.enregistrer(cléPassage, 'Impossible de joindre Petits Pas.');
       afficher('Impossible de joindre Petits Pas. Réessayez à la reconnexion.', 'À reprendre');
     } finally {
       enCours = false;
@@ -455,16 +485,21 @@
     }
   }
 
-  function lancer() {
+  function lancer(manuelle = false) {
+    const exécuter = () => {
+      if (!manuelle && suivi && !suivi.dû(cléPassage, intervalle)) return;
+      return vérifier(manuelle);
+    };
     if (navigator.locks) {
-      navigator.locks.request('petits-pas-grist:' + adresse, {ifAvailable: true},
-        verrou => verrou ? vérifier() : undefined).catch(() => {});
+      navigator.locks.request('petits-pas-grist:' + adresse, {ifAvailable: !manuelle},
+        verrou => verrou && exécuter()).catch(() => {});
     } else {
-      vérifier();
+      exécuter();
     }
   }
-  if (relancer) { relancer.hidden = false; relancer.addEventListener('click', lancer); }
-  addEventListener('online', lancer);
-  if (!document.hidden) lancer();
-  setInterval(() => { if (!document.hidden) lancer(); }, 60000);
+  if (relancer) {
+    relancer.hidden = false;
+    relancer.addEventListener('click', () => lancer(true));
+  }
+  suivi?.planifier(lancer);
 })();
