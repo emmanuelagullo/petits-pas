@@ -461,11 +461,10 @@ scenarios:
       - { action: classe, classe: cerfs_volants }
       - { action: lien, nom: "Saisir pour toute la classe" }
       - { action: selecteur, selecteur: '.action-classement a:has-text("+ Ajouter une compétence")' }
-      - { action: visible, selecteur: "#recherche-catalogue:has(.soumission-catalogue button[hidden])" }
-      - { action: remplir, selecteur: '#q', texte: "J’assemble une mosaïque de galets" }
-      - { action: selecteur, selecteur: '[data-creation-competence] > summary' }
-      - { action: lien, nom: "Suivre pour les élèves sélectionnés" }
-      - { action: titre, nom: "Créer une compétence pour des élèves" }
+      - { action: titre, nom: "Créer une compétence" }
+      - { action: selecteur, selecteur: '#formulaire-reussite input[name="portee"][value="eleves"]' }
+      - { action: remplir, selecteur: '#formulaire-reussite [name="libelle"]', texte: "J’assemble une mosaïque de galets" }
+      - { action: visible, selecteur: '#formulaire-reussite [data-choix-eleves]' }
     cible: "#formulaire-reussite"
     capture: guide/observer/ajouter-reussite.png
     titre: Créer une compétence et commencer son suivi
@@ -553,11 +552,9 @@ scenarios:
     etapes:
       - { action: classe, classe: cerfs_volants }
       - { action: lien, nom: "Saisir pour toute la classe" }
-      - { action: selecteur, selecteur: '.action-classement a:has-text("+ Ajouter une compétence")' }
       - { action: visible, selecteur: "#recherche-catalogue:has(.soumission-catalogue button[hidden])" }
       - { action: remplir, selecteur: '#q', texte: "J’assemble une mosaïque de galets" }
-      - { action: selecteur, selecteur: '[data-creation-competence] > summary' }
-      - { action: visible, selecteur: 'a:has-text("Suivre pour les élèves sélectionnés")' }
+      - { action: visible, selecteur: 'a[data-creation-competence]:has-text("J’assemble une mosaïque de galets")' }
     cible: "#recherche-catalogue"
     capture: presentation/recherche.png
     titre: Rechercher et créer une compétence

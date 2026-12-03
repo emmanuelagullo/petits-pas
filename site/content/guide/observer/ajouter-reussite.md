@@ -23,14 +23,12 @@ avec **Sommaire**. Le lien **Carnet et parcours** mène aux commandes de fin de 
 
 ## Créer une compétence et commencer son suivi
 
-1. Dans une catégorie, même vide, choisir **+ Ajouter une compétence**.
-   Saisir le libellé, puis choisir **Créer « … » → Suivre pour
-   les élèves sélectionnés** si la compétence doit être créée. Si elle existe
-   déjà, utiliser **Voir le suivi** ou **Ajouter au suivi** selon les actions
-   proposées. Dans la sélection, **Sélectionner toute la classe** coche les
-   élèves proposés en un clic.
-2. Saisir la **Description de la compétence**. Les exemples et **Retrouver une
-   compétence déjà créée** aident à éviter les copies inutiles.
+1. Dans une rubrique ou sous-rubrique, même vide, choisir **+ Ajouter une compétence**.
+   Le formulaire s’ouvre avec le classement déjà renseigné. Depuis la barre de
+   recherche, **+ Créer une compétence** ouvre le même formulaire.
+2. Saisir la **Description de la compétence**. Dans **Choisir qui suivra cette
+   compétence**, sélectionner **Élèves sélectionnés**, puis cocher les élèves
+   concernés. **Tout sélectionner** coche les élèves actuellement inscrits.
 3. Dans **Classement de la compétence**, choisir le domaine. La liste des
    sous-domaines se limite à ce domaine ; **Sans sous-domaine** classe directement
    la compétence dans le domaine. Un changement de domaine retire le sous-domaine
@@ -39,8 +37,7 @@ avec **Sommaire**. Le lien **Carnet et parcours** mène aux commandes de fin de 
    le groupe correspondant. Une association incohérente est refusée à l’enregistrement.
    Vérifier aussi la section et les élèves concernés.
 4. Dans **Compléments facultatifs → Réussite et trace → Réussite**, choisir **Enregistrer une réussite** si le constat est déjà fait,
-   pour placer la compétence à l’état **Réussi**. Cette option est présélectionnée
-   dans les suivis individuel et collectif. Décochez-la pour ouvrir le suivi sans
+   pour placer la compétence à l’état **Réussi**. Laisser cette option décochée pour ouvrir le suivi sans
    attribuer de réussite. Elle ne commande ni la trace
    ni l’illustration. Renseigner la **Date du constat** si vous enregistrez une
    réussite ou une trace ; la date n’est pas nécessaire pour ouvrir le suivi seul.

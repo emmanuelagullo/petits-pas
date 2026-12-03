@@ -23,9 +23,9 @@ statut = "disponible"
    est proposé, rend la compétence disponible à toute la classe.
 3. Si une correspondance est écartée par les filtres, suivre le lien proposé
    pour la retrouver. Si la recherche ne trouve pas la compétence, ouvrir
-   **Créer « … »**, puis choisir **Ajouter cette compétence à la classe**
-   ou **Suivre pour les élèves sélectionnés**. Le premier choix vaut aussi
-   pour les futurs inscrits. Le second porte sur les élèves choisis.
+   **+ Créer une compétence**. Dans le formulaire, choisir **Référentiel de la
+   classe** pour les élèves actuels et futurs, ou **Élèves sélectionnés** pour
+   les élèves choisis.
 4. Vérifier le libellé, la section, le domaine et le sous-domaine si utile,
    puis enregistrer.
 
