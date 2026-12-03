@@ -35,7 +35,6 @@
       const options = contenu.content.querySelector('[data-options-domaines]').content;
       const groupes = contenu.content.querySelector('[data-options-groupes]').content;
       const nombre = Number(contenu.content.querySelector('[data-nombre-resultats]').dataset.nombreResultats);
-      const creationOuverte = actions.querySelector('details[open]');
       const focusCreation = actions.contains(document.activeElement);
       actions.replaceChildren(contenu.content.querySelector('[data-actions-creation]').content.cloneNode(true));
       filtres.replaceChildren(contenu.content.querySelector('[data-filtres-actifs]').content.cloneNode(true));
@@ -54,9 +53,7 @@
       }
       resultats.replaceChildren(contenu.content);
       resultats.dispatchEvent(new Event("petits-pas:rubriques-actualisees", {bubbles: true}));
-      const nouveauDepliant = actions.querySelector('details');
-      if (creationOuverte && nouveauDepliant) nouveauDepliant.open = true;
-      if (focusCreation) (nouveauDepliant?.querySelector('summary') || form.elements.q).focus({preventScroll: true});
+      if (focusCreation) (actions.querySelector('[data-creation-competence]') || form.elements.q).focus({preventScroll: true});
       resultats.inert = false;
       history.replaceState(history.state, '', url);
       const importer = document.querySelector('[data-importer-zip]');

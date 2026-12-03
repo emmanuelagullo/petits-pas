@@ -18,6 +18,22 @@ def catalogue_icones():
         return yaml.safe_load(fichier).get("icones", {})
 
 
+def images_du_choix_icone(choix):
+    from django.templatetags.static import static
+    from django.urls import reverse
+
+    from .icones_partagees import PREFIXE
+
+    catalogue = catalogue_icones()
+    images = {}
+    for cle, nom in choix:
+        if cle in catalogue:
+            images[cle] = {"nom": nom, "url": static(catalogue[cle]["fichier"])}
+        elif cle.startswith(PREFIXE):
+            images[cle] = {"nom": nom, "url": reverse("icone_recue", args=[cle[len(PREFIXE):]])}
+    return images
+
+
 @dataclass(frozen=True)
 class Illustration:
     provenance: str = "Référentiel importé"

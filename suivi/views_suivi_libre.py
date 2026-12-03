@@ -29,7 +29,7 @@ def suivi_libre(request, pk, locale_pk=None):
         raise PermissionDenied("Préparez les choix d’une classe ouverte avant de saisir.")
     locale = get_object_or_404(CompetenceLocale, pk=locale_pk, ecole=classe.ecole,
                              suivi_libre=True) if locale_pk else None
-    from .suivi_libre import peut_reprendre, reprises_ciblees_autorisees
+    from .suivi_libre import peut_reprendre
     if locale and not peut_reprendre(request.user, classe, locale):
         from django.core.exceptions import PermissionDenied
         raise PermissionDenied
@@ -125,9 +125,11 @@ def suivi_libre(request, pk, locale_pk=None):
                                  **({"retour": retour_catalogue} if retour_catalogue else {})))
         except (signing.BadSignature, ValidationError) as exc:
             form.add_error(None, "Le formulaire a expiré. Consultez à nouveau cette page." if isinstance(exc, signing.BadSignature) else exc)
-    reprises = reprises_ciblees_autorisees(request.user, classe).select_related("competence")
+    from .presentation import images_du_choix_icone
+
+    images = images_du_choix_icone(form.fields["icone"].choices) if not locale else {}
     return render(request, "suivi/suivi_libre.html", {"classe": classe, "form": form,
-        "locale": locale, "creation": creation, "reprises": reprises, "doublons": doublons, "eleve": eleve,
+        "locale": locale, "creation": creation, "images_fournies": images, "doublons": doublons, "eleve": eleve,
         "retour_catalogue": retour_catalogue, "selection_initiale": bool(initial.get("eleves"))})
 
 

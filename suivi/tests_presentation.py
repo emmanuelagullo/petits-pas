@@ -217,7 +217,7 @@ class ParcoursPresentation(Base):
         self.assertEqual(reglage.icone, "livre")
         page = self.client.get(url)
         self.assertContains(page, '<details class="aide-presentation">', count=4)
-        self.assertContains(page, 'id="icones-apercu"')
+        self.assertContains(page, 'data-apercu-icone')
         self.assertNotContains(page, 'details open')
 
     def test_galerie_facultative_partage_le_catalogue_et_le_champ_existant(self):

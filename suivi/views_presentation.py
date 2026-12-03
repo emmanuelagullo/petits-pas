@@ -14,10 +14,9 @@ from .autorisations import ADMINISTRER_ECOLE, GERER_REFERENTIEL_CLASSE, MODIFIER
 from .contexte_ecole import ecole_courante
 from .forms_presentation import AffichageIllustrationForm, IllustrationForm
 from .models import Competence, IconeRecueEcole, ParametresCarnet, ReglagePresentation
-from .icones_partagees import PREFIXE
 from .navigation import chemin_classe, chemin_reglages_referentiel, lien
 from .referentiels import arbre_competences, competence_classe
-from .presentation import affichage_avec_photos, catalogue_icones, illustration_effective, propositions
+from .presentation import affichage_avec_photos, illustration_effective, images_du_choix_icone, propositions
 from .services.presentation import enregistrer_affichage, enregistrer_formulation, enregistrer_reglage, verifier_droit
 from .services.medias_django import preparer_image
 from .views import acces_requis, _supprimer_media_apres_validation
@@ -128,12 +127,7 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
             if lignes:
                 domaines.append((domaine, lignes))
     parametres, _ = ParametresCarnet.objects.get_or_create(ecole=ecole)
-    images = {cle: {**image, "url": static(image["fichier"])}
-              for cle, image in catalogue_icones().items()} if competence else {}
-    if competence:
-        for cle, nom in form.fields["icone"].choices:
-            if cle.startswith(PREFIXE):
-                images[cle] = {"nom": nom, "url": reverse("icone_recue", args=[cle[len(PREFIXE):]])}
+    images = images_du_choix_icone(form.fields["icone"].choices) if competence else {}
     return render(request, "suivi/presentation.html", {
         "ecole": ecole, "classe": classe, "competence": competence,
         "form": form, "erreur": erreur, "illustration": illustration,
@@ -143,7 +137,6 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
         "illustration_url": url_illustration(illustration), "ariane": ariane, "page": page,
         "domaines": domaines,
         "afficher_sous_domaines": parametres.afficher_sous_domaines,
-        "icones_apercu": {cle: image["url"] for cle, image in images.items()},
         "images_fournies": images,
         "propositions": propositions(competence, classe, inclure_masquees=True) if competence else [],
     })

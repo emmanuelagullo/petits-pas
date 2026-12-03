@@ -1,0 +1,16 @@
+{% if images_fournies %}
+    <details class="galerie-images" data-galerie-images hidden{% if galerie_ouverte %} open{% endif %}>
+      <summary>Voir les {{ images_fournies|length }} icônes pédagogiques</summary>
+      <p>Choisissez un dessin, puis enregistrez l’illustration. Une image illustre la compétence ; elle ne représente pas le travail d’un élève.</p>
+      <div class="grille-images">
+        {% for cle, image in images_fournies.items %}
+        <button type="button" data-choisir-image="{{ cle }}" aria-pressed="false">
+          <img src="{{ image.url }}" alt="" width="48" height="48" loading="lazy">
+          <span>{{ image.nom }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <p class="secondaire">Dessins : <a href="https://openmoji.org/">OpenMoji</a> et Petits Pas — <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </details>
+<p data-apercu-icone aria-live="polite" hidden>Image choisie <img class="icone-apercu" alt=""></p>
+{% endif %}

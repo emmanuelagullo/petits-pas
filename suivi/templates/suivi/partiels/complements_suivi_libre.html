@@ -17,5 +17,6 @@
   <details class="option-constat"{% if form.icone.errors %} open{% endif %}>
     <summary>Illustration de la compétence</summary>
     <p>{{ form.icone.label_tag }} {{ form.icone }} {{ form.icone.errors }}</p>
+    {% include "suivi/partiels/galerie_icones.html" with galerie_ouverte=True %}
   </details>
 </fieldset>
