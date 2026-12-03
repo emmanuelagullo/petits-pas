@@ -1,0 +1,8 @@
+<ul>
+  {% for ligne in correspondances %}
+  <li>
+    {% include "suivi/partiels/ligne_catalogue.html" %} · {{ ligne.domaine }}{% if ligne.sous_domaine %} / {{ ligne.sous_domaine }}{% endif %}
+    {% if ligne.url_doublon %}<a class="bouton{% if not distinction_a_confirmer or correspondances|length != 1 %} discret{% endif %}" href="{{ ligne.url_doublon }}">{{ ligne.action_doublon }}</a>{% endif %}
+  </li>
+  {% endfor %}
+</ul>

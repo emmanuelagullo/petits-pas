@@ -1052,7 +1052,12 @@ a.illustration-competence:hover { box-shadow: inset 0 0 0 2px currentColor; }
 }
 
 
-.recherche-catalogue > .encadre, .recherche-catalogue > details > .encadre { max-width: none; }
+.panneau-recherche-competences {
+  inline-size: 100%;
+  border-block: 1px solid var(--trait);
+  padding-block: .75rem;
+}
+.panneau-recherche-competences > label:first-child { margin-block-start: 0; }
 .recherche-catalogue > [data-volet-recherche] > summary { display: flex; width: fit-content; max-width: 100%; margin-inline-start: auto; }
 .recherche-catalogue > [data-volet-recherche][open] > summary { margin-block-end: .75rem; }
 .recherche-catalogue { inline-size: 100%; }

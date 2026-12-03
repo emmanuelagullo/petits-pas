@@ -29,7 +29,11 @@ def _correspondances_creation(request, classe, adoption, texte, eleve, retour_ca
     exactes = [ligne for ligne in lignes if cle_libelle(ligne["competence"].libelle) == cle]
     ids = {ligne["competence"].pk for ligne in exactes}
     deja = lire_distinction(request.GET.get("distinction", ""), request.user, adoption, texte)
-    for ligne in exactes:
+    proches = []
+    if not exactes and len(cle) >= 3:
+        proches = [item["ligne"] for item in rechercher_apprentissages(
+            [{"libelle": ligne["competence"].libelle, "ligne": ligne} for ligne in lignes], texte)[:4]]
+    for ligne in exactes or proches:
         competence, locale = ligne["competence"], ligne["locale"]
         recherche = {"q": competence.libelle, "niveau": "tous"}
         if eleve and competence.active and not ligne["disponible"]:
@@ -53,10 +57,6 @@ def _correspondances_creation(request, classe, adoption, texte, eleve, retour_ca
             ligne["url_doublon"] = lien("catalogue_competences", classe.pk, selection=competence.pk,
                                        **({"eleve": eleve.pk} if eleve else {}))
             ligne["action_doublon"] = "Ajouter au suivi"
-    proches = []
-    if not exactes and len(cle) >= 3:
-        proches = [item["ligne"] for item in rechercher_apprentissages(
-            [{"libelle": ligne["competence"].libelle, "ligne": ligne} for ligne in lignes], texte)[:4]]
     return {"exactes": exactes, "proches": proches, "distinction_a_confirmer": bool(ids - deja),
             "correspondances_presentees": signer_distinction(request.user, adoption, texte, ids) if ids else ""}
 

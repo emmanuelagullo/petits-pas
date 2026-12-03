@@ -554,6 +554,12 @@ class ParcoursAjoutCompetence(Base):
         self.assertTrue(fragment.context["distinction_a_confirmer"])
         self.assertEqual(fragment.headers["X-Petits-Pas-Correspondances"], "1")
 
+        proche = self.client.get(url, {"creer": 1, "correspondances": 1, "texte": "raconte ma construction"})
+        self.assertContains(proche, "Voir les compétences proches")
+        self.assertContains(proche, 'class="bouton discret"')
+        self.assertContains(proche, "Voir le suivi")
+        self.assertFalse(proche.context["distinction_a_confirmer"])
+
         jeton = page.context["form"]["jeton"].value()
         donnees = {"jeton": jeton, "portee": "classe", "libelle": libelle,
                    "niveau": competence.niveau, "domaine": self.entree["domaine_id"]}
