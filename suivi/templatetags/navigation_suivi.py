@@ -90,3 +90,13 @@ def reglage_politique_licence(context, ecole, classe=None):
         "licences": sorted(LICENCES_RECONNUES),
         "personnalisee": locale if locale != "referentiel" and locale not in LICENCES_RECONNUES else "",
     }
+
+
+@register.simple_tag
+def url_section_competences(url_resultats, code):
+    from urllib.parse import parse_qsl, urlencode, urlsplit
+
+    url = urlsplit(url_resultats)
+    parametres = dict(parse_qsl(url.query, keep_blank_values=True))
+    parametres.update(niveau=code, memoriser_section="1")
+    return url._replace(query=urlencode(parametres)).geturl()

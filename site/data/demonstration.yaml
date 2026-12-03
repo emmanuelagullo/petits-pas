@@ -487,7 +487,7 @@ scenarios:
       - { action: lien, nom: "Saisir pour toute la classe" }
       - { action: selecteur, selecteur: '[data-volet-recherche]:not([open]) > summary, [data-volet-recherche][open] input[type=search]' }
       - { action: selecteur, selecteur: "#recherche-catalogue .commandes-filtres button[aria-controls]" }
-      - { action: visible, selecteur: '#recherche-catalogue input[name=niveau][value=contexte]' }
+      - { action: visible, selecteur: '#recherche-catalogue a[data-section-competences=contexte]' }
     cible: "#recherche-catalogue"
     capture: guide/observer/filtres-competences.png
     titre: Rechercher par section

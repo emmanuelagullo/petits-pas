@@ -1,4 +1,4 @@
-<div class="filtres bandeau-sections" role="{% if bandeau_synthese %}group{% else %}radiogroup{% endif %}" aria-label="{% if bandeau_synthese %}Périmètre de la synthèse{% else %}Section des compétences{% endif %}">
+<div class="filtres bandeau-sections" role="group" aria-label="{% if bandeau_synthese %}Périmètre de la synthèse{% else %}Section des compétences{% endif %}">
   {% if bandeau_synthese %}
     {% include "suivi/partiels/option_bandeau_section.html" with code="classe" libelle="Année de classe" %}
   {% elif affichage_eleve %}
@@ -11,4 +11,3 @@
     {% include "suivi/partiels/option_bandeau_section.html" %}
   {% endfor %}
 </div>
-{% if not bandeau_synthese %}<noscript><button class="bouton discret" name="memoriser_section" value="1">Appliquer la section</button></noscript>{% endif %}

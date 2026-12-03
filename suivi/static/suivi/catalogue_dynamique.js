@@ -10,6 +10,7 @@
   const actions = form.querySelector('[data-actions-catalogue]');
   const filtres = form.querySelector('[data-filtres-actifs]');
   const effacer = form.querySelector('[data-effacer-recherche]');
+  const liensSection = form.querySelectorAll("[data-section-competences]");
   const volet = form.querySelector('[data-volet-recherche]');
   if (volet) {
     const cle = `recherche-competences:${volet.dataset.voletRecherche}`;
@@ -84,6 +85,15 @@
       resultats.dispatchEvent(new Event("petits-pas:rubriques-actualisees", {bubbles: true}));
       if (focusCreation) (actions.querySelector('[data-creation-competence]') || form.elements.q).focus({preventScroll: true});
       resultats.inert = false;
+      for (const lien of liensSection) {
+        const section = lien.dataset.sectionCompetences;
+        const destination = new URL(url);
+        destination.searchParams.set('niveau', section);
+        destination.searchParams.set('memoriser_section', '1');
+        lien.href = destination;
+        if (section === url.searchParams.get('niveau')) lien.setAttribute('aria-current', 'true');
+        else lien.removeAttribute('aria-current');
+      }
       history.replaceState(history.state, '', url);
       const importer = document.querySelector('[data-importer-zip]');
       if (importer) {
@@ -115,7 +125,6 @@
   }
 
   function rechercher(evenement) {
-    if (evenement.type === "change" && evenement.target.name === "niveau") sectionAMemoriser = true;
     const version = invalider();
     if (source && evenement.target === source) domaine.value = '';
     if ((source && evenement.target === source) || evenement.target === domaine) groupe.value = '';
@@ -145,9 +154,18 @@
     if (evenement.target.matches('[data-lot-zip-applique]'))
       rechercher({type: 'change', target: form.elements.q});
   });
+  for (const lien of liensSection) {
+    lien.addEventListener('click', evenement => {
+      if (evenement.button !== 0 || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.altKey) return;
+      evenement.preventDefault();
+      form.elements.niveau.value = lien.dataset.sectionCompetences;
+      sectionAMemoriser = true;
+      rechercher(evenement);
+    });
+  }
   form.elements.q.addEventListener('input', rechercher);
   form.addEventListener('change', evenement => {
-    if (evenement.target instanceof HTMLSelectElement || ["niveau", "inclure_masquees", "inclure_competences_masquees"].includes(evenement.target.name)) rechercher(evenement);
+    if (evenement.target instanceof HTMLSelectElement || ["inclure_masquees", "inclure_competences_masquees"].includes(evenement.target.name)) rechercher(evenement);
   });
   form.addEventListener('submit', evenement => {
     if (soumettre.hidden) {

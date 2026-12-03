@@ -1,5 +1,2 @@
-{% if bandeau_synthese %}
-<a href="?niveaux={{ code }}"{% if section_choisie == code %} aria-current="true"{% endif %}>{{ libelle }}</a>
-{% else %}
-<label><input type="radio" name="niveau" value="{{ code }}"{% if section_choisie == code %} checked{% endif %}>{{ libelle }}</label>
-{% endif %}
+{% load navigation_suivi %}
+{% if bandeau_synthese %}<a href="?niveaux={{ code }}"{% else %}<a href="{% url_section_competences url_resultats code %}" data-section-competences="{{ code }}"{% endif %}{% if section_choisie == code %} aria-current="true"{% endif %}>{{ libelle }}</a>

@@ -1,12 +1,12 @@
 {% load static %}
 <form method="get" action="{{ url_catalogue }}" class="recherche-catalogue" id="recherche-catalogue">
   {% include "suivi/partiels/filtre_competences.html" %}
+  <input type="hidden" name="niveau" value="{{ section_choisie }}">
   {% if affichage_eleve or saisie_collective %}
-  <details class="encadre" data-volet-recherche="{% if affichage_eleve %}eleve{% else %}classe{% endif %}"{% if q or filtres_actifs or recherche_initiale %} open{% endif %}>
+  <details data-volet-recherche="{% if affichage_eleve %}eleve{% else %}classe{% endif %}"{% if q or filtres_actifs or recherche_initiale %} open{% endif %}>
     {% include "suivi/partiels/bouton_depliant.html" with libelle="Rechercher une compétence" partiel_resume="suivi/partiels/resume_recherche_competences.html" %}
-  {% else %}
-  <div class="encadre">
   {% endif %}
+  <div class="encadre">
   <label for="q">{% if affichage_eleve or saisie_collective %}Libellé de la compétence{% else %}Rechercher une compétence{% endif %}</label>
   <input type="search" id="q" name="q" value="{{ q }}" maxlength="300"{% if depuis_ajout and not saisie_collective %} autofocus{% endif %}>
   {% if retour_catalogues %}<input type="hidden" name="catalogue_retour" value="{{ request.GET.catalogue_retour }}"><input type="hidden" name="source_retour" value="{{ request.GET.source_retour }}">{% endif %}
@@ -50,7 +50,8 @@
   </div>
   </details>
   </div>
-  {% if affichage_eleve or saisie_collective %}</details>{% else %}</div>{% endif %}
+  </div>
+  {% if affichage_eleve or saisie_collective %}</details>{% endif %}
   <div class="commandes-recherche">
     <span data-effacer-recherche>{% if q %}<a href="{{ url_effacer }}">Effacer la recherche</a>{% endif %}</span>
     <div data-filtres-actifs>{% include "suivi/partiels/filtres_actifs_catalogue.html" %}</div>
