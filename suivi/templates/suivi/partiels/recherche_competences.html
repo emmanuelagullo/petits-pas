@@ -1,0 +1,63 @@
+{% load static %}
+<form method="get" action="{{ url_catalogue }}" class="encadre recherche-catalogue" id="recherche-catalogue">
+  <label for="q">Rechercher une compétence</label>
+  <input type="search" id="q" name="q" value="{{ q }}" maxlength="300"{% if depuis_ajout and not saisie_collective %} autofocus{% endif %}>
+  {% if retour_catalogues %}<input type="hidden" name="catalogue_retour" value="{{ request.GET.catalogue_retour }}"><input type="hidden" name="source_retour" value="{{ request.GET.source_retour }}">{% endif %}
+  {% if depuis_ajout %}<input type="hidden" name="ajouter" value="1">{% endif %}
+  {% for nom, valeur in contexte_ajout.items %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}
+{% if recherche_initiale %}<input type="hidden" name="recherche_initiale" value="{{ recherche_initiale }}">{% endif %}
+  <div class="actions soumission-catalogue">
+    <button type="submit" class="bouton discret">{% include "suivi/partiels/icone_action.html" with icone="recherche" only %} Rechercher</button>
+    <span data-effacer-recherche>{% if q %}<a href="{{ url_effacer }}">Effacer la recherche</a>{% endif %}</span>
+    <div data-actions-catalogue>{% include "suivi/partiels/creation_catalogue.html" %}</div>
+  </div>
+  {% if affichage_eleve %}
+  {% if retour_grille %}<input type="hidden" name="retour" value="{{ retour_grille }}">{% endif %}
+  <fieldset class="groupe-filtres"><legend>Section des compétences</legend>
+    {% include "suivi/partiels/filtre_competences.html" %}
+  </fieldset>
+  {% endif %}
+  <div class="barre-filtres-edition" data-barre-filtres>
+  <details data-panneau-filtre class="details-filtres-catalogue">
+  <summary class="bouton discret">Filtres</summary>
+  <div class="groupes-filtres">
+  {% if not affichage_eleve %}<fieldset class="groupe-filtres"><legend>Référentiel et section</legend>
+  {% if sources or filtres_ajouts %}
+  <div>
+  <label for="source">Parcourir</label>
+  <select id="source" name="source" aria-describedby="aide-referentiel-catalogue">
+    <option value="">Compétences de la classe</option>
+    {% for cle, titre in filtres_ajouts %}<option value="{{ cle }}"{% if filtre_ajouts == cle %} selected{% endif %}>{{ titre }}</option>{% endfor %}
+    {% for groupe_source, choix in groupes_sources %}
+    <optgroup label="{{ groupe_source }}">
+      {% for cle, titre, suivi in choix %}<option value="{{ cle }}"{% if source == cle %} selected{% endif %}>{{ titre }}{% if suivi %} · Nouveautés suivies{% endif %}</option>{% endfor %}
+    </optgroup>
+    {% endfor %}
+  </select>
+  <p class="aide" id="aide-referentiel-catalogue">Le choix initial affiche les compétences de la base, les ajouts de la classe et les ajouts locaux disponibles pour elle. Pour parcourir un autre référentiel, sélectionnez-le ici.</p>
+  </div>
+  {% endif %}
+  <div>
+  <label for="niveau">Section</label>
+  <select id="niveau" name="niveau">
+    <option value="">Tout le cycle</option>
+    <option value="PS"{% if niveau == "PS" %} selected{% endif %}>Petite section</option>
+    <option value="MS"{% if niveau == "MS" %} selected{% endif %}>Moyenne section</option>
+    <option value="GS"{% if niveau == "GS" %} selected{% endif %}>Grande section</option>
+  </select>
+  </div>
+  </fieldset>{% endif %}
+  <fieldset class="groupe-filtres"><legend>Classement</legend>
+  {% include "suivi/partiels/filtres_classement_competences.html" %}
+  {% if a_des_competences_masquees %}
+  <label><input type="checkbox" name="inclure_competences_masquees" value="1"{% if inclure_competences_masquees %} checked{% endif %}> Inclure les compétences retirées du suivi</label>
+  {% endif %}
+  {% if rubriques_masquees %}
+  <label><input type="checkbox" name="inclure_masquees" value="1"{% if inclure_masquees %} checked{% endif %}> Inclure les rubriques masquées</label>
+  {% endif %}
+  </fieldset>
+  </div>
+  </details>
+  </div>
+  <div data-filtres-actifs>{% include "suivi/partiels/filtres_actifs_catalogue.html" %}</div>
+</form>

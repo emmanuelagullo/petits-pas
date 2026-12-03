@@ -60,6 +60,23 @@ class SuiviLibre(Base):
         self.assertEqual(Observation.objects.get(competence=a.competence).statut, "en_cours")
         self.assertEqual(EtatAnnuelObservation.objects.get(observation__competence=a.competence).statut, "en_cours")
 
+    def test_recherche_eleve_reutilise_une_competence_libre_dans_sa_rubrique(self):
+        locale = self.creer()
+        self.client.force_login(self.enseignant)
+        saisie = reverse("saisie_eleve", args=[self.autre.pk])
+        self.assertNotContains(self.client.get(saisie), locale.competence.libelle)
+        page = self.client.get(saisie, {"q": locale.competence.libelle, "fragment": 1})
+        self.assertEqual(page.headers["X-Petits-Pas-Catalogue"], "1")
+        self.assertContains(page, locale.competence.libelle)
+        self.assertContains(page, "Activer le suivi pour cet élève")
+        self.assertNotContains(page, "data-creation-competence")
+        resultat = self.client.post(page.context["url_resultats"], {
+            "action": "activer-suivi", "adoption": self.adoption.pk, "competence": locale.competence_id,
+        })
+        self.assertContains(self.client.get(resultat.url), f'id="etat-c{locale.competence_id}"')
+        self.assertFalse(Observation.objects.filter(eleve=self.autre).exists())
+        self.assertEqual(CompetenceLocale.objects.count(), 1)
+
     def test_portee_et_extension_sans_attribution(self):
         a = self.creer()
         with self.assertRaises(PermissionDenied):

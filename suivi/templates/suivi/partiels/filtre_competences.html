@@ -1,7 +1,6 @@
-<nav class="filtres" aria-labelledby="titre-filtre-competences">
-  <strong id="titre-filtre-competences">Compétences à afficher</strong>
-  <a href="?niveaux=tous"{% if filtre == 'tous' %} aria-current="true"{% endif %}>Tout le cycle</a>
-  <a href="?niveaux=PS"{% if filtre == 'PS' %} aria-current="true"{% endif %}>Petite section</a>
-  <a href="?niveaux=MS"{% if filtre == 'MS' %} aria-current="true"{% endif %}>Moyenne section</a>
-  <a href="?niveaux=GS"{% if filtre == 'GS' %} aria-current="true"{% endif %}>Grande section</a>
-</nav>
+<div class="choix-segmentes">
+  <label><input type="radio" name="niveau" value=""{% if not niveau %} checked{% endif %}> Tout le cycle</label>
+  {% for code, libelle in sections.items %}
+  <label><input type="radio" name="niveau" value="{{ code }}"{% if niveau == code %} checked{% endif %}> {{ libelle }}</label>
+  {% endfor %}
+</div>

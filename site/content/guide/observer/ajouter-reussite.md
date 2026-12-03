@@ -16,10 +16,12 @@ utiliser [Ajouter une compétence au référentiel de la classe]({{< relref "/gu
 
 ## Se repérer dans la fiche élève
 
-Dans le **Sommaire**, la rubrique active est mise en évidence lorsque vous
-défilez ou intervenez sur une compétence. Les chevrons ouvrent les sous-rubriques.
-Sur grand écran, le sommaire reste à gauche. Sur un écran plus étroit, l’ouvrir
-avec **Sommaire**. Le lien **Carnet et parcours** mène aux commandes de fin de fiche.
+Les rubriques et sous-rubriques sont ouvertes au départ. Utiliser **Tout déplier**
+ou **Tout replier** pour ajuster la vue. La barre de recherche et le choix de
+section filtrent les compétences. Si une compétence de la classe apparaît avec
+**Activer le suivi pour cet élève**, utiliser cette action pour la reprendre
+sans créer de doublon. Le suivi commence sans attribuer de réussite.
+Les commandes **Carnet et parcours** sont en bas de la fiche.
 
 ## Créer une compétence et commencer son suivi
 

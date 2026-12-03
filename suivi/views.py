@@ -75,7 +75,7 @@ from .services.double_facteur import (
 )
 from .noms_archives import nom_zip
 from .navigation import (
-    chemin_classe, chemin_collectif, chemin_competence, filtre_competences, lien, lien_creation_rubrique,
+    ancrer_competence, chemin_classe, chemin_collectif, chemin_competence, filtre_competences, lien, lien_creation_rubrique, retour_saisie_eleve,
 )
 from .autorisations import (
     ACCEDER_APPLICATION,
@@ -121,6 +121,8 @@ from .models import (
     TraceCommune,
     annee_scolaire_pour,
     bornes_annee_scolaire,
+    AdaptationCompetence,
+    CompetenceLocale,
 )
 from .paquet_local import (
     RESULTAT,
@@ -1306,6 +1308,7 @@ def _retour_grille_eleve(request):
 
 
 @acces_requis
+@require_http_methods(["GET", "HEAD", "POST"])
 def saisie_eleve(request, pk):
     """L'écran du quotidien : un enfant, tout ce qu'il sait faire."""
     ecole = ecole_courante(request)
@@ -1316,49 +1319,157 @@ def saisie_eleve(request, pk):
         ecole=ecole,
         actifs_seulement=True,
     )
-    filtre = filtre_competences(request)
-    niveaux = None if filtre == "tous" else [filtre]
+    from .consultation_referentiels import cle_recherche_libelle, rechercher_apprentissages
+    from .rubriques import contenu_classement, groupes_suivi, regrouper_rubriques_saisie, rubriques_saisissables
+    from .views_catalogue import SECTIONS, reponse_fragment_catalogue
 
+    filtre = request.GET.get("niveau", filtre_competences(request))
+    filtre = filtre if filtre in SECTIONS else "tous"
+    q = request.GET.get("q", "").strip()[:300]
+    domaine_filtre = request.GET.get("domaine", "")[:300]
+    sous_filtre = request.GET.get("sous_domaine", "")[:300]
     etats = {o.competence_id: o for o in _observations_visibles(request.user, eleve)}
     courante = eleve.scolarite_courante()
-    historique = bool(courante and classe_historique(courante.classe))
-    if historique:
-        visibles = set(etats)
-        etats = {o.competence_id: projeter_etat_classe(o)
-                 for o in observations_classe(courante.classe).filter(eleve=eleve, competence_id__in=visibles)}
     classe = courante.classe if courante else None
+    historique = classe_historique(classe)
+    if historique:
+        etats = {o.competence_id: projeter_etat_classe(o) for o in observations_classe(classe).filter(
+            eleve=eleve, competence_id__in=etats)}
     adoption = adoption_courante(classe)
     responsable = autorise(request.user, MODIFIER_ETAT, eleve) and not historique
+    peut_creer = bool(responsable and adoption and not adoption.clos)
+    peut_activer = peut_creer and autorise(request.user, GERER_REFERENTIEL_CLASSE, classe)
     retour_grille = _retour_grille_eleve(request)
-    contexte_creation = {"eleve": eleve.pk, "origine": "eleve"}
+    parametres = {k: v for k, v in {"q": q, "niveau": filtre if filtre != "tous" else "",
+        "domaine": domaine_filtre, "sous_domaine": sous_filtre, "retour": retour_grille}.items() if v}
+    contexte_creation = {"eleve": eleve.pk, "origine": "eleve", "libelle": q, "q": q,
+                         "domaine_filtre": domaine_filtre, "sous_domaine_filtre": sous_filtre}
     if retour_grille:
         contexte_creation["retour"] = retour_grille
-    peut_creer = responsable and adoption and not adoption.clos
-    from .rubriques import groupes_suivi, regrouper_rubriques_saisie, rubriques_saisissables
 
-    arbre = regrouper_rubriques_saisie(_arbre(ecole, niveaux, classe=classe, eleve=eleve), adoption)
-    rubriques = []
-    for domaine in rubriques_saisissables(arbre, classe):
+    arbre = _arbre(ecole, classe=classe, eleve=eleve, inclure_autres=bool(q and peut_activer))
+    arbre = list(rubriques_saisissables(regrouper_rubriques_saisie(arbre, adoption), classe))
+    correspondances = rechercher_apprentissages([
+        {"libelle": c.libelle, "id": c.pk} for d in arbre for c in d.visibles
+    ], q) if q else []
+    trouvees = {ligne["id"] for ligne in correspondances}
+    revisions = dict(AdaptationCompetence.objects.filter(classe=classe, selection_eleves=True)
+                     .values_list("competence_id", "revision")) if q and peut_activer else {}
+    rubriques, domaines, groupes = [], [], []
+    nombre = 0
+    for domaine in arbre:
+        if domaine.nom not in domaines:
+            domaines.append(domaine.nom)
+        if domaine_filtre and domaine_filtre != domaine.nom:
+            continue
         ancre = f"rubrique-suivi-{domaine.pk}"
         rubrique = {"id": domaine.pk, "nom": domaine.nom, "ancre": ancre, "groupes": []}
         if peut_creer:
             rubrique["ajout_url"] = lien_creation_rubrique(classe, domaine, filtre=filtre,
                 rubrique_retour=ancre, **contexte_creation)
         for sous_id, nom, competences in groupes_suivi(domaine, domaine.visibles):
+            if nom and nom not in groupes:
+                groupes.append(nom)
+            if sous_filtre and sous_filtre != nom:
+                continue
             sous_ancre = f"sous-rubrique-suivi-{domaine.pk}-{sous_id}" if nom else ""
-            groupe = {"id": sous_id, "nom": nom, "ancre": sous_ancre, "lignes": [
-                {"competence": c, "observation": etats.get(c.pk)} for c in competences
-            ]}
+            lignes = []
+            for competence in competences:
+                if (q and competence.pk not in trouvees) or (filtre != "tous" and competence.niveau != filtre):
+                    continue
+                activer = bool(q and peut_activer and not competence.saisie_ouverte and (
+                    competence.libre_id or competence.pk in revisions))
+                if not activer and not getattr(competence, "a_deja_suivi", True):
+                    continue
+                lignes.append({"competence": competence, "observation": etats.get(competence.pk),
+                               "activer": activer, "revision": revisions.get(competence.pk, 0)})
+            if q and not lignes:
+                continue
+            groupe = {"id": sous_id, "nom": nom, "ancre": sous_ancre, "lignes": lignes}
             if peut_creer and sous_id:
                 groupe["ajout_url"] = lien_creation_rubrique(classe, domaine, sous_id, filtre=filtre,
                     rubrique_retour=sous_ancre, **contexte_creation)
             rubrique["groupes"].append(groupe)
-        rubriques.append(rubrique)
+            nombre += len(lignes)
+        if rubrique["groupes"] or not (q or sous_filtre):
+            rubriques.append(rubrique)
 
-    return render(request, "suivi/saisie_eleve.html", {
-        "eleve": eleve, "classe": classe, "rubriques": rubriques, "filtre": filtre,
-        "retour_grille": retour_grille, "responsable": responsable,
-    })
+    if request.method == "POST":
+        if request.POST.get("action") != "activer-suivi" or not peut_activer:
+            raise PermissionDenied
+        identifiant = request.POST.get("competence", "")
+        ligne = next((ligne for rubrique in rubriques for groupe in rubrique["groupes"] for ligne in groupe["lignes"]
+                      if str(ligne["competence"].pk) == identifiant), None)
+        if ligne is None:
+            raise PermissionDenied
+        destination = lien("saisie_eleve", eleve.pk, ancre=f"c{identifiant}", **parametres)
+        if not ligne["activer"]:
+            if ligne["competence"].saisie_ouverte:
+                return redirect(destination)
+            raise PermissionDenied
+        from .services.selection_catalogue import regler_selection
+        from .services.suivi_libre import associer
+
+        competence = ligne["competence"]
+        try:
+            adoption_attendue = int(request.POST.get("adoption", 0))
+            if competence.libre_id:
+                locale = get_object_or_404(CompetenceLocale, pk=competence.libre_id, ecole=ecole)
+                associer(utilisateur=request.user, classe=classe, locale=locale, ids=[eleve.pk],
+                         adoption_attendue=adoption_attendue)
+            else:
+                regler_selection(utilisateur=request.user, classe=classe, competence=competence,
+                    adoption_attendue=adoption_attendue, revision_attendue=int(request.POST.get("revision", 0)),
+                    ids=[eleve.pk], ajouter=True)
+            messages.success(request, "Suivi activé pour cet élève.")
+        except (ValidationError, ValueError) as cause:
+            messages.error(request, str(cause))
+        return redirect(destination)
+
+    filtres_actifs = [
+        (libelle, lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items()
+                    if k != cle and (cle != "domaine" or k != "sous_domaine")}))
+        for cle, libelle in (("niveau", SECTIONS.get(filtre)), ("domaine", domaine_filtre), ("sous_domaine", sous_filtre))
+        if libelle
+    ]
+    url_creation = ""
+    if peut_creer:
+        if domaine_filtre:
+            classement = contenu_classement(adoption)
+            parents = [d for d in classement["domaines"] if domaine_filtre and d["nom"] == domaine_filtre]
+            if len(parents) == 1:
+                contexte_creation["domaine"] = parents[0]["id"]
+                enfants = [s for s in classement["sous_domaines"]
+                           if s["domaine_id"] == parents[0]["id"] and s["nom"] == sous_filtre]
+                if len(enfants) == 1:
+                    contexte_creation["sous_domaine"] = enfants[0]["id"]
+        url_creation = lien("ajouter_reussite", classe.pk, filtre=filtre, creer=1, **contexte_creation)
+
+    cle = cle_recherche_libelle(q)
+    existe_exacte = bool(cle and any(cle_recherche_libelle(l["libelle"]) == cle for l in correspondances))
+    visibles = {l["competence"].pk for r in rubriques for g in r["groupes"] for l in g["lignes"]}
+    elargir = existe_exacte and any(l["id"] not in visibles and cle_recherche_libelle(l["libelle"]) == cle
+                                    for l in correspondances) and bool(filtres_actifs)
+    contexte = {
+        "eleve": eleve, "classe": classe, "rubriques": rubriques, "filtre": filtre, "adoption": adoption,
+        "retour_grille": retour_grille, "responsable": responsable, "affichage_eleve": True, "vue_suivi": True,
+        "q": q, "niveau": filtre if filtre != "tous" else "", "sections": SECTIONS,
+        "domaines": domaines, "groupes": groupes, "domaine": domaine_filtre, "sous_domaine": sous_filtre, "nombre": nombre,
+        "url_catalogue": reverse("saisie_eleve", args=[eleve.pk]),
+        "url_resultats": lien("saisie_eleve", eleve.pk, **parametres), "url_creation": url_creation,
+        "url_effacer": lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items() if k != "q"}),
+        "filtres_actifs": filtres_actifs,
+        "url_reinitialiser": lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items() if k in {"q", "retour"}}),
+        "libelle_creation": "+ Créer une compétence",
+        "creer_en_priorite": not correspondances,
+        "creation_proposee": not existe_exacte,
+        "recherches_elargies": [("Rechercher dans toutes les rubriques du cycle",
+            lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items() if k in {"q", "retour"}}))] if elargir else [],
+        "retour_recherche_eleve": lien("saisie_eleve", eleve.pk, **parametres) if parametres else "",
+    }
+    if request.GET.get("fragment") == "1":
+        return reponse_fragment_catalogue(request, contexte)
+    return render(request, "suivi/saisie_eleve.html", contexte)
 
 
 @acces_requis
@@ -2001,8 +2112,12 @@ def _lien_trace(request, eleve_pk, competence_pk, trace_pk=None):
     args = (eleve_pk, competence_pk)
     if trace_pk is not None:
         args += (trace_pk,)
+    contexte = {"classe": classe} if classe.isdecimal() else {}
+    retour = retour_saisie_eleve(request, eleve_pk)
+    if retour:
+        contexte["retour_eleve"] = retour
     return lien("trace" if trace_pk is None else "modifier_trace", *args,
-                filtre=filtre_competences(request), **({"classe": classe} if classe.isdecimal() else {}))
+                filtre=filtre_competences(request), **contexte)
 
 
 def _editer_trace(request, eleve_pk, competence_pk, trace_pk=None):
@@ -2053,6 +2168,10 @@ def _editer_trace(request, eleve_pk, competence_pk, trace_pk=None):
         ariane = chemin_classe(classe) if classe and autorise(request.user, VOIR_CLASSE, classe, ecole=ecole) else []
         retour = lien("saisie_eleve" if suivi_complet else "contribuer_eleve", eleve.pk,
                       filtre=filtre, ancre=f"c{competence.pk}" if suivi_complet else "")
+        recherche = retour_saisie_eleve(request, eleve.pk) if suivi_complet else ""
+        if recherche:
+            retour = ancrer_competence(recherche, competence.pk)
+            trace_query = "&".join(filter(None, (trace_query, urlencode({"retour_eleve": recherche}))))
         ariane.append((eleve.nom_court, retour))
     saisie = None
     if obs is None and trace_pk is None and scolarite_courante:

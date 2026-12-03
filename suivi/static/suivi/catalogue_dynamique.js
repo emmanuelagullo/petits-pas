@@ -11,6 +11,8 @@
   const filtres = form.querySelector('[data-filtres-actifs]');
   const effacer = form.querySelector('[data-effacer-recherche]');
   let minuterie, requete, sequence = 0;
+  let mutationEnCours;
+  let rechercheEnAttente = false;
 
   function invalider() {
     clearTimeout(minuterie);
@@ -52,6 +54,7 @@
         }
       }
       resultats.replaceChildren(contenu.content);
+      window.htmx?.process(resultats);
       resultats.dispatchEvent(new Event("petits-pas:rubriques-actualisees", {bubbles: true}));
       if (focusCreation) (actions.querySelector('[data-creation-competence]') || form.elements.q).focus({preventScroll: true});
       resultats.inert = false;
@@ -69,6 +72,8 @@
     } catch (erreur) {
       if (version === sequence && erreur.name !== 'AbortError') {
         soumettre.hidden = false;
+        actions.inert = false;
+        resultats.inert = false;
         etat.textContent = 'Recherche indisponible. Utilisez le bouton Rechercher.';
       }
     } finally {
@@ -84,16 +89,31 @@
     resultats.inert = true;
     resultats.setAttribute('aria-busy', 'true');
     etat.textContent = 'Recherche en cours…';
+    if (mutationEnCours) {
+      rechercheEnAttente = true;
+      return;
+    }
     minuterie = setTimeout(() => actualiser(version), evenement.type === 'input' ? 250 : 0);
   }
 
+  resultats.addEventListener('htmx:beforeRequest', evenement => {
+    if (evenement.detail.requestConfig.verb !== 'get') mutationEnCours = evenement.detail.xhr;
+  });
+  document.addEventListener('htmx:afterRequest', evenement => {
+    if (!mutationEnCours || evenement.detail.xhr !== mutationEnCours) return;
+    mutationEnCours = null;
+    if (rechercheEnAttente) {
+      rechercheEnAttente = false;
+      rechercher({type: 'change', target: form.elements.q});
+    }
+  });
   document.addEventListener('htmx:afterSwap', evenement => {
     if (evenement.target.matches('[data-lot-zip-applique]'))
       rechercher({type: 'change', target: form.elements.q});
   });
   form.elements.q.addEventListener('input', rechercher);
   form.addEventListener('change', evenement => {
-    if (evenement.target instanceof HTMLSelectElement || ["inclure_masquees", "inclure_competences_masquees"].includes(evenement.target.name)) rechercher(evenement);
+    if (evenement.target instanceof HTMLSelectElement || ["niveau", "inclure_masquees", "inclure_competences_masquees"].includes(evenement.target.name)) rechercher(evenement);
   });
   form.addEventListener('submit', evenement => {
     if (soumettre.hidden) {

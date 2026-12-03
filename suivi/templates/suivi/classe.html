@@ -22,6 +22,7 @@
   <a href="?niveaux=MS" aria-current="{% if filtre == 'MS' %}true{% endif %}">Moyenne section</a>
   <a href="?niveaux=GS" aria-current="{% if filtre == 'GS' %}true{% endif %}">Grande section</a>
 </div>
+{% if filtre == "classe" %}<p class="aide">Réussites dans la section de chaque élève · Bilans de cette année scolaire.</p>{% endif %}
 {% endif %}
 
 <div class="actions">

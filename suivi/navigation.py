@@ -42,6 +42,15 @@ def retour_competences(request, classe, parametre="retour"):
     return retour.geturl() if not (retour.scheme or retour.netloc) and retour.path in destinations else ""
 
 
+def retour_saisie_eleve(request, eleve_pk):
+    try:
+        retour = urlsplit(request.GET.get("retour_eleve", "")[:6000])
+    except ValueError:
+        return ""
+    destination = reverse("saisie_eleve", args=[eleve_pk])
+    return retour.geturl() if not (retour.scheme or retour.netloc) and retour.path == destination else ""
+
+
 def ancrer_competence(retour, identifiant):
     return urlsplit(retour)._replace(fragment=f"c{identifiant}").geturl()
 

@@ -1,5 +1,5 @@
 {% extends "suivi/base.html" %}
-{% load navigation_suivi %}
+{% load navigation_suivi static %}
 {% block titre %}{{ eleve.prenom }}{% endblock %}
 {% block contenu %}
 {% if retour_grille %}<p class="sans-impression"><a class="bouton discret" href="{{ retour_grille }}">Retour à la grille</a></p>{% endif %}
@@ -7,27 +7,19 @@
 <h1 id="haut-page-suivi" tabindex="-1">{{ eleve.prenom }} {{ eleve.nom }}</h1>
 {% if responsable %}<p class="sous-titre">Touchez une ligne pour la marquer réussie. Une deuxième fois pour « en cours », une troisième pour l'effacer.</p>{% else %}<p class="sous-titre">Consultez les observations et les traces conservées.</p>{% endif %}
 
-{% include "suivi/partiels/filtre_competences.html" %}
+{% if classe %}<p class="sous-titre">{{ classe.nom }} · {{ classe.annee_scolaire }} · {{ eleve.get_niveau_display }}</p>{% endif %}
+{% include "suivi/partiels/recherche_competences.html" %}
+<p role="status" id="catalogue-etat">{{ nombre }} résultat{{ nombre|pluralize }}</p>
+<div id="catalogue-resultats" tabindex="-1">
+  {% include "suivi/partiels/catalogue_resultats.html" %}
+</div>
 
-<div class="page-a-sommaire" data-sommaire-structure>
-{% include "suivi/partiels/sommaire_page.html" %}
-<div>
-<section data-zone-sommaire="competences-eleve" aria-labelledby="competences-eleve">
-<h2 id="competences-eleve" tabindex="-1" data-titre-sommaire>Compétences</h2>
-{% if rubriques %}
-{% include "suivi/partiels/rubriques_competences.html" with vue_suivi=True affichage_eleve=True afficher_rubriques_ouvertes=True niveau_domaine=3 niveau_sous_domaine=4 %}
-{% else %}
-<div class="vide"><p>Aucune catégorie disponible. Vérifiez les propositions de départ de l’école.</p></div>
-{% endif %}
-</section>
-
-<section data-zone-sommaire="carnet-parcours" aria-labelledby="carnet-parcours">
+<section aria-labelledby="carnet-parcours">
 <h2 id="carnet-parcours" tabindex="-1" data-titre-sommaire>Carnet et parcours</h2>
 <div class="actions">
   <a class="bouton" href="{% url 'carnet' eleve.pk %}{% if filtre != 'tous' %}?niveaux={{ filtre }}{% endif %}">Voir le carnet de {{ eleve.prenom }}</a>
   <a class="bouton discret" href="{% url 'bilans_eleve' eleve.pk %}{% if filtre != 'tous' %}?niveaux={{ filtre }}{% endif %}">Quelques mots sur son parcours</a>
 </div>
 </section>
-</div>
-</div>
+<script src="{% static 'suivi/catalogue_dynamique.js' %}" defer></script>
 {% endblock %}

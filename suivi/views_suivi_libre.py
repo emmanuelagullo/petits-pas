@@ -50,7 +50,8 @@ def suivi_libre(request, pk, locale_pk=None):
         if not eleve.scolarites.filter(classe=classe).exists():
             from django.http import Http404
             raise Http404
-        initial.update(eleves=[eleve.pk], niveau=eleve.niveau, reussite=True)
+        initial.update(eleves=[eleve.pk], niveau=(filtre if request.GET.get("origine") == "eleve"
+                                                 and filtre != "tous" else eleve.niveau), reussite=True)
     creation = not locale and request.GET.get("creer") == "1"
     if creation:
         portee_classe = autorise(request.user, GERER_REFERENTIEL_CLASSE, classe)
@@ -64,8 +65,12 @@ def suivi_libre(request, pk, locale_pk=None):
         if not re.fullmatch(r"(?:sous-)?rubrique-suivi-[0-9]+(?:-[0-9]+)?", ancre):
             ancre = "competences-eleve"
         grille = _retour_grille_eleve(request)
-        retour_eleve = lien("saisie_eleve", eleve.pk, filtre=filtre, ancre=ancre,
-                            **({"retour": grille} if grille else {}))
+        criteres = {k: v for k, v in {
+            "retour": grille, "q": request.GET.get("q", "")[:300],
+            "domaine": request.GET.get("domaine_filtre", "")[:300],
+            "sous_domaine": request.GET.get("sous_domaine_filtre", "")[:300],
+        }.items() if v}
+        retour_eleve = lien("saisie_eleve", eleve.pk, filtre=filtre, ancre=ancre, **criteres)
     attendu = {"classe": classe.pk, "compte": request.user.pk, "adoption": adoption.pk, "locale": locale_pk}
     initial["jeton"] = signing.dumps(attendu, salt="suivi-libre")
     options = dict(classe=classe, initial=initial)
@@ -122,7 +127,8 @@ def suivi_libre(request, pk, locale_pk=None):
             if retour_eleve:
                 if d.get("portee") == "classe" or eleve.pk in d["eleves"]:
                     destination = urlsplit(retour_eleve)
-                    parametres = dict(parse_qsl(destination.query))
+                    parametres = {k: v for k, v in parse_qsl(destination.query)
+                                  if k not in {"q", "domaine", "sous_domaine"}}
                     if filtre != "tous":
                         parametres["niveaux"] = d["niveau"]
                     retour_eleve = destination._replace(query=urlencode(parametres)).geturl()

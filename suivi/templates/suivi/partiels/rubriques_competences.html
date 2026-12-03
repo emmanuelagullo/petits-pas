@@ -19,7 +19,19 @@
       {% endif %}
       {% if groupe.ajout_url %}<div class="actions action-classement">{% include "suivi/partiels/action_ajout_competence.html" with ajout_url=groupe.ajout_url %}</div>{% endif %}
       {% if affichage_eleve %}
-        {% for ligne in groupe.lignes %}{% include "suivi/partiels/case_competence.html" with competence=ligne.competence obs=ligne.observation %}{% endfor %}
+        {% for ligne in groupe.lignes %}
+          {% if ligne.activer %}
+          <div class="ligne" id="c{{ ligne.competence.pk }}">
+            <div class="competence-eleve"><span class="libelle">{{ ligne.competence.libelle }}</span></div>
+            <form method="post" class="actions" action="{{ url_resultats }}">{% csrf_token %}
+              <input type="hidden" name="competence" value="{{ ligne.competence.pk }}">
+              <input type="hidden" name="adoption" value="{{ adoption.pk }}">
+              <input type="hidden" name="revision" value="{{ ligne.revision }}">
+              <button class="bouton discret" name="action" value="activer-suivi">Activer le suivi pour cet élève</button>
+            </form>
+          </div>
+          {% else %}{% include "suivi/partiels/case_competence.html" with competence=ligne.competence obs=ligne.observation %}{% endif %}
+        {% endfor %}
       {% elif groupe.lignes %}<ul class="liste">
         {% for ligne in groupe.lignes %}{% include entree %}{% endfor %}
       </ul>{% endif %}

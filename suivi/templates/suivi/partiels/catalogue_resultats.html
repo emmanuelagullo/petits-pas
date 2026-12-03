@@ -3,7 +3,7 @@
 <template data-effacer-recherche>{% if q %}<a href="{{ url_effacer }}">Effacer la recherche</a>{% endif %}</template>
 <template data-options-domaines>{% include "suivi/partiels/catalogue_options.html" with valeurs=domaines valeur=domaine libelle="Tous les domaines" only %}</template>
 <template data-options-groupes>{% include "suivi/partiels/catalogue_options.html" with valeurs=groupes valeur=sous_domaine libelle="Tous les sous-domaines" only %}</template>
-<div data-nombre-resultats="{{ nombre }}" data-source-partage="{{ source }}"{% if vue_suivi %} data-saisie-par-rubriques{% endif %}>
+<div data-nombre-resultats="{{ nombre }}" data-source-partage="{{ source }}"{% if vue_suivi or affichage_eleve %} data-saisie-par-rubriques{% endif %}>
 {% if url_voir_masquee %}<p><a href="{{ url_voir_masquee }}">Voir la compétence retirée du suivi</a></p>{% endif %}
 {% if url_deplacement %}<p><a href="{{ url_deplacement }}">Voir dans la rubrique</a></p>{% endif %}
 {% if not deplacement_en_ligne %}{% include "suivi/partiels/deplacement_competence_catalogue.html" %}{% endif %}
@@ -11,7 +11,9 @@
 <p>Des correspondances sont accessibles avec d’autres filtres ou dans une autre source.</p>
 <div class="actions">{% for nom, url in recherches_elargies %}<a class="bouton discret" href="{{ url }}">{{ nom }}</a>{% endfor %}</div>
 {% endif %}
-{% if vue_suivi %}
+{% if affichage_eleve %}
+{% include "suivi/partiels/rubriques_competences.html" with afficher_rubriques_ouvertes=True niveau_domaine=3 niveau_sous_domaine=4 %}
+{% elif vue_suivi %}
 {% include "suivi/partiels/competences_collectives.html" %}
 {% elif source %}
   {% if disponibles %}
@@ -21,5 +23,5 @@
 {% else %}
   {% include "suivi/partiels/rubriques_competences.html" with entree="suivi/partiels/catalogue_entree.html" %}
 {% endif %}
-{% if not nombre and not recherches_elargies %}<p>{% if vue_suivi %}Aucune compétence dans le suivi pour cette section.{% else %}Aucune compétence ne correspond à la recherche.{% endif %}</p>{% endif %}
+{% if not nombre and not recherches_elargies %}<p>{% if affichage_eleve and q %}Aucune compétence ne correspond à la recherche.{% elif vue_suivi %}Aucune compétence dans le suivi pour cette section.{% else %}Aucune compétence ne correspond à la recherche.{% endif %}</p>{% endif %}
 </div>

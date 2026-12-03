@@ -29,7 +29,7 @@ def verifier_portee(classe, competence, *, eleve=None):
         raise PermissionDenied("Cette compétence n’est pas proposée à cet élève.")
 
 
-def preparer_arbre(arbre, classe, eleve=None):
+def preparer_arbre(arbre, classe, eleve=None, *, inclure_autres=False):
     if classe is None:
         return arbre
     locales = {c.competence_id: c.pk for c in CompetenceLocale.objects.filter(
@@ -48,10 +48,12 @@ def preparer_arbre(arbre, classe, eleve=None):
             actifs.setdefault(cid, set()).add(eid)
     historiques = set(eleve.observations.values_list("competence_id", flat=True)) if eleve else set()
     for d in arbre:
-        if eleve:
+        if eleve and not inclure_autres:
             d.visibles = [c for c in d.visibles if c.pk not in cibles
                           or eleve.pk in admis.get(c.pk, set()) or c.pk in historiques]
         for c in d.visibles:
+            if eleve and inclure_autres:
+                c.a_deja_suivi = c.pk not in cibles or eleve.pk in admis.get(c.pk, set()) or c.pk in historiques
             c.suivi_libre = c.pk in cibles
             c.libre_id = locales.get(c.pk)
             c.eleves_suivis_ids = actifs.get(c.pk, set())

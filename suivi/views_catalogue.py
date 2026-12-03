@@ -34,6 +34,12 @@ CONTEXTE = ("classement", "groupe", "eleve", "collectif")
 RETOUR_CATALOGUE = ("catalogue_retour", "source_retour")
 
 
+def reponse_fragment_catalogue(request, contexte):
+    response = render(request, "suivi/partiels/catalogue_resultats.html", contexte)
+    response.headers["X-Petits-Pas-Catalogue"] = "1"
+    return response
+
+
 def criteres_catalogue(request):
     return {cle: request.GET[cle][:300] for cle in (*FILTRES, *CONTEXTE, *RETOUR_CATALOGUE) if cle in request.GET}
 
@@ -641,9 +647,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         "filtres_actifs": filtres_actifs, "url_reinitialiser": lien(route, classe.pk, **reinitialiser),
     }
     if request.GET.get("fragment") == "1":
-        response = render(request, "suivi/partiels/catalogue_resultats.html", contexte)
-        response.headers["X-Petits-Pas-Catalogue"] = "1"
-        return response
+        return reponse_fragment_catalogue(request, contexte)
     groupe_retour = request.GET.get("catalogue_retour", "")
     source_retour = request.GET.get("source_retour", "")
     if re.fullmatch(r"catalogue-[a-f0-9]{12}|referentiels-espace-[A-Za-z0-9_-]{8,64}|destinations-publication", groupe_retour):

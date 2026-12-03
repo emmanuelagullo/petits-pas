@@ -277,7 +277,7 @@ def competence_saisissable(classe, competence, *, eleve=None):
         for d in arbre_competences(classe.ecole, classe=classe) for c in d.visibles)
 
 
-def arbre_competences(ecole, niveaux=None, *, classe=None, inclure_ids=(), eleve=None):
+def arbre_competences(ecole, niveaux=None, *, classe=None, inclure_ids=(), eleve=None, inclure_autres=False):
     from .suivi_libre import preparer_arbre
     arbre = _arbre_competences(ecole, niveaux, classe=classe, inclure_ids=inclure_ids)
-    return preparer_arbre(list(arbre), classe, eleve)
+    return preparer_arbre(list(arbre), classe, eleve, inclure_autres=inclure_autres)

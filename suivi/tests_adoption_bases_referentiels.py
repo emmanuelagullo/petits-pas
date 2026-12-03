@@ -431,6 +431,28 @@ class AdoptionBases(Base):
         self.assertEqual(regler("classe", []).status_code, 302)
         self.assertTrue(competence_saisissable(self.classe, competence, eleve=autre))
 
+    def test_recherche_eleve_etend_la_selection_dune_competence_commune(self):
+        from .services.selection_catalogue import regler_selection
+        from .suivi_libre import eleves_suivis
+
+        adoption = self.adopter()
+        competence = adoption.usages.get().competence
+        autre = Eleve.objects.create(ecole=self.ecole, prenom="Camille")
+        Scolarite.objects.create(eleve=autre, classe=self.classe,
+            annee_scolaire=self.classe.annee_scolaire, niveau="PS")
+        regler_selection(utilisateur=self.enseignant, classe=self.classe, competence=competence,
+                         adoption_attendue=adoption.pk, revision_attendue=0, ids=[self.eleve.pk])
+        page = self.client.get(reverse("saisie_eleve", args=[autre.pk]), {"q": competence.libelle})
+        self.assertContains(page, "Activer le suivi pour cet élève")
+        activation = self.client.post(page.context["url_resultats"], {
+            "action": "activer-suivi", "adoption": adoption.pk, "competence": competence.pk, "revision": 1,
+        })
+        apres = self.client.get(activation.url)
+        self.assertContains(apres, f'id="etat-c{competence.pk}"')
+        self.assertIn("retour_eleve=", apres.content.decode())
+        self.assertEqual(eleves_suivis(self.classe, competence), {autre.pk, self.eleve.pk})
+        self.assertFalse(Observation.objects.filter(eleve=autre).exists())
+
     def test_ajouter_depuis_un_autre_referentiel_pour_un_eleve(self):
         self.adopter()
         reference = self.b.definitions.get().identite.identifiant

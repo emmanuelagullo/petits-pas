@@ -30,7 +30,7 @@
   {% if responsable and competence.saisie_ouverte == False %}<small>Suivi fermé pour cet élève ; ses traces restent conservées.</small>{% endif %}
   {% include "suivi/partiels/date_reussite.html" %}
   <a class="trace-lien {% if obs.a_un_commentaire or obs.a_une_photo %}pleine{% endif %}"
-     href="{% url 'trace' eleve.pk competence.pk %}{% if filtre and filtre != 'tous' %}?niveaux={{ filtre }}{% endif %}"
+     href="{% url 'trace' eleve.pk competence.pk %}{% if retour_recherche_eleve %}?retour_eleve={{ retour_recherche_eleve|urlencode:'' }}{% if filtre and filtre != 'tous' %}&amp;niveaux={{ filtre }}{% endif %}{% elif filtre and filtre != 'tous' %}?niveaux={{ filtre }}{% endif %}"
      aria-label="{% if obs.a_un_commentaire or obs.a_une_photo %}Consulter ou ajouter une trace{% else %}Ajouter un commentaire ou une photo{% endif %}"
      title="{% if obs.a_un_commentaire or obs.a_une_photo %}Consulter ou ajouter une trace{% else %}Ajouter un commentaire ou une photo{% endif %}">
     {% if obs.a_un_commentaire or obs.a_une_photo %}
