@@ -1,3 +1,4 @@
+{% if affichage_eleve or saisie_collective %}<template data-resume-recherche-fragment>{% include "suivi/partiels/resume_recherche_competences.html" %}</template>{% endif %}
 {% if url_grille_classe %}<template data-url-grille-classe="{{ url_grille_classe }}"></template>{% endif %}
 <template data-actions-creation>{% include "suivi/partiels/creation_catalogue.html" %}</template>
 <template data-filtres-actifs>{% include "suivi/partiels/filtres_actifs_catalogue.html" %}</template>

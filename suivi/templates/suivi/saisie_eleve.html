@@ -9,7 +9,7 @@
 
 {% if classe %}<p class="sous-titre">{{ classe.nom }} · {{ classe.annee_scolaire }} · {{ eleve.get_niveau_display }}</p>{% endif %}
 {% include "suivi/partiels/recherche_competences.html" %}
-<p role="status" id="catalogue-etat">{{ nombre }} résultat{{ nombre|pluralize }}</p>
+<p role="status" id="catalogue-etat">{% if q or not affichage_eleve and not saisie_collective %}{{ nombre }} résultat{{ nombre|pluralize }}{% endif %}</p>
 <div id="catalogue-resultats" tabindex="-1">
   {% include "suivi/partiels/catalogue_resultats.html" %}
 </div>

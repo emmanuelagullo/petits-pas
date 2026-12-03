@@ -1,0 +1,1 @@
+<span class="aide" data-resume-recherche>{% if q %}· « {{ q|truncatechars:45 }} » · {% if reprise_externe %}{{ reprise_externe|length }} proposition{{ reprise_externe|length|pluralize }}{% else %}{{ nombre }} résultat{{ nombre|pluralize }}{% endif %}{% endif %}</span>

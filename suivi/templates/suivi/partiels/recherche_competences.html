@@ -1,6 +1,13 @@
 {% load static %}
-<form method="get" action="{{ url_catalogue }}" class="encadre recherche-catalogue" id="recherche-catalogue">
-  <label for="q">Rechercher une compétence</label>
+<form method="get" action="{{ url_catalogue }}" class="recherche-catalogue" id="recherche-catalogue">
+  {% include "suivi/partiels/filtre_competences.html" %}
+  {% if affichage_eleve or saisie_collective %}
+  <details class="encadre" data-volet-recherche="{% if affichage_eleve %}eleve{% else %}classe{% endif %}"{% if q or filtres_actifs or recherche_initiale %} open{% endif %}>
+    {% include "suivi/partiels/bouton_depliant.html" with libelle="Rechercher une compétence" partiel_resume="suivi/partiels/resume_recherche_competences.html" %}
+  {% else %}
+  <div class="encadre">
+  {% endif %}
+  <label for="q">{% if affichage_eleve or saisie_collective %}Libellé de la compétence{% else %}Rechercher une compétence{% endif %}</label>
   <input type="search" id="q" name="q" value="{{ q }}" maxlength="300"{% if depuis_ajout and not saisie_collective %} autofocus{% endif %}>
   {% if retour_catalogues %}<input type="hidden" name="catalogue_retour" value="{{ request.GET.catalogue_retour }}"><input type="hidden" name="source_retour" value="{{ request.GET.source_retour }}">{% endif %}
   {% if depuis_ajout %}<input type="hidden" name="ajouter" value="1">{% endif %}
@@ -8,14 +15,10 @@
 {% if recherche_initiale %}<input type="hidden" name="recherche_initiale" value="{{ recherche_initiale }}">{% endif %}
   <div class="actions soumission-catalogue">
     <button type="submit" class="bouton discret">{% include "suivi/partiels/icone_action.html" with icone="recherche" only %} Rechercher</button>
-    <span data-effacer-recherche>{% if q %}<a href="{{ url_effacer }}">Effacer la recherche</a>{% endif %}</span>
     <div data-actions-catalogue>{% include "suivi/partiels/creation_catalogue.html" %}</div>
   </div>
   {% if saisie_collective and source %}<input type="hidden" name="source" value="{{ source }}">{% endif %}
   {% if retour_grille %}<input type="hidden" name="retour" value="{{ retour_grille }}">{% endif %}
-  <fieldset class="groupe-filtres"><legend>Section des compétences</legend>
-    {% include "suivi/partiels/filtre_competences.html" %}
-  </fieldset>
   <div class="barre-filtres-edition" data-barre-filtres>
   <details data-panneau-filtre class="details-filtres-catalogue">
   <summary class="bouton discret">Filtres</summary>
@@ -47,5 +50,9 @@
   </div>
   </details>
   </div>
-  <div data-filtres-actifs>{% include "suivi/partiels/filtres_actifs_catalogue.html" %}</div>
+  {% if affichage_eleve or saisie_collective %}</details>{% else %}</div>{% endif %}
+  <div class="commandes-recherche">
+    <span data-effacer-recherche>{% if q %}<a href="{{ url_effacer }}">Effacer la recherche</a>{% endif %}</span>
+    <div data-filtres-actifs>{% include "suivi/partiels/filtres_actifs_catalogue.html" %}</div>
+  </div>
 </form>

@@ -530,7 +530,7 @@ button.bouton:disabled,
   flex-wrap: wrap;
   margin: 0 0 1.2rem;
 }
-.filtres a {
+.filtres a, .bandeau-sections label {
   padding: 0.4rem 0.8rem;
   border: 1px solid var(--trait);
   border-radius: 999px;
@@ -539,11 +539,17 @@ button.bouton:disabled,
   color: var(--ardoise);
   font-size: 0.9rem;
 }
-.filtres a[aria-current="true"] {
+.filtres a[aria-current="true"], .bandeau-sections label:has(:checked) {
   background: var(--ardoise);
   border-color: var(--ardoise);
   color: #fff;
 }
+
+.bandeau-sections label { position: relative; margin: 0; cursor: pointer; font-weight: inherit; }
+.bandeau-sections input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+.bandeau-sections label:has(:focus-visible) { outline: 2px solid var(--ardoise); outline-offset: 2px; }
+.commandes-recherche:not(:has(a)) { display: none; }
+.commandes-recherche { margin-block: .5rem; }
 
 /* ---------- Formulaires ---------- */
 

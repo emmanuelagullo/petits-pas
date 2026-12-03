@@ -485,12 +485,13 @@ scenarios:
     etapes:
       - { action: classe, classe: mesanges }
       - { action: lien, nom: "Saisir pour toute la classe" }
+      - { action: selecteur, selecteur: '[data-volet-recherche]:not([open]) > summary, [data-volet-recherche][open] input[type=search]' }
       - { action: selecteur, selecteur: "#recherche-catalogue .commandes-filtres button[aria-controls]" }
       - { action: visible, selecteur: '#recherche-catalogue input[name=niveau][value=contexte]' }
     cible: "#recherche-catalogue"
     capture: guide/observer/filtres-competences.png
     titre: Rechercher par section
-    legende: La section est accessible sous la recherche. Le volet Filtres permet de préciser le classement.
+    legende: La section reste accessible lorsque la recherche est repliée. Le volet Filtres permet de préciser le classement.
 
   - id: guide-zip-catalogue
     profil: remi
@@ -552,6 +553,7 @@ scenarios:
     etapes:
       - { action: classe, classe: cerfs_volants }
       - { action: lien, nom: "Saisir pour toute la classe" }
+      - { action: selecteur, selecteur: '[data-volet-recherche]:not([open]) > summary, [data-volet-recherche][open] input[type=search]' }
       - { action: visible, selecteur: "#recherche-catalogue:has(.soumission-catalogue button[hidden])" }
       - { action: remplir, selecteur: '#q', texte: "J’assemble une mosaïque de galets" }
       - { action: visible, selecteur: 'a[data-creation-competence]:has-text("J’assemble une mosaïque de galets")' }

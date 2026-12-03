@@ -13,10 +13,10 @@ statut = "disponible"
 ## Étapes
 
 1. Ouvrir la classe et choisir **Saisir pour toute la classe**.
-2. Taper quelques mots dans la recherche ou parcourir les rubriques. Sous la
-   recherche, **Sections de la classe** affiche les compétences des sections
-   présentes. Vous pouvez choisir une autre section ou **Tout le cycle**.
-   Ouvrir ensuite la compétence.
+2. Parcourir les rubriques ou ouvrir **Rechercher une compétence** et taper
+   quelques mots. Au-dessus des rubriques, **Sections de la classe** affiche
+   les compétences des sections présentes. Vous pouvez choisir une autre
+   section ou **Tout le cycle**. Ouvrir ensuite la compétence.
 3. Pour chaque élève concerné, sélectionner sa ligne : **réussi**, **en cours**,
    puis **pas encore observé** se succèdent.
 4. Utiliser **Saisir pour toute la classe** dans le fil d’Ariane pour retrouver

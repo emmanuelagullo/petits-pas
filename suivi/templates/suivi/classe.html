@@ -15,13 +15,7 @@
 <p class="sous-titre contexte-classe"><span>{{ classe.annee_scolaire }}</span><span class="pastille pastille-annee annee-{{ classe.statut_annee }}">{{ classe.libelle_statut_annee }}</span> · {{ eleves|length }} élève{{ eleves|length|pluralize }}{% if suivi_complet %} · {{ total_competences }} compétences au référentiel{% endif %}</p>
 
 {% if suivi_complet %}
-<div class="filtres">
-  <a href="?niveaux=classe" aria-current="{% if filtre == 'classe' %}true{% endif %}">Année de classe</a>
-  <a href="?niveaux=tous" aria-current="{% if filtre == 'tous' %}true{% endif %}">Tout le cycle</a>
-  <a href="?niveaux=PS" aria-current="{% if filtre == 'PS' %}true{% endif %}">Petite section</a>
-  <a href="?niveaux=MS" aria-current="{% if filtre == 'MS' %}true{% endif %}">Moyenne section</a>
-  <a href="?niveaux=GS" aria-current="{% if filtre == 'GS' %}true{% endif %}">Grande section</a>
-</div>
+{% include "suivi/partiels/filtre_competences.html" with bandeau_synthese=True section_choisie=filtre %}
 {% if filtre == "classe" %}<p class="aide">Réussites dans la section de chaque élève · Bilans de cette année scolaire.</p>{% endif %}
 {% endif %}
 

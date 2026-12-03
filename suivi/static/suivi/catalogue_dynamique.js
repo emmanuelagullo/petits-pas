@@ -10,6 +10,20 @@
   const actions = form.querySelector('[data-actions-catalogue]');
   const filtres = form.querySelector('[data-filtres-actifs]');
   const effacer = form.querySelector('[data-effacer-recherche]');
+  const volet = form.querySelector('[data-volet-recherche]');
+  if (volet) {
+    const cle = `recherche-competences:${volet.dataset.voletRecherche}`;
+    try {
+      if (!volet.open) volet.open = sessionStorage.getItem(cle) === '1';
+    } catch { /* Le dépliable reste utilisable sans stockage de session. */ }
+    let ouvert = volet.open;
+    volet.addEventListener('toggle', () => {
+      if (ouvert === volet.open) return;
+      ouvert = volet.open;
+      try { sessionStorage.setItem(cle, ouvert ? '1' : '0'); }
+      catch { /* Le dépliable reste utilisable sans stockage de session. */ }
+    });
+  }
   let minuterie, requete, sequence = 0;
   let sectionAMemoriser = false;
   let mutationEnCours;
@@ -37,6 +51,10 @@
       sectionAMemoriser = false;
       const contenu = document.createElement('template');
       contenu.innerHTML = html;
+      if (volet) {
+        const resume = contenu.content.querySelector('[data-resume-recherche-fragment]');
+        volet.querySelector('[data-resume-recherche]').replaceWith(resume.content.cloneNode(true));
+      }
       const lienGrille = document.querySelector('[data-grille-classe]');
       const urlGrille = contenu.content.querySelector('[data-url-grille-classe]');
       if (lienGrille && urlGrille) lienGrille.href = urlGrille.dataset.urlGrilleClasse;
@@ -78,10 +96,15 @@
       }
       etat.textContent = propositions
         ? `${propositions} proposition${propositions > 1 ? 's' : ''} dans les autres référentiels`
-        : `${nombre} résultat${nombre > 1 ? 's' : ''}`;
+        : volet && !form.elements.q.value.trim() ? '' : `${nombre} résultat${nombre > 1 ? 's' : ''}`;
     } catch (erreur) {
       if (version === sequence && erreur.name !== 'AbortError') {
         soumettre.hidden = false;
+        if (sectionAMemoriser) {
+          url.searchParams.set('memoriser_section', '1');
+          location.assign(url);
+          return;
+        }
         actions.inert = false;
         resultats.inert = false;
         etat.textContent = 'Recherche indisponible. Utilisez le bouton Rechercher.';

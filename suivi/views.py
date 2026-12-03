@@ -1191,6 +1191,8 @@ def classe_detail(request, pk):
     else:
         for eleve in eleves:
             eleve.nom_affiche = str(eleve)
+    from .sections_competences import SECTIONS
+
     filtre = request.GET.get("niveaux", "classe")
     if filtre not in FILTRES_NIVEAU_CLASSE:
         filtre = "classe"
@@ -1206,6 +1208,7 @@ def classe_detail(request, pk):
             "eleves": eleves,
             "total_competences": total,
             "filtre": filtre,
+            "sections": SECTIONS,
             "suivi_complet": suivi_complet,
             "peut_generer": peut_generer,
             "peut_gerer_referentiel": autorise(request.user, GERER_REFERENTIEL_CLASSE, classe),

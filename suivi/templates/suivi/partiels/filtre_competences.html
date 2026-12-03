@@ -1,8 +1,14 @@
-<div class="choix-segmentes">
-  <label><input type="radio" name="niveau" value="contexte"{% if section_choisie == "contexte" %} checked{% endif %}> {% if affichage_eleve %}Section de l’élève{% else %}Sections de la classe{% endif %}</label>
-  <label><input type="radio" name="niveau" value="tous"{% if section_choisie == "tous" %} checked{% endif %}> Tout le cycle</label>
+<div class="filtres bandeau-sections" role="{% if bandeau_synthese %}group{% else %}radiogroup{% endif %}" aria-label="{% if bandeau_synthese %}Périmètre de la synthèse{% else %}Section des compétences{% endif %}">
+  {% if bandeau_synthese %}
+    {% include "suivi/partiels/option_bandeau_section.html" with code="classe" libelle="Année de classe" %}
+  {% elif affichage_eleve %}
+    {% include "suivi/partiels/option_bandeau_section.html" with code="contexte" libelle="Section de l’élève" %}
+  {% else %}
+    {% include "suivi/partiels/option_bandeau_section.html" with code="contexte" libelle="Sections de la classe" %}
+  {% endif %}
+  {% include "suivi/partiels/option_bandeau_section.html" with code="tous" libelle="Tout le cycle" %}
   {% for code, libelle in sections.items %}
-  <label><input type="radio" name="niveau" value="{{ code }}"{% if section_choisie == code %} checked{% endif %}> {{ libelle }}</label>
+    {% include "suivi/partiels/option_bandeau_section.html" %}
   {% endfor %}
 </div>
-<noscript><button class="bouton discret" name="memoriser_section" value="1">Appliquer la section</button></noscript>
+{% if not bandeau_synthese %}<noscript><button class="bouton discret" name="memoriser_section" value="1">Appliquer la section</button></noscript>{% endif %}
