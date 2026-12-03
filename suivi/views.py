@@ -75,7 +75,7 @@ from .services.double_facteur import (
 )
 from .noms_archives import nom_zip
 from .navigation import (
-    chemin_classe, chemin_collectif, chemin_competence, filtre_competences, lien,
+    chemin_classe, chemin_collectif, chemin_competence, filtre_competences, lien, lien_creation_rubrique,
 )
 from .autorisations import (
     ACCEDER_APPLICATION,
@@ -1320,26 +1320,45 @@ def saisie_eleve(request, pk):
     niveaux = None if filtre == "tous" else [filtre]
 
     etats = {o.competence_id: o for o in _observations_visibles(request.user, eleve)}
-    domaines = []
     courante = eleve.scolarite_courante()
-    if courante and classe_historique(courante.classe):
+    historique = bool(courante and classe_historique(courante.classe))
+    if historique:
         visibles = set(etats)
         etats = {o.competence_id: projeter_etat_classe(o)
                  for o in observations_classe(courante.classe).filter(eleve=eleve, competence_id__in=visibles)}
     classe = courante.classe if courante else None
-    from .rubriques import regrouper_rubriques_saisie, rubriques_saisissables
-    arbre = regrouper_rubriques_saisie(_arbre(ecole, niveaux, classe=classe, eleve=eleve), adoption_courante(classe))
-    for d in rubriques_saisissables(arbre, classe):
-        lignes = [(c, etats.get(c.pk)) for c in d.visibles]
-        domaines.append((d, lignes))
+    adoption = adoption_courante(classe)
+    responsable = autorise(request.user, MODIFIER_ETAT, eleve) and not historique
+    retour_grille = _retour_grille_eleve(request)
+    contexte_creation = {"eleve": eleve.pk, "origine": "eleve"}
+    if retour_grille:
+        contexte_creation["retour"] = retour_grille
+    peut_creer = responsable and adoption and not adoption.clos
+    from .rubriques import groupes_suivi, regrouper_rubriques_saisie, rubriques_saisissables
 
-    return render(
-        request,
-        "suivi/saisie_eleve.html",
-        {"eleve": eleve, "classe": classe, "domaines": domaines, "filtre": filtre,
-         "retour_grille": _retour_grille_eleve(request),
-         "responsable": autorise(request.user, MODIFIER_ETAT, eleve) and not (courante and classe_historique(courante.classe))},
-    )
+    arbre = regrouper_rubriques_saisie(_arbre(ecole, niveaux, classe=classe, eleve=eleve), adoption)
+    rubriques = []
+    for domaine in rubriques_saisissables(arbre, classe):
+        ancre = f"rubrique-suivi-{domaine.pk}"
+        rubrique = {"id": domaine.pk, "nom": domaine.nom, "ancre": ancre, "groupes": []}
+        if peut_creer:
+            rubrique["ajout_url"] = lien_creation_rubrique(classe, domaine, filtre=filtre,
+                rubrique_retour=ancre, **contexte_creation)
+        for sous_id, nom, competences in groupes_suivi(domaine, domaine.visibles):
+            sous_ancre = f"sous-rubrique-suivi-{domaine.pk}-{sous_id}" if nom else ""
+            groupe = {"id": sous_id, "nom": nom, "ancre": sous_ancre, "lignes": [
+                {"competence": c, "observation": etats.get(c.pk)} for c in competences
+            ]}
+            if peut_creer and sous_id:
+                groupe["ajout_url"] = lien_creation_rubrique(classe, domaine, sous_id, filtre=filtre,
+                    rubrique_retour=sous_ancre, **contexte_creation)
+            rubrique["groupes"].append(groupe)
+        rubriques.append(rubrique)
+
+    return render(request, "suivi/saisie_eleve.html", {
+        "eleve": eleve, "classe": classe, "rubriques": rubriques, "filtre": filtre,
+        "retour_grille": retour_grille, "responsable": responsable,
+    })
 
 
 @acces_requis

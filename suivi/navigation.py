@@ -20,6 +20,12 @@ def lien(route, *args, filtre="tous", ancre="", **params):
     return url + ("#" + ancre if ancre else "")
 
 
+def lien_creation_rubrique(classe, rubrique, sous_id=None, *, filtre="tous", **contexte):
+    domaine = getattr(rubrique, "parents_sous_domaines", {}).get(sous_id, rubrique.pk)
+    return lien("ajouter_reussite", classe.pk, filtre=filtre, creer=1, domaine=domaine,
+                **({"sous_domaine": sous_id} if sous_id else {}), **contexte)
+
+
 def retour_catalogue_ajout(request, classe):
     if request.GET.get("origine") != "catalogue":
         return ""

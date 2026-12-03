@@ -201,7 +201,10 @@ class ParcoursPresentation(Base):
                     with CaptureQueriesContext(connection) as requetes:
                         page = self.client.get(url)
                     self.assertContains(page, "Apprentissage fictif 39")
-                    self.assertEqual(sum(len(lignes) for _, lignes in page.context["domaines"]), 41)
+                    if url == urls[0]:
+                        self.assertContains(page, 'class="ligne" id="c', count=41)
+                    else:
+                        self.assertEqual(sum(len(lignes) for _, lignes in page.context["domaines"]), 41)
                     self.assertContains(page, 'class="icone-liste"', count=40)
                     # Une quarantaine de lignes ne doit pas entraîner plus de
                     # cent lectures de scolarité/école/adoption comme auparavant.

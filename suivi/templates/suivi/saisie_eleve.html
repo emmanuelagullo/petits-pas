@@ -1,6 +1,5 @@
 {% extends "suivi/base.html" %}
 {% load navigation_suivi %}
-{% load suivi_libre %}
 {% block titre %}{{ eleve.prenom }}{% endblock %}
 {% block contenu %}
 {% if retour_grille %}<p class="sans-impression"><a class="bouton discret" href="{{ retour_grille }}">Retour à la grille</a></p>{% endif %}
@@ -15,21 +14,11 @@
 <div>
 <section data-zone-sommaire="competences-eleve" aria-labelledby="competences-eleve">
 <h2 id="competences-eleve" tabindex="-1" data-titre-sommaire>Compétences</h2>
-{% for domaine, lignes in domaines %}
-<div class="domaine" data-zone-sommaire="rubrique-suivi-{{ forloop.counter }}">
-  <h3 id="rubrique-suivi-{{ forloop.counter }}" tabindex="-1" data-titre-sommaire="competences-eleve">{{ domaine.nom }}</h3>
-  {% if responsable %}<div class="actions action-classement">{% include "suivi/partiels/action_ajout_competence.html" with sous_id=None principale=True %}</div>{% endif %}
-  {% groupes_suivi domaine lignes as groupes %}
-  {% for sous_id, nom, sous_lignes in groupes %}
-  {% if nom %}<div data-zone-sommaire="sous-rubrique-suivi-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">{% endif %}
-  {% if nom %}<h4 id="sous-rubrique-suivi-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" tabindex="-1" data-titre-sommaire="rubrique-suivi-{{ forloop.parentloop.counter }}">{{ nom }}</h4>{% if responsable %}<div class="actions action-classement">{% include "suivi/partiels/action_ajout_competence.html" %}</div>{% endif %}{% endif %}
-  {% for competence, obs in sous_lignes %}{% include "suivi/partiels/case_competence.html" %}{% endfor %}
-  {% if nom %}</div>{% endif %}
-  {% endfor %}
-</div>
-{% empty %}
+{% if rubriques %}
+{% include "suivi/partiels/rubriques_competences.html" with vue_suivi=True affichage_eleve=True afficher_rubriques_ouvertes=True niveau_domaine=3 niveau_sous_domaine=4 %}
+{% else %}
 <div class="vide"><p>Aucune catégorie disponible. Vérifiez les propositions de départ de l’école.</p></div>
-{% endfor %}
+{% endif %}
 </section>
 
 <section data-zone-sommaire="carnet-parcours" aria-labelledby="carnet-parcours">

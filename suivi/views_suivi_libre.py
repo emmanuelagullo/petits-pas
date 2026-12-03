@@ -1,3 +1,4 @@
+import re
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from django.contrib import messages
@@ -14,7 +15,7 @@ from .rubriques import contenu_classement
 from .referentiels import adoption_courante, classe_historique
 from .services.suivi_libre import ajouter_reussite, associer
 from .services.medias_django import preparer_image
-from .views import acces_requis
+from .views import _retour_grille_eleve, acces_requis
 from .contexte_ecole import ecole_courante
 
 
@@ -57,6 +58,14 @@ def suivi_libre(request, pk, locale_pk=None):
                              and (not eleve or request.GET.get("portee") == "classe") else "eleves")
         initial["reussite"] = False
     retour_catalogue = retour_catalogue_ajout(request, classe)
+    retour_eleve = ""
+    if eleve and creation and request.GET.get("origine") == "eleve":
+        ancre = request.GET.get("rubrique_retour", "")[:80]
+        if not re.fullmatch(r"(?:sous-)?rubrique-suivi-[0-9]+(?:-[0-9]+)?", ancre):
+            ancre = "competences-eleve"
+        grille = _retour_grille_eleve(request)
+        retour_eleve = lien("saisie_eleve", eleve.pk, filtre=filtre, ancre=ancre,
+                            **({"retour": grille} if grille else {}))
     attendu = {"classe": classe.pk, "compte": request.user.pk, "adoption": adoption.pk, "locale": locale_pk}
     initial["jeton"] = signing.dumps(attendu, salt="suivi-libre")
     options = dict(classe=classe, initial=initial)
@@ -110,6 +119,15 @@ def suivi_libre(request, pk, locale_pk=None):
                     libelle=d["libelle"], niveau=d["niveau"], date_observation=d["date_observation"],
                     commentaire=d["commentaire"], photo=photo, adoption_attendue=adoption.pk, reussite=d["reussite"], icone=d["icone"])
                 messages.success(request, "Compétence ajoutée au suivi des élèves sélectionnés.")
+            if retour_eleve:
+                if d.get("portee") == "classe" or eleve.pk in d["eleves"]:
+                    destination = urlsplit(retour_eleve)
+                    parametres = dict(parse_qsl(destination.query))
+                    if filtre != "tous":
+                        parametres["niveaux"] = d["niveau"]
+                    retour_eleve = destination._replace(query=urlencode(parametres)).geturl()
+                    retour_eleve = ancrer_competence(retour_eleve, resultat.competence_id)
+                return redirect(retour_eleve)
             if eleve:
                 return redirect(lien("saisie_eleve", eleve.pk, filtre=filtre, ancre=f"c{resultat.competence_id}"))
             if retour_catalogue:
@@ -130,7 +148,7 @@ def suivi_libre(request, pk, locale_pk=None):
     images = images_du_choix_icone(form.fields["icone"].choices) if not locale else {}
     return render(request, "suivi/suivi_libre.html", {"classe": classe, "form": form,
         "locale": locale, "creation": creation, "images_fournies": images, "doublons": doublons, "eleve": eleve,
-        "retour_catalogue": retour_catalogue, "selection_initiale": bool(initial.get("eleves"))})
+        "retour_catalogue": retour_catalogue, "retour_eleve": retour_eleve, "selection_initiale": bool(initial.get("eleves"))})
 
 
 @acces_requis

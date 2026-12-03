@@ -518,6 +518,31 @@ class ParcoursAjoutCompetence(Base):
     setUp = SuiviLibre.setUp
     adopter = SuiviLibre.adopter
 
+    def test_ajouter_depuis_une_rubrique_de_leleve(self):
+        self.client.force_login(self.enseignant)
+        saisie = reverse("saisie_eleve", args=[self.eleve.pk])
+        page = self.client.get(saisie, {"niveaux": self.eleve.niveau})
+        rubrique = next(r for r in page.context["rubriques"] if r["id"] == self.entree["domaine_id"])
+        self.assertContains(page, f'data-zone-sommaire="{rubrique["ancre"]}" open')
+        self.assertContains(page, 'class="bouton discret"')
+        self.assertContains(page, "Tout déplier")
+        url = rubrique["ajout_url"]
+        self.assertTrue(url.startswith(reverse("ajouter_reussite", args=[self.classe.pk])))
+        creation = self.client.get(url)
+        form = creation.context["form"]
+        self.assertEqual(form["portee"].value(), "eleves")
+        self.assertEqual(form["eleves"].value(), [self.eleve.pk])
+        self.assertEqual(form["domaine"].value(), str(rubrique["id"]))
+        self.assertFalse(form["reussite"].value())
+        self.assertEqual(creation.context["retour_eleve"], f'{saisie}?niveaux={self.eleve.niveau}#{rubrique["ancre"]}')
+        response = self.client.post(url, {
+            "jeton": form["jeton"].value(), "portee": "eleves", "eleves": [self.eleve.pk],
+            "libelle": "Je compare deux objets", "domaine": rubrique["id"], "niveau": self.eleve.niveau,
+        })
+        competence = CompetenceLocale.objects.get(competence__libelle="Je compare deux objets").competence
+        self.assertRedirects(response, f"{saisie}?niveaux={self.eleve.niveau}#c{competence.pk}")
+        self.assertFalse(Observation.objects.filter(competence=competence).exists())
+
     def test_liens_distinguent_les_parcours_sans_elargir_les_droits(self):
         self.client.force_login(self.enseignant)
         libre = reverse("ajouter_reussite", args=[self.classe.pk])

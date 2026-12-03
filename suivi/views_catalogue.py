@@ -18,7 +18,7 @@ from .contexte_ecole import ecole_courante
 from .forms_suivi_libre import PorteeCatalogueForm
 from .gestion_catalogue import changer_visibilite, deplacer
 from .models import AdaptationCompetence, Competence, DisponibiliteCompetenceLocale
-from .navigation import ancrer_competence, chemin_classe, chemin_retour_competences, lien, retour_competences
+from .navigation import ancrer_competence, chemin_classe, chemin_retour_competences, lien, lien_creation_rubrique, retour_competences
 from .referentiels import adoption_courante, contenu_adoption, contenu_origine
 from .rubriques import contenu_classement, groupes_suivi, regrouper_rubriques_saisie, rubriques_masquees, rubriques_saisissables
 from .services.adaptations_referentiels import ajouter_au_suivi
@@ -476,16 +476,15 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                        retour=ancrer_competence(url_resultats, c.pk))} for c in suivies
                 ]}
                 if sous_id and (gerer or cibler):
-                    parent = getattr(rubrique, "parents_sous_domaines", {}).get(sous_id, rubrique.pk)
-                    groupe_affiche["ajout_url"] = lien("ajouter_reussite", classe.pk, filtre=niveau or "tous",
-                        creer=1, origine="catalogue", collectif=1, domaine=parent, sous_domaine=sous_id,
+                    groupe_affiche["ajout_url"] = lien_creation_rubrique(classe, rubrique, sous_id, filtre=niveau or "tous",
+                        origine="catalogue", collectif=1,
                         libelle=q, retour=url_resultats)
                 groupes_rubrique.append(groupe_affiche)
             if groupes_rubrique or not (q or sous_domaine):
                 entree = {"id": rubrique.pk, "nom": rubrique.nom, "groupes": groupes_rubrique}
                 if (gerer or cibler) and not sous_domaine:
-                    entree["ajout_url"] = lien("ajouter_reussite", classe.pk, filtre=niveau or "tous",
-                        creer=1, origine="catalogue", collectif=1, domaine=rubrique.pk, libelle=q, retour=url_resultats)
+                    entree["ajout_url"] = lien_creation_rubrique(classe, rubrique, filtre=niveau or "tous",
+                        origine="catalogue", collectif=1, libelle=q, retour=url_resultats)
                 rubriques_suivi.append(entree)
         nombre_suivi = len(competences_suivies)
         effectif = repartition_competences(classe, competences_suivies)
