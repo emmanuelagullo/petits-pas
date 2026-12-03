@@ -4,10 +4,10 @@
     {% if creer_en_priorite %}
     {% include "suivi/partiels/bouton_depliant.html" with libelle=libelle_creation principal=True only %}
     {% else %}
-    {% include "suivi/partiels/bouton_depliant.html" with libelle="Créer une compétence distincte" only %}
+    {% include "suivi/partiels/bouton_depliant.html" with libelle="+ Créer une compétence distincte" only %}
     {% endif %}
     {% if not creer_en_priorite or q|length > 55 %}<p><strong>{{ q }}</strong></p>{% endif %}
-    {% if url_creation_classe and not url_creation_ciblee or url_creation_classe and not eleve and not collectif %}
+    {% if url_creation_classe and not url_creation_ciblee or url_creation_classe and not eleve %}
     {% include "suivi/partiels/portees_creation_catalogue.html" with portee_classe=True principale=True %}
     {% include "suivi/partiels/portees_creation_catalogue.html" with portee_classe=False principale=False %}
     {% else %}

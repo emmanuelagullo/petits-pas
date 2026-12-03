@@ -78,6 +78,10 @@ class ReussiteLibreForm(SelectionElevesForm):
         if d.get("sous_domaine") and not any(s["id"] == d["sous_domaine"] and s["domaine_id"] == d.get("domaine")
                                            for s in self.contenu.get("sous_domaines", [])):
             self.add_error("sous_domaine", "Ce sous-domaine appartient à un autre domaine.")
+        if d.get("portee") == "classe":
+            if d.get("reussite") or d.get("commentaire") or d.get("photo"):
+                raise forms.ValidationError("Pour enregistrer une réussite ou une trace ici, choisissez les élèves concernés.")
+            return d
         if (d.get("reussite") or d.get("commentaire") or d.get("photo")) and not d.get("date_observation"):
             self.add_error("date_observation", "Indiquez la date du constat.")
         from .models import bornes_annee_scolaire
@@ -85,3 +89,13 @@ class ReussiteLibreForm(SelectionElevesForm):
         if d.get("date_observation") and not debut <= d["date_observation"] <= fin:
             self.add_error("date_observation", "La date doit appartenir à l’année scolaire de la classe.")
         return d
+
+class CreationCompetenceForm(ReussiteLibreForm, PorteeCatalogueForm):
+    """Les champs de la saisie libre et le choix de portée du catalogue."""
+
+    def __init__(self, *args, portee_classe, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not portee_classe:
+            self.fields["portee"].choices = [choix for choix in self.fields["portee"].choices if choix[0] == "eleves"]
+            self.fields["portee"].widget = forms.HiddenInput()
+        self.order_fields(["libelle", "niveau", "domaine", "sous_domaine", "portee", "eleves"])

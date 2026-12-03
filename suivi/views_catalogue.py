@@ -20,7 +20,7 @@ from .gestion_catalogue import changer_visibilite, deplacer
 from .models import AdaptationCompetence, Competence, DisponibiliteCompetenceLocale
 from .navigation import ancrer_competence, chemin_classe, chemin_retour_competences, lien, retour_competences
 from .referentiels import adoption_courante, contenu_adoption, contenu_origine
-from .rubriques import contenu_classement, regrouper_rubriques_saisie, rubriques_masquees, rubriques_saisissables
+from .rubriques import contenu_classement, groupes_suivi, regrouper_rubriques_saisie, rubriques_masquees, rubriques_saisissables
 from .services.adaptations_referentiels import ajouter_au_suivi
 from .services.ajouts_referentiels import catalogue_reprises, reprendre_ajout
 from .services.sources_catalogue import ajouter_depuis_source, cle_source_ajout, competence_id_source, lignes_source, sources_catalogue
@@ -450,15 +450,45 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         {"source": source, "niveau": niveau, "domaine": domaine, "sous_domaine": sous_domaine},
         visibles, exacte_visible, recherche_initiale or url_resultats,
     )
-    domaines_suivi = []
-    vue_suivi = saisie_collective and not (deplacement or q or source or domaine or sous_domaine or inclure_masquees or inclure_competences_masquees)
-    effectif = 0
+    rubriques_suivi = []
+    vue_suivi = saisie_collective and not (deplacement or source or inclure_masquees or inclure_competences_masquees)
+    effectif = nombre_suivi = 0
     if vue_suivi:
         from .referentiels import arbre_competences
         from .statistiques import repartition_competences
+
+        resultats = {l["competence"].pk: l for l in lignes if not l["disponible"]}
         arbre = arbre_competences(classe.ecole, [niveau] if niveau else None, classe=classe)
-        domaines_suivi = [(d, d.visibles) for d in rubriques_saisissables(regrouper_rubriques_saisie(arbre, adoption), classe)]
-        effectif = repartition_competences(classe, [c for _, cs in domaines_suivi for c in cs])
+        competences_suivies = []
+        for rubrique in rubriques_saisissables(regrouper_rubriques_saisie(arbre, adoption), classe):
+            if domaine and domaine != rubrique.nom:
+                continue
+            groupes_rubrique = []
+            for sous_id, nom, competences in groupes_suivi(rubrique, rubrique.visibles):
+                if sous_domaine and sous_domaine != nom:
+                    continue
+                suivies = [c for c in competences if c.pk in resultats] if q else competences
+                if q and not suivies:
+                    continue
+                competences_suivies.extend(suivies)
+                groupe_affiche = {"id": sous_id, "nom": nom, "lignes": [
+                    {"competence": c, "url": lien("saisie_competence", classe.pk, c.pk, filtre=niveau or "tous",
+                       retour=ancrer_competence(url_resultats, c.pk))} for c in suivies
+                ]}
+                if sous_id and (gerer or cibler):
+                    parent = getattr(rubrique, "parents_sous_domaines", {}).get(sous_id, rubrique.pk)
+                    groupe_affiche["ajout_url"] = lien("ajouter_reussite", classe.pk, filtre=niveau or "tous",
+                        creer=1, origine="catalogue", collectif=1, domaine=parent, sous_domaine=sous_id,
+                        libelle=q, retour=url_resultats)
+                groupes_rubrique.append(groupe_affiche)
+            if groupes_rubrique or not (q or sous_domaine):
+                entree = {"id": rubrique.pk, "nom": rubrique.nom, "groupes": groupes_rubrique}
+                if (gerer or cibler) and not sous_domaine:
+                    entree["ajout_url"] = lien("ajouter_reussite", classe.pk, filtre=niveau or "tous",
+                        creer=1, origine="catalogue", collectif=1, domaine=rubrique.pk, libelle=q, retour=url_resultats)
+                rubriques_suivi.append(entree)
+        nombre_suivi = len(competences_suivies)
+        effectif = repartition_competences(classe, competences_suivies)
     # Le sous-domaine d'origine sert à la création, même après consultation d'une autre source.
     criteres_creation = {**parametres, "source": "", "domaine": "", "sous_domaine": ""} if source else parametres
     creation = {"libelle": q, "origine": "catalogue",
@@ -475,6 +505,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                          and g["domaine_id"] == correspondance["id"]), None)
             if sous:
                 creation["sous_domaine"] = sous["id"]
+    cible_creation = {"eleve": eleve.pk} if eleve else {"collectif": 1} if collectif else {}
     selections = (
         ("source", sources[source][0] if source else filtres_ajouts.get(filtre_ajouts, "")),
         ("niveau", SECTIONS.get(niveau, "")),
@@ -583,10 +614,10 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         "publication_export": request.GET.get("publication", "") if re.fullmatch(
             r"[0-9]{1,18}", request.GET.get("publication", "")) else "",
         "partage_depuis_catalogue": gerer and classe.etat == classe.ACTIVE and not (depuis_ajout or saisie_collective),
-        "saisie_collective": saisie_collective, "vue_suivi": vue_suivi, "domaines_suivi": domaines_suivi,
+        "saisie_collective": saisie_collective, "vue_suivi": vue_suivi, "rubriques": rubriques_suivi,
         "effectif": effectif, "filtre": niveau or "tous", "responsable": cibler,
-        "libelle_creation": f"Créer « {truncatechars(q, 55)} »",
-        "creer_en_priorite": bool(cle and not correspondances), "creation_proposee": bool(cle and not exacte), "recherches_elargies": recherches_elargies,
+        "libelle_creation": f"+ Créer « {truncatechars(q, 55)} »" if q else "+ Créer une nouvelle compétence",
+        "creer_en_priorite": not correspondances, "creation_proposee": not exacte, "recherches_elargies": recherches_elargies,
         "classe": classe, "adoption": adoption, "ariane": chemin_classe(classe),
         "q": q, "niveau": niveau, "domaine": domaine,
         "domaines": domaines, "groupes": groupes, "sous_domaine": sous_domaine,
@@ -597,13 +628,13 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             groupes_sources, key=lambda nom: ordre_provenance(provenances[nom]),
         )],
         "nouvelle_edition": nouveaux, "nom_source": sources[source][0] if source else "",
-        "disponibles": disponibles, "lignes": lignes, "nombre": sum(len(cs) for _, cs in domaines_suivi) if vue_suivi else len(lignes) + len(disponibles),
+        "disponibles": disponibles, "lignes": lignes, "nombre": nombre_suivi if vue_suivi else len(lignes) + len(disponibles),
         "depuis_ajout": depuis_ajout, "peut_ajouter": gerer or cibler,
         "peut_regler_referentiel": autorise(request.user, GERER_REFERENTIEL_CLASSE, classe),
-        "url_creation_classe": lien("ajouts_classe", classe.pk, filtre=niveau or "tous", creer=1,
-            ancre="creer", **creation) if gerer else "",
-        "url_creation_ciblee": lien("ajouter_reussite", classe.pk, filtre=niveau or "tous", **creation,
-            **({"eleve": eleve.pk} if eleve else {"collectif": 1} if collectif else {})) if cibler else "",
+        "url_creation_classe": lien("ajouter_reussite", classe.pk, filtre=niveau or "tous", creer=1, portee="classe",
+            **creation, **cible_creation) if gerer and cibler else "",
+        "url_creation_ciblee": lien("ajouter_reussite", classe.pk, filtre=niveau or "tous", creer=1, portee="eleves",
+            **creation, **cible_creation) if cibler else "",
         "contexte_ajout": {cle: parametres[cle] for cle in CONTEXTE if cle in parametres},
         "eleve": eleve, "collectif": collectif,
         "url_catalogue": reverse(route, args=[classe.pk]),

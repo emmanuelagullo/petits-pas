@@ -1,13 +1,15 @@
+from urllib.parse import parse_qsl, urlencode, urlsplit
+
 from django.contrib import messages
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
-from .autorisations import MODIFIER_ETAT, charger_classe_autorisee, charger_eleve_autorise
+from .autorisations import GERER_REFERENTIEL_CLASSE, MODIFIER_ETAT, autorise, charger_classe_autorisee, charger_eleve_autorise
 from .catalogue_competences import doublons_classe
 from .models import CompetenceLocale
 from .navigation import ancrer_competence, filtre_competences, lien, retour_catalogue_ajout
-from .forms_suivi_libre import ReussiteLibreForm, SelectionElevesForm
+from .forms_suivi_libre import CreationCompetenceForm, ReussiteLibreForm, SelectionElevesForm
 from .rubriques import contenu_classement
 from .referentiels import adoption_courante, classe_historique
 from .services.suivi_libre import ajouter_reussite, associer
@@ -48,13 +50,22 @@ def suivi_libre(request, pk, locale_pk=None):
             from django.http import Http404
             raise Http404
         initial.update(eleves=[eleve.pk], niveau=eleve.niveau, reussite=True)
+    creation = not locale and request.GET.get("creer") == "1"
+    if creation:
+        portee_classe = autorise(request.user, GERER_REFERENTIEL_CLASSE, classe)
+        initial["portee"] = ("classe" if portee_classe and request.GET.get("portee") != "eleves"
+                             and (not eleve or request.GET.get("portee") == "classe") else "eleves")
+        initial["reussite"] = False
     retour_catalogue = retour_catalogue_ajout(request, classe)
     attendu = {"classe": classe.pk, "compte": request.user.pk, "adoption": adoption.pk, "locale": locale_pk}
     initial["jeton"] = signing.dumps(attendu, salt="suivi-libre")
     options = dict(classe=classe, initial=initial)
     if not locale:
         options["contenu"] = contenu_classement(adoption)
-    form = (SelectionElevesForm if locale else ReussiteLibreForm)(
+    if creation:
+        options["portee_classe"] = portee_classe
+    formulaire = CreationCompetenceForm if creation else SelectionElevesForm if locale else ReussiteLibreForm
+    form = formulaire(
         request.POST if request.method == "POST" else None, request.FILES or None, **options)
     doublons = []
     if request.method == "POST" and form.is_valid():
@@ -78,16 +89,35 @@ def suivi_libre(request, pk, locale_pk=None):
             if request.POST.get("confirmer_doublon") != "1":
                 doublons = doublons_classe(classe, d["libelle"], request.user)
                 if doublons:
+                    if creation:
+                        for ligne in doublons:
+                            competence = ligne["competence"]
+                            if competence.active and not ligne["disponible"]:
+                                ligne["url_doublon"] = lien("saisie_competence", classe.pk, competence.pk,
+                                    filtre=filtre, retour=retour_catalogue)
                     raise ValidationError("Vérifiez la compétence existante avant de créer un doublon.")
-            photo = preparer_image(d["photo"]) if d.get("photo") else None
-            resultat = ajouter_reussite(utilisateur=request.user, classe=classe,
-                ids=d["eleves"], domaine_id=d["domaine"], sous_domaine_id=d["sous_domaine"],
-                libelle=d["libelle"], niveau=d["niveau"], date_observation=d["date_observation"],
-                commentaire=d["commentaire"], photo=photo, adoption_attendue=adoption.pk, reussite=d["reussite"], icone=d["icone"])
-            messages.success(request, "Compétence ajoutée au suivi des élèves sélectionnés.")
+            if d.get("portee") == "classe":
+                from .services.ajouts_referentiels import creer_ajout
+
+                resultat = creer_ajout(utilisateur=request.user, ecole=classe.ecole, annee=classe.annee_scolaire,
+                    classe=classe, adoption_attendue=adoption.pk, domaine_id=d["domaine"],
+                    sous_domaine_id=d["sous_domaine"], libelle=d["libelle"], niveau=d["niveau"], icone=d["icone"])
+                messages.success(request, "Compétence ajoutée au référentiel de la classe.")
+            else:
+                photo = preparer_image(d["photo"]) if d.get("photo") else None
+                resultat = ajouter_reussite(utilisateur=request.user, classe=classe,
+                    ids=d["eleves"], domaine_id=d["domaine"], sous_domaine_id=d["sous_domaine"],
+                    libelle=d["libelle"], niveau=d["niveau"], date_observation=d["date_observation"],
+                    commentaire=d["commentaire"], photo=photo, adoption_attendue=adoption.pk, reussite=d["reussite"], icone=d["icone"])
+                messages.success(request, "Compétence ajoutée au suivi des élèves sélectionnés.")
             if eleve:
                 return redirect(lien("saisie_eleve", eleve.pk, filtre=filtre, ancre=f"c{resultat.competence_id}"))
             if retour_catalogue:
+                if creation:
+                    destination = urlsplit(retour_catalogue)
+                    filtres = {k: v for k, v in parse_qsl(destination.query) if k not in
+                               {"q", "niveau", "niveaux", "domaine", "sous_domaine", "classement", "groupe", "source"}}
+                    retour_catalogue = destination._replace(query=urlencode(filtres)).geturl()
                 retour_catalogue = ancrer_competence(retour_catalogue, resultat.competence_id)
                 if retour_catalogue.partition("?")[0].partition("#")[0] == lien("catalogue_competences", classe.pk):
                     return redirect(retour_catalogue)
@@ -97,7 +127,7 @@ def suivi_libre(request, pk, locale_pk=None):
             form.add_error(None, "Le formulaire a expiré. Consultez à nouveau cette page." if isinstance(exc, signing.BadSignature) else exc)
     reprises = reprises_ciblees_autorisees(request.user, classe).select_related("competence")
     return render(request, "suivi/suivi_libre.html", {"classe": classe, "form": form,
-        "locale": locale, "reprises": reprises, "doublons": doublons, "eleve": eleve,
+        "locale": locale, "creation": creation, "reprises": reprises, "doublons": doublons, "eleve": eleve,
         "retour_catalogue": retour_catalogue, "selection_initiale": bool(initial.get("eleves"))})
 
 

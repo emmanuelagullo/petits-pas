@@ -1,6 +1,6 @@
 <fieldset class="encadre complements-facultatifs">
   <legend>Compléments facultatifs</legend>
-  <fieldset class="groupe-constat">
+  <fieldset class="groupe-constat"{% if creation %} data-choix-eleves{% endif %}>
     <legend>Réussite et trace</legend>
     <p>{{ form.date_observation.label_tag }} {{ form.date_observation }} {{ form.date_observation.errors }}<small class="aide">À renseigner si vous enregistrez une réussite ou une trace.</small></p>
     <fieldset class="option-constat">

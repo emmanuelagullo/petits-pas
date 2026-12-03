@@ -46,6 +46,8 @@ for (const groupe of document.querySelectorAll('[data-choix-eleves]')) {
     groupe.hidden = choix.value !== 'eleves';
     groupe.disabled = groupe.hidden;
   };
-  for (const option of choix) option.addEventListener('change', actualiser);
+  formulaire.addEventListener('change', événement => {
+    if (événement.target.name === 'portee') actualiser();
+  });
   actualiser();
 }

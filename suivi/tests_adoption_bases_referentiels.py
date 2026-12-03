@@ -117,7 +117,9 @@ class AdoptionBases(Base):
         self.assertEqual(creation.context["form"].initial["libelle"], "zqjx inventée")
         self.assertContains(creation, f"{url}?q=")
         page = self.client.get(url, {"q": "parlé"})
-        self.assertContains(page, "Voir le suivi")
+        self.assertContains(page, 'class="repartition-observations"')
+        self.assertContains(page, "Tout déplier")
+        self.assertNotContains(page, "Voir le suivi")
         detail = self.client.get(page.context["lignes"][0]["url"])
         self.assertEqual(detail.context["ariane"][-1][1],
                          page.context["url_resultats"] + f'#c{page.context["lignes"][0]["competence"].pk}')
@@ -168,9 +170,8 @@ class AdoptionBases(Base):
 
     def test_rubriques_classe_activation_masquage_et_cloture(self):
         from .exports_classe import selection_classe
-        from .models import Domaine, RubriqueClasse, SousDomaine
+        from .models import CompetenceLocale, Domaine, RubriqueClasse, SousDomaine
         from .referentiels import contenu_adoption
-        from .services.ajouts_referentiels import creer_ajout
         adoption = self.adopter()
         url = reverse("gerer_rubriques", args=[self.classe.pk])
         base = {"adoption_id": adoption.pk, "ordre": 2}
@@ -180,9 +181,34 @@ class AdoptionBases(Base):
             "nom": "Jardin"}), url)
         sous = SousDomaine.objects.get(domaine=domaine)
         self.assertTrue(RubriqueClasse.objects.filter(classe=self.classe, sous_domaine=sous, creee=True).exists())
-        ajout = creer_ajout(utilisateur=self.enseignant, ecole=self.ecole, annee=self.classe.annee_scolaire,
-            classe=self.classe, adoption_attendue=adoption.pk, domaine_id=domaine.pk, sous_domaine_id=sous.pk,
-            libelle="Je plante une graine", niveau="PS")
+        collectif = reverse("choisir_competence", args=[self.classe.pk])
+        page = self.client.get(collectif)
+        self.assertContains(page, f'data-rubrique-cle="s-{domaine.pk}-{sous.pk}" open')
+        rubrique = next(r for r in page.context["rubriques"] if r["id"] == domaine.pk)
+        groupe = next(g for g in rubrique["groupes"] if g["id"] == sous.pk)
+        creation = self.client.get(groupe["ajout_url"])
+        self.assertEqual(creation.context["form"].initial["portee"], "classe")
+        self.assertEqual(creation.context["form"]["domaine"].value(), str(domaine.pk))
+        self.assertEqual(creation.context["form"]["sous_domaine"].value(), str(sous.pk))
+        self.assertFalse(creation.context["form"]["reussite"].value())
+        auto = self.client.get(page.context["url_creation_classe"])
+        self.assertTemplateUsed(auto, "suivi/suivi_libre.html")
+        self.assertContains(page, "+ Créer une nouvelle compétence")
+        self.assertNotContains(self.client.get(collectif, {"q": "zzz"}), 'data-rubrique-cle="s-')
+
+        post = self.client.post(groupe["ajout_url"], {
+            "jeton": creation.context["form"]["jeton"].value(), "portee": "classe",
+            "domaine": domaine.pk, "sous_domaine": sous.pk, "niveau": "PS", "libelle": "Je plante une graine",
+        })
+        self.assertEqual(post.status_code, 302)
+        ajout = CompetenceLocale.objects.get(competence__libelle="Je plante une graine")
+        self.assertTrue(post.url.startswith(reverse("saisie_competence", args=[self.classe.pk, ajout.competence_id])))
+        trouve = self.client.get(collectif, {"q": "graine"})
+        rubrique = next(r for r in trouve.context["rubriques"] if r["id"] == domaine.pk)
+        groupe = next(g for g in rubrique["groupes"] if g["id"] == sous.pk)
+        preselection = self.client.get(groupe["ajout_url"]).context["form"]
+        self.assertEqual(preselection["libelle"].value(), "graine")
+        self.assertEqual(preselection["sous_domaine"].value(), str(sous.pk))
         self.assertEqual(ajout.competence.sous_domaine_id, sous.pk)
         modifier_etat(utilisateur=self.enseignant, eleve=self.eleve, competence=ajout.competence, statut="reussi")
         self.assertRedirects(self.client.post(url, {**base, "genre": "domaine", "rubrique_id": domaine.pk,

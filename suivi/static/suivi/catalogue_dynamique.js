@@ -45,6 +45,13 @@
       groupe.replaceChildren(groupes.cloneNode(true));
       url.searchParams.set('domaine', domaine.value);
       url.searchParams.set('sous_domaine', groupe.value);
+      if (contenu.content.querySelector('[data-saisie-par-rubriques]') && resultats.querySelector('[data-saisie-par-rubriques]')) {
+        const rubriques = new Map(Array.from(resultats.querySelectorAll('[data-rubrique-cle]'),
+          rubrique => [rubrique.dataset.rubriqueCle, rubrique.open]));
+        for (const rubrique of contenu.content.querySelectorAll('[data-rubrique-cle]')) {
+          if (rubriques.has(rubrique.dataset.rubriqueCle)) rubrique.open = rubriques.get(rubrique.dataset.rubriqueCle);
+        }
+      }
       resultats.replaceChildren(contenu.content);
       resultats.dispatchEvent(new Event("petits-pas:rubriques-actualisees", {bubbles: true}));
       const nouveauDepliant = actions.querySelector('details');
