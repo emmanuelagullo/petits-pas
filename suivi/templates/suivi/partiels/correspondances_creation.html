@@ -1,0 +1,18 @@
+{% if distinction_a_confirmer %}<input type="hidden" data-distinction-requise>{% endif %}
+<input type="hidden" name="correspondances_presentees" value="{{ correspondances_presentees }}">
+{% if exactes %}
+<details class="encadre"{% if distinction_a_confirmer %} open{% endif %}>
+  {% include "suivi/partiels/bouton_depliant.html" with libelle="Compétences portant déjà ce libellé" resume=exactes|length only %}
+  <ul>{% for ligne in exactes %}
+    <li>{% include "suivi/partiels/ligne_catalogue.html" %} · {{ ligne.domaine }}{% if ligne.sous_domaine %} / {{ ligne.sous_domaine }}{% endif %}
+    {% if ligne.url_doublon %}<a class="bouton{% if not distinction_a_confirmer or exactes|length != 1 %} discret{% endif %}" href="{{ ligne.url_doublon }}">{{ ligne.action_doublon }}</a>{% endif %}</li>
+  {% endfor %}</ul>
+</details>
+{% elif proches %}
+<details>
+  {% include "suivi/partiels/bouton_depliant.html" with libelle="Voir les compétences proches" only %}
+  <ul>{% for ligne in proches %}
+    <li>{% include "suivi/partiels/ligne_catalogue.html" %} · {{ ligne.domaine }}{% if ligne.sous_domaine %} / {{ ligne.sous_domaine }}{% endif %}</li>
+  {% endfor %}</ul>
+</details>
+{% endif %}

@@ -522,6 +522,13 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     if saisie_collective and gerer and cibler and cle and not source and not lignes and not recherches_elargies:
         reprise_externe = suggestions_externes(request, classe, adoption, q, niveaux=niveaux,
                                               retour=url_resultats, sources=sources)
+    from .distinction_competences import signer_distinction
+    from .catalogue_competences import cle_libelle
+
+    ids_exactes_visibles = {l["competence"].pk for l in lignes
+                           if cle and cle_libelle(l["competence"].libelle) == cle_libelle(q)}
+    distinction = (signer_distinction(request.user, adoption, q, ids_exactes_visibles)
+                   if ouvert and cle and (ids_exactes_visibles or not exacte) else "")
     section_creation = {"choisir_section": 1} if len(niveaux) > 1 else {}
     rubriques_suivi = []
     vue_suivi = saisie_collective and not (deplacement or source or inclure_masquees or inclure_competences_masquees)
@@ -689,7 +696,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         "effectif": effectif, "filtre": niveau or "tous", "responsable": cibler,
         "libelle_creation": f"+ Créer « {truncatechars(q, 55)} »" if q else "+ Créer une compétence",
         "creer_en_priorite": not (correspondances or reprise_externe), "creation_proposee": not exacte and not (len(reprise_externe) == 1 and reprise_externe[0]["exacte"]),
-        "reprise_externe": reprise_externe, "reprises_locales": reprises_locales, "recherches_elargies": recherches_elargies,
+        "distinction": distinction, "reprise_externe": reprise_externe, "reprises_locales": reprises_locales, "recherches_elargies": recherches_elargies,
         "classe": classe, "adoption": adoption, "ariane": chemin_classe(classe),
         "q": q, "niveau": niveau, "section_choisie": section_choisie, "sections": SECTIONS,
         "niveaux": niveaux, "domaine": domaine,

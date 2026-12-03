@@ -1,3 +1,3 @@
-{% if url_creation and creation_proposee %}
-<a class="bouton{% if not q or not creer_en_priorite %} discret{% endif %}" data-creation-competence href="{{ url_creation }}">{% if creer_en_priorite %}{{ libelle_creation }}{% else %}+ Créer une compétence distincte{% endif %}</a>
+{% if url_creation and creation_proposee or url_creation and distinction and not reprise_externe %}
+<a class="bouton{% if not q or not creer_en_priorite %} discret{% endif %}" data-creation-competence href="{{ url_creation }}{% if distinction and not creer_en_priorite %}&amp;distinction={{ distinction|urlencode }}{% endif %}">{% if creer_en_priorite %}{{ libelle_creation }}{% else %}+ Créer une compétence distincte{% endif %}</a>
 {% endif %}

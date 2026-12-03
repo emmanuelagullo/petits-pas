@@ -1458,6 +1458,13 @@ def saisie_eleve(request, pk):
         or (existe_exacte and any(l["id"] not in visibles and cle_recherche_libelle(l["libelle"]) == cle
                                   for l in correspondances))
     )
+    from .distinction_competences import signer_distinction
+    from .catalogue_competences import cle_libelle
+
+    ids_exactes_visibles = {l["id"] for l in correspondances
+                           if l["id"] in visibles and cle_libelle(l["libelle"]) == cle_libelle(q)}
+    distinction = (signer_distinction(request.user, adoption, q, ids_exactes_visibles)
+                   if peut_creer and cle and (ids_exactes_visibles or not existe_exacte) else "")
     reprise_externe = []
     if peut_activer and cle and not visibles and not correspondances:
         reprise_externe = suggestions_externes(request, classe, adoption, q, niveaux=niveaux,
@@ -1474,7 +1481,7 @@ def saisie_eleve(request, pk):
         "url_reinitialiser": lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items() if k in {"q", "retour", "niveau"}}),
         "libelle_creation": "+ Créer une compétence",
         "creer_en_priorite": not (correspondances or reprise_externe),
-        "reprise_externe": reprise_externe,
+        "distinction": distinction, "reprise_externe": reprise_externe,
         "creation_proposee": not existe_exacte and not (len(reprise_externe) == 1 and reprise_externe[0]["exacte"]),
         "recherches_elargies": [("Rechercher dans toutes les rubriques du cycle",
             lien("saisie_eleve", eleve.pk, **{**{k: v for k, v in parametres.items() if k in {"q", "retour"}}, "niveau": "tous"}))] if elargir else [],

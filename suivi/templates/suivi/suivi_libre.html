@@ -9,8 +9,8 @@
 {% csrf_token %}
 {% if form.errors %}<div role="alert"><p>Vérifiez les informations suivantes :</p><ul>{% for field in form %}{% for error in field.errors %}<li><a href="#{{ field.id_for_label }}">{{ field.label }} : {{ error }}</a></li>{% endfor %}{% endfor %}</ul>{{ form.non_field_errors }}</div>{% endif %}
 {% if locale %}<p>{{ locale.competence.libelle }}</p>{% else %}
-<p>{{ form.libelle.label_tag }} {{ form.libelle }} {{ form.libelle.errors }}<small>{{ form.libelle.help_text }}</small></p>
-<details><summary>Exemples de compétences</summary><p>« Je raconte les étapes de ma construction » ; « Je reproduis une suite de couleurs ». Décrivez ce que l’élève sait faire ; le commentaire d’une observation et sa photo se placent dans la trace.</p></details>
+<p>{{ form.libelle.label_tag }} {{ form.libelle }} {{ form.libelle.errors }}<small>Décrivez ce que l’élève sait faire. Exemple : « Je reproduis une suite de couleurs. »</small></p>
+{% if creation %}<div data-correspondances-creation aria-live="polite">{% include "suivi/partiels/correspondances_creation.html" %}</div>{% endif %}
 {% include "suivi/partiels/classement_competence.html" %}
 <p>{{ form.niveau.label_tag }} {{ form.niveau }} {{ form.niveau.errors }}</p>
 {% endif %}
@@ -21,13 +21,14 @@
 {% include "suivi/partiels/selection_tous_eleves.html" %}
 {{ form.eleves }}{{ form.eleves.errors }}<p>{{ form.eleves.help_text }}</p></fieldset>
 {% if not locale %}{% include "suivi/partiels/complements_suivi_libre.html" %}{% endif %}
-{% include "suivi/partiels/doublons_competences.html" %}
+{% if not creation %}{% include "suivi/partiels/doublons_competences.html" %}{% endif %}
 {{ form.jeton }}
-<div class="actions"><button class="bouton" type="submit" data-enregistrer name="action" value="ajouter">{% if locale %}Activer le suivi sans réussite{% else %}Enregistrer{% endif %}</button>
+<div class="actions"><button class="bouton" type="submit" data-enregistrer {% if distinction_a_confirmer %}name="confirmer_doublon" value="1"{% else %}name="action" value="ajouter"{% endif %}>{% if locale %}Activer le suivi sans réussite{% elif distinction_a_confirmer %}Créer une compétence distincte{% elif creation %}Créer la compétence{% else %}Enregistrer{% endif %}</button>
 {% if retour_eleve %}{% include "suivi/partiels/retour_formulaire.html" with destination=retour_eleve libelle="Annuler" only %}
 {% elif retour_catalogue %}{% include "suivi/partiels/retour_formulaire.html" with destination=retour_catalogue only %}
 {% else %}{% include "suivi/partiels/annuler_modifications.html" %}{% endif %}</div>
 </form>
 <script src="{% static 'suivi/selection_eleves.js' %}" defer></script>
+{% if creation %}<script src="{% static 'suivi/correspondances-creation.js' %}" defer></script>{% endif %}
 {% if images_fournies %}<script src="{% static 'suivi/galerie-icones.js' %}" defer></script>{% endif %}
 {% endblock %}

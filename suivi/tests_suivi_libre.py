@@ -69,7 +69,7 @@ class SuiviLibre(Base):
         self.assertEqual(page.headers["X-Petits-Pas-Catalogue"], "1")
         self.assertContains(page, locale.competence.libelle)
         self.assertContains(page, "Activer le suivi pour cet élève")
-        self.assertNotContains(page, "data-creation-competence")
+        self.assertContains(page, "Créer une compétence distincte")
         resultat = self.client.post(page.context["url_resultats"], {
             "action": "activer-suivi", "adoption": self.adoption.pk, "competence": locale.competence_id,
         })
@@ -534,6 +534,38 @@ class ClassementLibre(Base):
 class ParcoursAjoutCompetence(Base):
     setUp = SuiviLibre.setUp
     adopter = SuiviLibre.adopter
+
+    def test_distinction_reconnait_le_libelle_et_les_competences_deja_presentees(self):
+        from .distinction_competences import signer_distinction
+
+        self.client.force_login(self.enseignant)
+        competence = ajouter_reussite(ids=[self.eleve.pk], reussite=False, **self.entree).competence
+        libelle = competence.libelle
+        url = reverse("ajouter_reussite", args=[self.classe.pk])
+        invitation = signer_distinction(self.enseignant, self.adoption, libelle, [competence.pk])
+        logique = {"creer": 1, "libelle": libelle, "distinction": invitation}
+        page = self.client.get(url, logique)
+        self.assertFalse(page.context["distinction_a_confirmer"])
+        self.assertContains(page, "Compétences portant déjà ce libellé")
+        self.assertNotContains(page, "Exemples de compétences")
+        fragment = self.client.get(url, {**logique, "correspondances": 1, "texte": libelle.upper()})
+        self.assertFalse(fragment.context["distinction_a_confirmer"])
+        fragment = self.client.get(url, {"creer": 1, "correspondances": 1, "texte": libelle})
+        self.assertTrue(fragment.context["distinction_a_confirmer"])
+        self.assertEqual(fragment.headers["X-Petits-Pas-Correspondances"], "1")
+
+        jeton = page.context["form"]["jeton"].value()
+        donnees = {"jeton": jeton, "portee": "classe", "libelle": libelle,
+                   "niveau": competence.niveau, "domaine": self.entree["domaine_id"]}
+        from urllib.parse import urlencode
+        destination = f"{url}?{urlencode(logique)}"
+        self.assertEqual(self.client.post(destination, donnees).status_code, 302)
+        conflit = self.client.post(destination, donnees)
+        self.assertTrue(conflit.context["distinction_a_confirmer"])
+        self.assertContains(conflit, "Vérifiez le choix sous le champ")
+        confirmation = {**donnees, "confirmer_doublon": "1",
+                        "correspondances_presentees": conflit.context["correspondances_presentees"]}
+        self.assertEqual(self.client.post(destination, confirmation).status_code, 302)
 
     def test_ajouter_depuis_une_rubrique_de_leleve(self):
         self.client.force_login(self.enseignant)

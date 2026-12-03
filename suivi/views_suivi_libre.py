@@ -7,7 +7,9 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 from .autorisations import GERER_REFERENTIEL_CLASSE, MODIFIER_ETAT, autorise, charger_classe_autorisee, charger_eleve_autorise
-from .catalogue_competences import doublons_classe
+from .catalogue_competences import catalogue_classe, cle_libelle, doublons_classe
+from .consultation_referentiels import rechercher_apprentissages
+from .distinction_competences import lire_distinction, signer_distinction
 from .models import CompetenceLocale
 from .navigation import ancrer_competence, filtre_competences, lien, retour_catalogue_ajout
 from .forms_suivi_libre import CreationCompetenceForm, ReussiteLibreForm, SelectionElevesForm
@@ -17,6 +19,46 @@ from .services.suivi_libre import ajouter_reussite, associer
 from .services.medias_django import preparer_image
 from .views import _retour_grille_eleve, acces_requis
 from .contexte_ecole import ecole_courante
+
+
+def _correspondances_creation(request, classe, adoption, texte, eleve, retour_catalogue):
+    if not cle_libelle(texte):
+        return {}
+    lignes = catalogue_classe(classe, request.user, reprises_ciblees=True)
+    cle = cle_libelle(texte)
+    exactes = [ligne for ligne in lignes if cle_libelle(ligne["competence"].libelle) == cle]
+    ids = {ligne["competence"].pk for ligne in exactes}
+    deja = lire_distinction(request.GET.get("distinction", ""), request.user, adoption, texte)
+    for ligne in exactes:
+        competence, locale = ligne["competence"], ligne["locale"]
+        recherche = {"q": competence.libelle, "niveau": "tous"}
+        if eleve and competence.active and not ligne["disponible"]:
+            from .referentiels import competence_saisissable
+            suit = competence_saisissable(classe, competence, eleve=eleve)
+            peut_activer = autorise(request.user, GERER_REFERENTIEL_CLASSE, classe)
+            if suit or peut_activer and ligne["portee"] == "cible":
+                ligne["url_doublon"] = lien("saisie_eleve", eleve.pk, ancre=f"c{competence.pk}", **recherche)
+                ligne["action_doublon"] = "Voir le suivi de cet élève" if suit else "Activer le suivi pour cet élève"
+                continue
+        if competence.active and not ligne["disponible"]:
+            ligne["url_doublon"] = lien("saisie_competence", classe.pk, competence.pk, retour=retour_catalogue)
+            ligne["action_doublon"] = "Voir le suivi"
+        elif not competence.active and not ligne["disponible"]:
+            continue
+        elif locale and locale.suivi_libre:
+            ligne["url_doublon"] = lien("eleves_apprentissage", classe.pk, locale.pk, origine="catalogue",
+                                       retour=retour_catalogue, **({"eleve": eleve.pk} if eleve else {}))
+            ligne["action_doublon"] = "Ajouter au suivi"
+        elif autorise(request.user, GERER_REFERENTIEL_CLASSE, classe):
+            ligne["url_doublon"] = lien("catalogue_competences", classe.pk, selection=competence.pk,
+                                       **({"eleve": eleve.pk} if eleve else {}))
+            ligne["action_doublon"] = "Ajouter au suivi"
+    proches = []
+    if not exactes and len(cle) >= 3:
+        proches = [item["ligne"] for item in rechercher_apprentissages(
+            [{"libelle": ligne["competence"].libelle, "ligne": ligne} for ligne in lignes], texte)[:4]]
+    return {"exactes": exactes, "proches": proches, "distinction_a_confirmer": bool(ids - deja),
+            "correspondances_presentees": signer_distinction(request.user, adoption, texte, ids) if ids else ""}
 
 
 @acces_requis
@@ -74,6 +116,13 @@ def suivi_libre(request, pk, locale_pk=None):
         if section_retour in {"contexte", "tous"}:
             criteres["niveau"] = section_retour
         retour_eleve = lien("saisie_eleve", eleve.pk, filtre=filtre, ancre=ancre, **criteres)
+    if creation and request.method == "GET" and request.GET.get("correspondances") == "1":
+        contexte = _correspondances_creation(request, classe, adoption, request.GET.get("texte", "")[:300],
+                                             eleve, retour_catalogue)
+        reponse = render(request, "suivi/partiels/correspondances_creation.html", contexte)
+        reponse.headers["X-Petits-Pas-Correspondances"] = "1"
+        reponse.headers["Cache-Control"] = "no-store"
+        return reponse
     attendu = {"classe": classe.pk, "compte": request.user.pk, "adoption": adoption.pk, "locale": locale_pk}
     initial["jeton"] = signing.dumps(attendu, salt="suivi-libre")
     options = dict(classe=classe, initial=initial)
@@ -106,15 +155,17 @@ def suivi_libre(request, pk, locale_pk=None):
                 return redirect(lien("saisie_competence", classe.pk, locale.competence_id, filtre=filtre,
                                      **({"retour": retour_catalogue} if retour_catalogue else {})))
             d = form.cleaned_data
-            if request.POST.get("confirmer_doublon") != "1":
+            if creation:
+                deja = lire_distinction(request.GET.get("distinction", ""), request.user, adoption, d["libelle"])
+                if request.POST.get("confirmer_doublon") == "1":
+                    deja |= lire_distinction(request.POST.get("correspondances_presentees", ""),
+                                            request.user, adoption, d["libelle"])
+                doublons = doublons_classe(classe, d["libelle"], request.user)
+                if {ligne["competence"].pk for ligne in doublons} - deja:
+                    raise ValidationError("Une compétence porte déjà ce libellé. Vérifiez le choix sous le champ de description.")
+            elif request.POST.get("confirmer_doublon") != "1":
                 doublons = doublons_classe(classe, d["libelle"], request.user)
                 if doublons:
-                    if creation:
-                        for ligne in doublons:
-                            competence = ligne["competence"]
-                            if competence.active and not ligne["disponible"]:
-                                ligne["url_doublon"] = lien("saisie_competence", classe.pk, competence.pk,
-                                    filtre=filtre, retour=retour_catalogue)
                     raise ValidationError("Vérifiez la compétence existante avant de créer un doublon.")
             if d.get("portee") == "classe":
                 from .services.ajouts_referentiels import creer_ajout
@@ -159,9 +210,12 @@ def suivi_libre(request, pk, locale_pk=None):
     from .presentation import images_du_choix_icone
 
     images = images_du_choix_icone(form.fields["icone"].choices) if not locale else {}
+    correspondances = _correspondances_creation(
+        request, classe, adoption, str(form["libelle"].value() or "")[:300], eleve, retour_catalogue,
+    ) if creation else {}
     return render(request, "suivi/suivi_libre.html", {"classe": classe, "form": form,
         "locale": locale, "creation": creation, "images_fournies": images, "doublons": doublons, "eleve": eleve,
-        "retour_catalogue": retour_catalogue, "retour_eleve": retour_eleve, "selection_initiale": bool(initial.get("eleves"))})
+        **correspondances, "retour_catalogue": retour_catalogue, "retour_eleve": retour_eleve, "selection_initiale": bool(initial.get("eleves"))})
 
 
 @acces_requis

@@ -31,6 +31,12 @@ statut = "disponible"
 
 ### Retrouver une compétence ou en créer une
 
+Dans le formulaire, Petits Pas indique sous la description si une compétence de
+la classe porte déjà le même libellé. Vous pouvez retrouver son suivi, l’ajouter
+quand elle est disponible ou créer une compétence distincte. Si vous avez déjà
+choisi de créer une compétence distincte dans les résultats, ce choix vaut tant
+que le libellé et les correspondances déjà présentées restent les mêmes.
+
 {{< capture-guide src="captures/presentation/resultats.png" alt="Résultats de la recherche de compétences sur le mot crayon" caption="La recherche garde les rubriques des compétences retrouvées." >}}
 
 {{< capture-guide src="captures/presentation/recherche.png" alt="Recherche d’une compétence et proposition de création quand elle n’existe pas" caption="Rémi peut créer la compétence recherchée et choisir à qui elle sera proposée." >}}
