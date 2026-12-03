@@ -19,10 +19,17 @@ rangées par domaine. Pour documenter une situation précise, vous pouvez
 ## Étapes
 
 1. Ouvrir la classe, puis choisir l’élève.
-2. Si nécessaire, limiter la liste à la petite, moyenne ou grande section.
+2. Sous la recherche, garder **Section de l’élève**, ou choisir une autre
+   section ou **Tout le cycle**. Ce choix se retrouve dans les écrans de la
+   classe jusqu’à la fin de la session.
 3. Sélectionner une compétence une première fois pour la marquer **réussie**.
 4. La sélectionner une deuxième fois pour la marquer **en cours**.
 5. La sélectionner une troisième fois pour revenir à **pas encore observée**.
+
+Si la compétence existe déjà pour d’autres élèves, la recherche permet
+d’**Activer le suivi pour cet élève** dans la rubrique concernée. Si la classe
+ne dispose d’aucune correspondance, elle peut proposer une compétence d’un
+autre référentiel. **Ajouter au suivi** présélectionne l’élève ouvert.
 
 Le clic rapide utilise la date du jour pour le nouvel état. La dernière date de
 réussite est conservée séparément lorsque l’état change.

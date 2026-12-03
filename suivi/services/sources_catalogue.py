@@ -7,7 +7,7 @@ from suivi.identites_referentiels import est_uuid_portable, identifiant_diffusio
 from suivi.audit import journaliser
 from suivi.autorisations import GERER_REFERENTIEL_CLASSE, autorise
 from suivi.models import AdaptationCompetence, Classe, CompetenceLocale, VersionReferentiel
-from suivi.referentiels import adoption_courante, contenu_origine
+from suivi.referentiels import adoption_courante, contenu_adoption, contenu_origine
 from .ajouts_referentiels import _verrouiller, catalogue_reprises, reprendre_ajout
 from .choix_bases_referentiels import _application_verrouillee, choix_bases
 from .versions_sources_ecoles import definir_version_ecole
@@ -97,7 +97,8 @@ def extrait(contenu, ligne):
 
 
 @transaction.atomic
-def ajouter_depuis_source(*, utilisateur, classe, source, reference, adoption_attendue, revision_attendue=None):
+def ajouter_depuis_source(*, utilisateur, classe, source, reference, adoption_attendue, revision_attendue=None,
+                          exclusivement_nouvelle=False):
     if not autorise(utilisateur, GERER_REFERENTIEL_CLASSE, classe):
         raise PermissionDenied
     _application_verrouillee(classe.annee_scolaire)
@@ -119,6 +120,12 @@ def ajouter_depuis_source(*, utilisateur, classe, source, reference, adoption_at
     else:
         contenu = contenu_commun_classe(autre)
         ligne = next(c for c in contenu["competences"] if c["id"] == candidate["id"])
+    if exclusivement_nouvelle and (
+        cle_source_ajout(version, autre) in adoption.classe.sources_ajout_ecartees
+        or any(c["id"] == ligne["id"] for c in contenu_adoption(adoption)["competences"])
+        or CompetenceLocale.objects.filter(ecole=classe.ecole, competence_id=ligne["id"]).exists()
+    ):
+        raise ValidationError("Cette compétence est déjà présente ou sa source n’est plus disponible.")
     revision = AdaptationCompetence.objects.filter(classe=classe, competence_id=ligne["id"]
         ).values_list("revision", flat=True).first() or 0
     if revision_attendue is not None and revision != revision_attendue:

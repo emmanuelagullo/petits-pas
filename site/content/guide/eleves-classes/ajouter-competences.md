@@ -13,7 +13,7 @@ statut = "disponible"
 ## Étapes
 
 1. Ouvrir **Compétences** dans la classe et taper quelques mots du libellé.
-   Ouvrir **Filtres** pour préciser la section, le domaine ou le sous-domaine.
+   Choisir la section sous la recherche. Ouvrir **Filtres** pour préciser le domaine ou le sous-domaine.
    Dans **Parcourir**, choisissez les ajouts déjà faits à votre référentiel,
    les propositions de l’école, les ajouts des autres classes que vous
    gérez ou un référentiel disponible.

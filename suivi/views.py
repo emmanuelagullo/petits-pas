@@ -1321,16 +1321,17 @@ def saisie_eleve(request, pk):
     )
     from .consultation_referentiels import cle_recherche_libelle, rechercher_apprentissages
     from .rubriques import contenu_classement, groupes_suivi, regrouper_rubriques_saisie, rubriques_saisissables
-    from .views_catalogue import SECTIONS, reponse_fragment_catalogue
+    from .sections_competences import SECTIONS, sections_competences
+    from .views_catalogue import reponse_fragment_catalogue, suggestions_externes
 
-    filtre = request.GET.get("niveau", filtre_competences(request))
-    filtre = filtre if filtre in SECTIONS else "tous"
     q = request.GET.get("q", "").strip()[:300]
     domaine_filtre = request.GET.get("domaine", "")[:300]
     sous_filtre = request.GET.get("sous_domaine", "")[:300]
     etats = {o.competence_id: o for o in _observations_visibles(request.user, eleve)}
     courante = eleve.scolarite_courante()
     classe = courante.classe if courante else None
+    section_choisie, niveaux = sections_competences(request, classe, scolarite=courante)
+    filtre = niveaux[0] if niveaux else "tous"
     historique = classe_historique(classe)
     if historique:
         etats = {o.competence_id: projeter_etat_classe(o) for o in observations_classe(classe).filter(
@@ -1340,10 +1341,11 @@ def saisie_eleve(request, pk):
     peut_creer = bool(responsable and adoption and not adoption.clos)
     peut_activer = peut_creer and autorise(request.user, GERER_REFERENTIEL_CLASSE, classe)
     retour_grille = _retour_grille_eleve(request)
-    parametres = {k: v for k, v in {"q": q, "niveau": filtre if filtre != "tous" else "",
+    parametres = {k: v for k, v in {"q": q, "niveau": section_choisie,
         "domaine": domaine_filtre, "sous_domaine": sous_filtre, "retour": retour_grille}.items() if v}
     contexte_creation = {"eleve": eleve.pk, "origine": "eleve", "libelle": q, "q": q,
-                         "domaine_filtre": domaine_filtre, "sous_domaine_filtre": sous_filtre}
+                         "domaine_filtre": domaine_filtre, "sous_domaine_filtre": sous_filtre,
+                         "section_retour": section_choisie}
     if retour_grille:
         contexte_creation["retour"] = retour_grille
 
@@ -1429,7 +1431,7 @@ def saisie_eleve(request, pk):
     filtres_actifs = [
         (libelle, lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items()
                     if k != cle and (cle != "domaine" or k != "sous_domaine")}))
-        for cle, libelle in (("niveau", SECTIONS.get(filtre)), ("domaine", domaine_filtre), ("sous_domaine", sous_filtre))
+        for cle, libelle in (("domaine", domaine_filtre), ("sous_domaine", sous_filtre))
         if libelle
     ]
     url_creation = ""
@@ -1448,23 +1450,31 @@ def saisie_eleve(request, pk):
     cle = cle_recherche_libelle(q)
     existe_exacte = bool(cle and any(cle_recherche_libelle(l["libelle"]) == cle for l in correspondances))
     visibles = {l["competence"].pk for r in rubriques for g in r["groupes"] for l in g["lignes"]}
-    elargir = existe_exacte and any(l["id"] not in visibles and cle_recherche_libelle(l["libelle"]) == cle
-                                    for l in correspondances) and bool(filtres_actifs)
+    elargir = bool(filtres_actifs or niveaux) and (
+        (not visibles and bool(correspondances))
+        or (existe_exacte and any(l["id"] not in visibles and cle_recherche_libelle(l["libelle"]) == cle
+                                  for l in correspondances))
+    )
+    reprise_externe = []
+    if peut_activer and cle and not visibles and not correspondances:
+        reprise_externe = suggestions_externes(request, classe, adoption, q, niveaux=niveaux,
+                                              retour=lien("saisie_eleve", eleve.pk, **parametres), eleve=eleve)
     contexte = {
         "eleve": eleve, "classe": classe, "rubriques": rubriques, "filtre": filtre, "adoption": adoption,
         "retour_grille": retour_grille, "responsable": responsable, "affichage_eleve": True, "vue_suivi": True,
-        "q": q, "niveau": filtre if filtre != "tous" else "", "sections": SECTIONS,
+        "q": q, "section_choisie": section_choisie, "sections": SECTIONS,
         "domaines": domaines, "groupes": groupes, "domaine": domaine_filtre, "sous_domaine": sous_filtre, "nombre": nombre,
         "url_catalogue": reverse("saisie_eleve", args=[eleve.pk]),
         "url_resultats": lien("saisie_eleve", eleve.pk, **parametres), "url_creation": url_creation,
         "url_effacer": lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items() if k != "q"}),
         "filtres_actifs": filtres_actifs,
-        "url_reinitialiser": lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items() if k in {"q", "retour"}}),
+        "url_reinitialiser": lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items() if k in {"q", "retour", "niveau"}}),
         "libelle_creation": "+ Créer une compétence",
-        "creer_en_priorite": not correspondances,
-        "creation_proposee": not existe_exacte,
+        "creer_en_priorite": not (correspondances or reprise_externe),
+        "reprise_externe": reprise_externe,
+        "creation_proposee": not existe_exacte and not (len(reprise_externe) == 1 and reprise_externe[0]["exacte"]),
         "recherches_elargies": [("Rechercher dans toutes les rubriques du cycle",
-            lien("saisie_eleve", eleve.pk, **{k: v for k, v in parametres.items() if k in {"q", "retour"}}))] if elargir else [],
+            lien("saisie_eleve", eleve.pk, **{**{k: v for k, v in parametres.items() if k in {"q", "retour"}}, "niveau": "tous"}))] if elargir else [],
         "retour_recherche_eleve": lien("saisie_eleve", eleve.pk, **parametres) if parametres else "",
     }
     if request.GET.get("fragment") == "1":

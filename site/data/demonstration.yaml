@@ -486,11 +486,11 @@ scenarios:
       - { action: classe, classe: mesanges }
       - { action: lien, nom: "Saisir pour toute la classe" }
       - { action: selecteur, selecteur: "#recherche-catalogue .commandes-filtres button[aria-controls]" }
-      - { action: visible, selecteur: "#niveau" }
+      - { action: visible, selecteur: '#recherche-catalogue input[name=niveau][value=contexte]' }
     cible: "#recherche-catalogue"
     capture: guide/observer/filtres-competences.png
     titre: Rechercher par section
-    legende: Le volet Filtres donne accès à la section et au classement.
+    legende: La section est accessible sous la recherche. Le volet Filtres permet de préciser le classement.
 
   - id: guide-zip-catalogue
     profil: remi

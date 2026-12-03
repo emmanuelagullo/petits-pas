@@ -11,6 +11,7 @@
   const filtres = form.querySelector('[data-filtres-actifs]');
   const effacer = form.querySelector('[data-effacer-recherche]');
   let minuterie, requete, sequence = 0;
+  let sectionAMemoriser = false;
   let mutationEnCours;
   let rechercheEnAttente = false;
 
@@ -25,6 +26,7 @@
     url.search = new URLSearchParams(new FormData(form));
     const fragment = new URL(url);
     fragment.searchParams.set('fragment', '1');
+    if (sectionAMemoriser) fragment.searchParams.set('memoriser_section', '1');
     requete = new AbortController();
     try {
       const reponse = await fetch(fragment, {signal: requete.signal, credentials: 'same-origin'});
@@ -32,11 +34,17 @@
         throw new Error('Recherche indisponible');
       const html = await reponse.text();
       if (version !== sequence) return;
+      sectionAMemoriser = false;
       const contenu = document.createElement('template');
       contenu.innerHTML = html;
+      const lienGrille = document.querySelector('[data-grille-classe]');
+      const urlGrille = contenu.content.querySelector('[data-url-grille-classe]');
+      if (lienGrille && urlGrille) lienGrille.href = urlGrille.dataset.urlGrilleClasse;
       const options = contenu.content.querySelector('[data-options-domaines]').content;
       const groupes = contenu.content.querySelector('[data-options-groupes]').content;
-      const nombre = Number(contenu.content.querySelector('[data-nombre-resultats]').dataset.nombreResultats);
+      const compteurs = contenu.content.querySelector('[data-nombre-resultats]').dataset;
+      const nombre = Number(compteurs.nombreResultats);
+      const propositions = Number(compteurs.nombrePropositions);
       const focusCreation = actions.contains(document.activeElement);
       actions.replaceChildren(contenu.content.querySelector('[data-actions-creation]').content.cloneNode(true));
       filtres.replaceChildren(contenu.content.querySelector('[data-filtres-actifs]').content.cloneNode(true));
@@ -68,7 +76,9 @@
         importer.setAttribute('hx-get', destination.pathname + destination.search);
         window.htmx?.process(importer);
       }
-      etat.textContent = `${nombre} résultat${nombre > 1 ? 's' : ''}`;
+      etat.textContent = propositions
+        ? `${propositions} proposition${propositions > 1 ? 's' : ''} dans les autres référentiels`
+        : `${nombre} résultat${nombre > 1 ? 's' : ''}`;
     } catch (erreur) {
       if (version === sequence && erreur.name !== 'AbortError') {
         soumettre.hidden = false;
@@ -82,6 +92,7 @@
   }
 
   function rechercher(evenement) {
+    if (evenement.type === "change" && evenement.target.name === "niveau") sectionAMemoriser = true;
     const version = invalider();
     if (source && evenement.target === source) domaine.value = '';
     if ((source && evenement.target === source) || evenement.target === domaine) groupe.value = '';

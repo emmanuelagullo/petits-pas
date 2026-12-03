@@ -129,7 +129,8 @@ class AdoptionBases(Base):
         competence = adoption.usages.get().competence
         catalogue = reverse("catalogue_competences", args=[self.classe.pk])
         page = self.client.get(catalogue, {"q": competence.libelle.upper() + " !", "niveau": "GS"})
-        self.assertContains(page, "Retirer le filtre Grande section")
+        self.assertNotContains(page, "Retirer le filtre Grande section")
+        self.assertEqual(page.context["section_choisie"], "GS")
         self.assertNotContains(page, "Périmètre")
         self.assertFalse(page.context["creation_proposee"])
         nom, url = page.context["recherches_elargies"][0]
@@ -380,12 +381,12 @@ class AdoptionBases(Base):
             classe=autre, adoption_attendue=adoption.pk, domaine_id=adoption.contenu["domaines"][0]["id"],
             libelle="Je dessine une constellation", niveau="GS", suivi_libre=True)
         url = reverse("catalogue_competences", args=[destination.pk])
-        page = self.client.get(url, {"q": locale.competence.libelle})
+        page = self.client.get(url, {"q": locale.competence.libelle, "niveau": "tous"})
         self.assertFalse(page.context["creation_proposee"])
         choix = page.context["lignes"][0]["choix_portee"]
         self.assertContains(self.client.get(choix), "Reprendre une compétence pour des élèves")
         affectation.delete()
-        page = self.client.get(url, {"q": locale.competence.libelle})
+        page = self.client.get(url, {"q": locale.competence.libelle, "niveau": "tous"})
         self.assertTrue(page.context["creer_en_priorite"])
         self.assertEqual(self.client.get(choix).status_code, 403)
         self.affecter_enseignant(autre)
@@ -452,6 +453,69 @@ class AdoptionBases(Base):
         self.assertIn("retour_eleve=", apres.content.decode())
         self.assertEqual(eleves_suivis(self.classe, competence), {autre.pk, self.eleve.pk})
         self.assertFalse(Observation.objects.filter(eleve=autre).exists())
+
+    def test_bandeau_sections_memorise_par_classe_et_url_prioritaire(self):
+        self.adopter()
+        autre = Eleve.objects.create(ecole=self.ecole, prenom="Camille")
+        Scolarite.objects.create(eleve=autre, classe=self.classe,
+            annee_scolaire=self.classe.annee_scolaire, niveau="GS")
+        catalogue = reverse("catalogue_competences", args=[self.classe.pk])
+        collectif = reverse("choisir_competence", args=[self.classe.pk])
+        eleve = reverse("saisie_eleve", args=[autre.pk])
+        page = self.client.get(collectif)
+        self.assertEqual(page.context["section_choisie"], "contexte")
+        self.assertEqual(page.context["niveaux"], ("PS", "GS"))
+        creation = self.client.get(page.context["url_creation"]).context["form"]
+        self.assertEqual(creation["niveau"].value(), "")
+        self.assertIn("niveaux=PS&niveaux=GS", page.context["url_grille_classe"])
+        self.assertNotContains(page, 'name="source"')
+        self.assertContains(self.client.get(catalogue), 'name="source"')
+        self.assertEqual(self.client.get(eleve).context["filtre"], "GS")
+
+        self.client.get(eleve, {"niveau": "MS", "memoriser_section": 1, "fragment": 1})
+        self.assertEqual(self.client.get(collectif).context["niveaux"], ("MS",))
+        self.assertEqual(self.client.get(catalogue, {"niveau": "tous"}).context["niveaux"], ())
+        self.assertEqual(self.client.get(catalogue, {"niveaux": "GS"}).context["niveaux"], ("GS",))
+        self.assertEqual(self.client.get(catalogue).context["niveaux"], ("MS",))
+
+    def test_reprise_externe_depuis_les_saisies_preserve_le_contexte_et_le_suivi(self):
+        from .suivi_libre import eleves_suivis
+
+        self.adopter()
+        doc = document("nouvelle-source")
+        doc["domaines"][0]["competences"][0]["libelle"] = libelle = "Je reconnais un cercle"
+        version = importer(doc)[0]
+        publier_choix_application(annee=self.classe.annee_scolaire,
+            versions_ids=[self.a.pk, self.b.pk, version.pk], proposee_id=self.a.pk, revision_attendue=1)
+        eleve = reverse("saisie_eleve", args=[self.eleve.pk])
+        collectif = reverse("choisir_competence", args=[self.classe.pk])
+        criteres = {"q": libelle, "niveau": "tous"}
+        choix = self.client.get(collectif, criteres).context["reprise_externe"][0]["url"]
+        self.assertEqual(self.client.get(choix).context["form"]["portee"].value(), "classe")
+        page = self.client.get(eleve, criteres)
+        suggestion, = page.context["reprise_externe"]
+        self.assertTrue(suggestion["exacte"])
+        self.assertContains(page, "Ajouter au suivi")
+        self.assertFalse(page.context["creation_proposee"])
+        presque = self.client.get(eleve, {**criteres, "q": "reconnais un cercle"})
+        self.assertContains(presque, "Chercher dans les autres référentiels")
+        self.assertTrue(presque.context["creation_proposee"])
+
+        url = suggestion["url"]
+        form = self.client.get(url).context["form"]
+        self.assertEqual(form["portee"].value(), "eleves")
+        self.assertEqual(list(form["eleves"].value()), [self.eleve.pk])
+        donnees = {"portee": "eleves", "eleves": [self.eleve.pk], "jeton": form["jeton"].value()}
+        ajout = self.client.post(url, donnees)
+        regle = AdaptationCompetence.objects.get(classe=self.classe)
+        retour = page.context["url_resultats"] + f"#c{regle.competence_id}"
+        self.assertRedirects(ajout, retour)
+        self.assertEqual(eleves_suivis(self.classe, regle.competence), {self.eleve.pk})
+        self.assertFalse(Observation.objects.exists())
+        self.assertFalse(self.client.get(eleve, criteres).context["reprise_externe"])
+        repetition = self.client.get(choix).context["form"]
+        self.client.post(choix, {"portee": "classe", "jeton": repetition["jeton"].value()})
+        self.assertEqual(eleves_suivis(self.classe, regle.competence), {self.eleve.pk})
 
     def test_ajouter_depuis_un_autre_referentiel_pour_un_eleve(self):
         self.adopter()

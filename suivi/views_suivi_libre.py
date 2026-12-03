@@ -70,6 +70,9 @@ def suivi_libre(request, pk, locale_pk=None):
             "domaine": request.GET.get("domaine_filtre", "")[:300],
             "sous_domaine": request.GET.get("sous_domaine_filtre", "")[:300],
         }.items() if v}
+        section_retour = request.GET.get("section_retour")
+        if section_retour in {"contexte", "tous"}:
+            criteres["niveau"] = section_retour
         retour_eleve = lien("saisie_eleve", eleve.pk, filtre=filtre, ancre=ancre, **criteres)
     attendu = {"classe": classe.pk, "compte": request.user.pk, "adoption": adoption.pk, "locale": locale_pk}
     initial["jeton"] = signing.dumps(attendu, salt="suivi-libre")
@@ -81,6 +84,9 @@ def suivi_libre(request, pk, locale_pk=None):
     formulaire = CreationCompetenceForm if creation else SelectionElevesForm if locale else ReussiteLibreForm
     form = formulaire(
         request.POST if request.method == "POST" else None, request.FILES or None, **options)
+    if creation and not eleve and filtre == "tous" and request.GET.get("choisir_section") == "1":
+        form.initial["niveau"] = ""
+        form.fields["niveau"].choices = [("", "Choisir une section"), *form.fields["niveau"].choices]
     doublons = []
     if request.method == "POST" and form.is_valid():
         try:
@@ -129,8 +135,9 @@ def suivi_libre(request, pk, locale_pk=None):
                     destination = urlsplit(retour_eleve)
                     parametres = {k: v for k, v in parse_qsl(destination.query)
                                   if k not in {"q", "domaine", "sous_domaine"}}
-                    if filtre != "tous":
-                        parametres["niveaux"] = d["niveau"]
+                    if filtre != "tous" and d["niveau"] != filtre:
+                        parametres.pop("niveaux", None)
+                        parametres["niveau"] = d["niveau"]
                     retour_eleve = destination._replace(query=urlencode(parametres)).geturl()
                     retour_eleve = ancrer_competence(retour_eleve, resultat.competence_id)
                 return redirect(retour_eleve)

@@ -1,6 +1,8 @@
 <div class="choix-segmentes">
-  <label><input type="radio" name="niveau" value=""{% if not niveau %} checked{% endif %}> Tout le cycle</label>
+  <label><input type="radio" name="niveau" value="contexte"{% if section_choisie == "contexte" %} checked{% endif %}> {% if affichage_eleve %}Section de l’élève{% else %}Sections de la classe{% endif %}</label>
+  <label><input type="radio" name="niveau" value="tous"{% if section_choisie == "tous" %} checked{% endif %}> Tout le cycle</label>
   {% for code, libelle in sections.items %}
-  <label><input type="radio" name="niveau" value="{{ code }}"{% if niveau == code %} checked{% endif %}> {{ libelle }}</label>
+  <label><input type="radio" name="niveau" value="{{ code }}"{% if section_choisie == code %} checked{% endif %}> {{ libelle }}</label>
   {% endfor %}
 </div>
+<noscript><button class="bouton discret" name="memoriser_section" value="1">Appliquer la section</button></noscript>

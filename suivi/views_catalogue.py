@@ -1,3 +1,4 @@
+from urllib.parse import urlencode
 import re
 
 from django.contrib import messages
@@ -17,14 +18,16 @@ from .consultation_referentiels import cle_recherche_libelle, recherche_par_rubr
 from .contexte_ecole import ecole_courante
 from .forms_suivi_libre import PorteeCatalogueForm
 from .gestion_catalogue import changer_visibilite, deplacer
-from .models import AdaptationCompetence, Competence, DisponibiliteCompetenceLocale
-from .navigation import ancrer_competence, chemin_classe, chemin_retour_competences, lien, lien_creation_rubrique, retour_competences
+from .models import AdaptationCompetence, Competence, CompetenceLocale, DisponibiliteCompetenceLocale
+from .identites_referentiels import est_uuid_portable, references_suivi
+from .navigation import ancrer_competence, chemin_classe, chemin_retour_competences, lien, lien_creation_rubrique, retour_competences, retour_saisie_eleve
 from .referentiels import adoption_courante, contenu_adoption, contenu_origine
 from .rubriques import contenu_classement, groupes_suivi, regrouper_rubriques_saisie, rubriques_masquees, rubriques_saisissables
 from .services.adaptations_referentiels import ajouter_au_suivi
 from .services.ajouts_referentiels import catalogue_reprises, reprendre_ajout
 from .services.sources_catalogue import ajouter_depuis_source, cle_source_ajout, competence_id_source, lignes_source, sources_catalogue
 from .services.selection_catalogue import regler_selection
+from .sections_competences import SECTIONS, sections_competences
 from .suivi_libre import est_libre
 from .views import acces_requis
 
@@ -51,9 +54,6 @@ def recherche_catalogue(lignes, q, *, externe=False):
     return recherche_par_rubriques(lignes, q, texte=texte)
 
 
-SECTIONS = {"PS": "Petite section", "MS": "Moyenne section", "GS": "Grande section"}
-
-
 def raccourcis_catalogue(route, classe, parametres, correspondances, q, filtres, visibles, exact_visible, retour):
     """Pointer vers des résultats autorisés, en ne changeant que les critères nécessaires."""
     raccourcis = {}
@@ -66,7 +66,7 @@ def raccourcis_catalogue(route, classe, parametres, correspondances, q, filtres,
         if origine != filtres["source"]:
             changements["source"] = origine
             indications.append(nom_source)
-        if filtres["niveau"] and filtres["niveau"] != section:
+        if filtres["niveaux"] and section not in filtres["niveaux"]:
             changements["niveau"] = section
             indications.append(SECTIONS.get(section, section))
         for critere in ("domaine", "sous_domaine"):
@@ -87,6 +87,50 @@ def raccourcis_catalogue(route, classe, parametres, correspondances, q, filtres,
     return [(libelle, url) for url, libelle in list(raccourcis.items())[:5]]
 
 
+def suggestions_externes(request, classe, adoption, q, *, niveaux, retour, eleve=None, sources=None):
+    """Réutiliser les sources déjà disponibles, sans actualiser les catalogues."""
+    sources = sources if sources is not None else sources_catalogue(request.user, classe, adoption)
+    locales = {c["id"] for c in contenu_adoption(adoption)["competences"]}
+    index, references = [], {}
+    for source, (nom, version, autre) in sources.items():
+        if cle_source_ajout(version, autre) in classe.sources_ajout_ecartees:
+            continue
+        for reference, competence, _, _ in lignes_source(version, autre, utilisateur=request.user, classe=classe):
+            if niveaux and competence["niveau"] not in niveaux:
+                continue
+            index.append({
+                "libelle": competence["libelle"], "section": SECTIONS.get(competence["niveau"], competence["niveau"]),
+                "nom_source": nom, "source": source, "version": version, "reference": reference,
+                "competence": competence,
+            })
+    ajouts_locaux = set(CompetenceLocale.objects.filter(ecole=classe.ecole).values_list("competence_id", flat=True))
+    propositions = {}
+    cle = cle_recherche_libelle(q)
+    for ligne in rechercher_apprentissages(index, q):
+        source, reference = ligne["source"], ligne["reference"]
+        version = ligne["version"]
+        if version and version.contenu.get("origine") == "source_declaree":
+            if source not in references:
+                references[source] = references_suivi(classe.ecole, version)
+            cid = references[source].get(reference)
+        else:
+            cid = ligne["competence"]["id"]
+        if cid in locales or cid in ajouts_locaux:
+            continue
+        identite = cid or (reference if est_uuid_portable(reference) else (source, reference))
+        if identite in propositions:
+            continue
+        contexte = {"eleve": eleve.pk, "retour_eleve": retour} if eleve else {"depuis_saisie": 1}
+        propositions[identite] = {
+            **ligne, "exacte": cle_recherche_libelle(ligne["libelle"]) == cle,
+            "url": lien("catalogue_competences", classe.pk, source=source, selection=reference,
+                        reprise_externe=1, retour=retour, **contexte),
+        }
+        if len(propositions) == 5:
+            break
+    return list(propositions.values())
+
+
 def eleve_contextuel(request, classe):
     valeur = request.GET.get("eleve", "")
     if not valeur.isascii() or not valeur.isdecimal() or len(valeur) > 18:
@@ -99,12 +143,15 @@ def choix_portee(request, classe, source, reference):
     if not adoption or adoption.clos or not autorise(request.user, MODIFIER_ETAT, classe) or not autorise(
             request.user, GERER_REFERENTIEL_CLASSE, classe):
         raise PermissionDenied
+    externe = request.GET.get("reprise_externe") == "1" and bool(source)
     regle = reprise = None
     if source:
         choix = sources_catalogue(request.user, classe, adoption).get(source)
         if choix is None:
             raise PermissionDenied
         _, version, autre = choix
+        if externe and cle_source_ajout(version, autre) in classe.sources_ajout_ecartees:
+            raise PermissionDenied
         candidat = next((c for ref, c, _, _ in lignes_source(version, autre, utilisateur=request.user, classe=classe)
                          if ref == reference), None)
         if candidat:
@@ -129,6 +176,8 @@ def choix_portee(request, classe, source, reference):
     eleve = eleve_contextuel(request, classe)
     collectif = request.GET.get("collectif") == "1"
     initial = {"portee": "eleves" if ciblee or eleve or collectif else "classe"}
+    if externe and request.GET.get("retour_eleve") and (not eleve or not autorise(request.user, MODIFIER_ETAT, eleve)):
+        raise PermissionDenied
     if eleve:
         initial["eleves"] = [eleve.pk]
     elif collectif:
@@ -143,6 +192,9 @@ def choix_portee(request, classe, source, reference):
     route = "choisir_competence" if request.GET.get("depuis_saisie") == "1" else "catalogue_competences"
     criteres = criteres_catalogue(request)
     retour = lien(route, classe.pk, **criteres)
+    if externe:
+        retour = ((retour_saisie_eleve(request, eleve.pk) if eleve else retour_competences(request, classe))
+                  or (lien("saisie_eleve", eleve.pk) if eleve else lien("choisir_competence", classe.pk)))
     if request.method == "POST" and form.is_valid():
         try:
             if signing.loads(form.cleaned_data["jeton"], salt="portee-catalogue", max_age=1800) != attendu:
@@ -151,7 +203,8 @@ def choix_portee(request, classe, source, reference):
                 revision = attendu[-1]
                 if source:
                     competence = ajouter_depuis_source(utilisateur=request.user, classe=classe,
-                        source=source, reference=reference, adoption_attendue=adoption.pk, revision_attendue=revision)
+                        source=source, reference=reference, adoption_attendue=adoption.pk,
+                        revision_attendue=revision, exclusivement_nouvelle=externe)
                     revision = AdaptationCompetence.objects.filter(classe=classe, competence=competence
                         ).values_list("revision", flat=True).first() or 0
                 if reprise:
@@ -161,6 +214,8 @@ def choix_portee(request, classe, source, reference):
                 regler_selection(utilisateur=request.user, classe=classe, competence=competence,
                     adoption_attendue=adoption.pk, revision_attendue=revision, ids=ids)
             messages.success(request, "Le suivi de cette compétence a été mis à jour.")
+            if externe:
+                return redirect(ancrer_competence(retour, competence.pk))
             if eleve and ids is not None and eleve.pk in ids:
                 return redirect(lien("saisie_eleve", eleve.pk, ancre=f"c{competence.pk}"))
             retour_resultat = lien(route, classe.pk, ancre=f"c{competence.pk}", **criteres)
@@ -172,8 +227,9 @@ def choix_portee(request, classe, source, reference):
             form.add_error(None, "Le formulaire a expiré. Rechargez la page.")
         except ValidationError as cause:
             form.add_error(None, cause)
+    ariane = chemin_classe(classe) + [(eleve.nom_court, retour)] if externe and eleve else chemin_retour_competences(classe, retour)
     return render(request, "suivi/portee_catalogue.html", {"classe": classe, "libelle": candidat["libelle"],
-                  "ariane": chemin_retour_competences(classe, retour), "form": form, "retour": retour,
+                  "ariane": ariane, "form": form, "retour": retour,
                   "ajout_suivi": bool(source or reprise or not candidat.get("active"))})
 
 
@@ -242,8 +298,8 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             return redirect(retour)
         return redirect(lien(route, classe.pk, **criteres_catalogue(request)))
     q = request.GET.get("q", "").strip()[:300]
-    niveau = request.GET.get("niveau", "") if "niveau" in request.GET else (request.GET.get("niveaux", "") if saisie_collective else "")
-    niveau = niveau if niveau in {"PS", "MS", "GS"} else ""
+    section_choisie, niveaux = sections_competences(request, classe)
+    niveau = niveaux[0] if len(niveaux) == 1 else ""
     adoption = adoption_courante(classe)
     ouvert = bool(adoption and not adoption.clos)
     gerer = ouvert and autorise(request.user, GERER_REFERENTIEL_CLASSE, classe)
@@ -261,8 +317,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     parametres = criteres_catalogue(request)
     if saisie_collective:
         parametres.update(collectif="1", ajouter="1", depuis_saisie="1")
-    if niveau:
-        parametres["niveau"] = niveau
+    parametres["niveau"] = section_choisie
     url_resultats = lien(route, classe.pk, **parametres)
     sources = sources_catalogue(request.user, classe, adoption) if gerer else {}
     if not ouvert and not saisie_collective and autorise(request.user, GERER_REFERENTIEL_CLASSE, classe):
@@ -335,7 +390,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     externes_par_source = {
         identifiant: list(lignes_source(version, autre, utilisateur=request.user, classe=classe))
         for identifiant, (_, version, autre) in sources_ajout.items()
-        if identifiant == source or (cle and not exacte_locale)
+        if identifiant == source or (cle and not exacte_locale and not saisie_collective)
     }
     for identifiant, externes in externes_par_source.items():
         if not cle or identifiant == source:
@@ -439,10 +494,10 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         return (not domaine or ligne["domaine"] == domaine) and (not sous_domaine or ligne["sous_domaine"] == sous_domaine)
 
     lignes = recherche_catalogue([
-        l for l in lignes if classement_retenu(l) and (not niveau or l["competence"].niveau == niveau)
+        l for l in lignes if classement_retenu(l) and (not niveaux or l["competence"].niveau in niveaux)
     ], q)
     disponibles = recherche_catalogue([
-        l for l in disponibles if classement_retenu(l) and (not niveau or l["competence"]["niveau"] == niveau)
+        l for l in disponibles if classement_retenu(l) and (not niveaux or l["competence"]["niveau"] in niveaux)
     ], q, externe=True)
     deplacement_en_ligne = bool(deplacement and (
         any(l["competence"].pk == deplacement["competence"]["id"] for l in lignes)
@@ -453,9 +508,21 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     exacte_visible = any(id(c[0]) in visibles and cle_recherche_libelle(c[2]) == cle for c in correspondances)
     recherches_elargies = raccourcis_catalogue(
         route, classe, parametres, sorted(correspondances, key=lambda c: cle_recherche_libelle(c[2]) != cle), q,
-        {"source": source, "niveau": niveau, "domaine": domaine, "sous_domaine": sous_domaine},
+        {"source": source, "niveaux": niveaux, "domaine": domaine,
+        "url_grille_classe": reverse("grille_classe", args=[classe.pk]) + "?" + urlencode(
+            [("filtres", 1), ("origine", "saisie"), *(("niveaux", v) for v in niveaux)]), "sous_domaine": sous_domaine},
         visibles, exacte_visible, recherche_initiale or url_resultats,
     )
+    reprises_locales = [
+        {"libelle": ligne["competence"].libelle, "section": SECTIONS.get(ligne["competence"].niveau),
+         "url": ligne["choix_portee"]}
+        for ligne in lignes if ligne.get("choix_portee") and (ligne["disponible"] or not ligne["competence"].active)
+    ] if saisie_collective and cle and not source else []
+    reprise_externe = []
+    if saisie_collective and gerer and cibler and cle and not source and not lignes and not recherches_elargies:
+        reprise_externe = suggestions_externes(request, classe, adoption, q, niveaux=niveaux,
+                                              retour=url_resultats, sources=sources)
+    section_creation = {"choisir_section": 1} if len(niveaux) > 1 else {}
     rubriques_suivi = []
     vue_suivi = saisie_collective and not (deplacement or source or inclure_masquees or inclure_competences_masquees)
     effectif = nombre_suivi = 0
@@ -464,7 +531,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         from .statistiques import repartition_competences
 
         resultats = {l["competence"].pk: l for l in lignes if not l["disponible"]}
-        arbre = arbre_competences(classe.ecole, [niveau] if niveau else None, classe=classe)
+        arbre = arbre_competences(classe.ecole, niveaux or None, classe=classe)
         competences_suivies = []
         for rubrique in rubriques_saisissables(regrouper_rubriques_saisie(arbre, adoption), classe):
             if domaine and domaine != rubrique.nom:
@@ -484,13 +551,13 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                 if sous_id and (gerer or cibler):
                     groupe_affiche["ajout_url"] = lien_creation_rubrique(classe, rubrique, sous_id, filtre=niveau or "tous",
                         origine="catalogue", collectif=1,
-                        libelle=q, retour=url_resultats)
+                        libelle=q, retour=url_resultats, **section_creation)
                 groupes_rubrique.append(groupe_affiche)
             if groupes_rubrique or not (q or sous_domaine):
                 entree = {"id": rubrique.pk, "nom": rubrique.nom, "groupes": groupes_rubrique}
                 if (gerer or cibler) and not sous_domaine:
                     entree["ajout_url"] = lien_creation_rubrique(classe, rubrique, filtre=niveau or "tous",
-                        origine="catalogue", collectif=1, libelle=q, retour=url_resultats)
+                        origine="catalogue", collectif=1, libelle=q, retour=url_resultats, **section_creation)
                 rubriques_suivi.append(entree)
         nombre_suivi = len(competences_suivies)
         effectif = repartition_competences(classe, competences_suivies)
@@ -513,7 +580,6 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     cible_creation = {"eleve": eleve.pk} if eleve else {"collectif": 1} if collectif else {}
     selections = (
         ("source", sources[source][0] if source else filtres_ajouts.get(filtre_ajouts, "")),
-        ("niveau", SECTIONS.get(niveau, "")),
         ("domaine", domaine), ("sous_domaine", sous_domaine),
         ("inclure_masquees", "Rubriques masquées incluses" if inclure_masquees else ""),
         ("inclure_competences_masquees", "Compétences masquées incluses" if inclure_competences_masquees else ""),
@@ -622,9 +688,13 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         "saisie_collective": saisie_collective, "vue_suivi": vue_suivi, "rubriques": rubriques_suivi,
         "effectif": effectif, "filtre": niveau or "tous", "responsable": cibler,
         "libelle_creation": f"+ Créer « {truncatechars(q, 55)} »" if q else "+ Créer une compétence",
-        "creer_en_priorite": not correspondances, "creation_proposee": not exacte, "recherches_elargies": recherches_elargies,
+        "creer_en_priorite": not (correspondances or reprise_externe), "creation_proposee": not exacte and not (len(reprise_externe) == 1 and reprise_externe[0]["exacte"]),
+        "reprise_externe": reprise_externe, "reprises_locales": reprises_locales, "recherches_elargies": recherches_elargies,
         "classe": classe, "adoption": adoption, "ariane": chemin_classe(classe),
-        "q": q, "niveau": niveau, "domaine": domaine,
+        "q": q, "niveau": niveau, "section_choisie": section_choisie, "sections": SECTIONS,
+        "niveaux": niveaux, "domaine": domaine,
+        "url_grille_classe": reverse("grille_classe", args=[classe.pk]) + "?" + urlencode(
+            [("filtres", 1), ("origine", "saisie"), *(("niveaux", v) for v in niveaux)]),
         "domaines": domaines, "groupes": groupes, "sous_domaine": sous_domaine,
         "source": source, "sources": sources,
         "filtre_ajouts": filtre_ajouts, "filtres_ajouts": list(filtres_ajouts.items()) if gerer and not saisie_collective and not depuis_ajout else [],
@@ -637,7 +707,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         "depuis_ajout": depuis_ajout, "peut_ajouter": gerer or cibler,
         "peut_regler_referentiel": autorise(request.user, GERER_REFERENTIEL_CLASSE, classe),
         "url_creation": lien("ajouter_reussite", classe.pk, filtre=niveau or "tous", creer=1,
-            **creation, **cible_creation) if cibler else "",
+            **creation, **cible_creation, **section_creation) if cibler else "",
         "contexte_ajout": {cle: parametres[cle] for cle in CONTEXTE if cle in parametres},
         "eleve": eleve, "collectif": collectif,
         "url_catalogue": reverse(route, args=[classe.pk]),

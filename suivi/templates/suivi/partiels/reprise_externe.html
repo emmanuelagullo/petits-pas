@@ -1,0 +1,8 @@
+{% if reprise_externe|length == 1 and reprise_externe.0.exacte %}
+<div class="encadre">{% include "suivi/partiels/reprise_externe_lignes.html" with reprises=reprise_externe %}</div>
+{% else %}
+<details class="encadre">
+  {% include "suivi/partiels/bouton_depliant.html" with libelle="Chercher dans les autres référentiels" resume=reprise_externe|length only %}
+  {% include "suivi/partiels/reprise_externe_lignes.html" with reprises=reprise_externe %}
+</details>
+{% endif %}

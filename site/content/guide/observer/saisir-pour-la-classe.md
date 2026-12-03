@@ -13,9 +13,10 @@ statut = "disponible"
 ## Étapes
 
 1. Ouvrir la classe et choisir **Saisir pour toute la classe**.
-2. Taper quelques mots dans la recherche ou parcourir les rubriques. Pour
-   afficher une section, ouvrir **Filtres → Section**, puis choisir la section
-   voulue. Ce réglage filtre les compétences. Ouvrir ensuite la compétence.
+2. Taper quelques mots dans la recherche ou parcourir les rubriques. Sous la
+   recherche, **Sections de la classe** affiche les compétences des sections
+   présentes. Vous pouvez choisir une autre section ou **Tout le cycle**.
+   Ouvrir ensuite la compétence.
 3. Pour chaque élève concerné, sélectionner sa ligne : **réussi**, **en cours**,
    puis **pas encore observé** se succèdent.
 4. Utiliser **Saisir pour toute la classe** dans le fil d’Ariane pour retrouver
@@ -39,7 +40,7 @@ suivis. Le fil d’Ariane ramène à la ligne de l’élève.
 
 {{< capture-guide src="captures/guide/observer/traces-par-eleve.png" alt="Trace individuelle ouverte depuis la liste collective" caption="La navigation nomme les élèves voisins et le fil d’Ariane ramène à la compétence." >}}
 
-{{< capture-guide src="captures/guide/observer/filtres-competences.png" alt="Recherche des compétences et filtre Section déplié" caption="La recherche et les filtres permettent de retrouver une compétence dans le suivi collectif." >}}
+{{< capture-guide src="captures/guide/observer/filtres-competences.png" alt="Choix de la section sous la recherche et filtres de classement ouverts" caption="La recherche et les filtres permettent de retrouver une compétence dans le suivi collectif." >}}
 
 ## Résultat attendu
 
@@ -73,7 +74,10 @@ consultation du suivi de la modification des états.
 
 ## Compétences de certains élèves
 
-**+ Ajouter une compétence** ouvre le catalogue et permet de réutiliser ou de créer une compétence. Une compétence ciblée indique le nombre d’élèves suivis ; les autres restent **Hors du suivi**. Sa répartition porte seulement sur les élèves encore concernés.
+Si la recherche ne donne rien dans la classe, elle peut proposer une compétence
+d’un autre référentiel disponible. Choisissez **Ajouter au suivi** et vérifiez
+les élèves concernés. Pour créer votre propre compétence, **+ Ajouter une
+compétence** ouvre le formulaire depuis la rubrique. Une compétence ciblée indique le nombre d’élèves suivis ; les autres restent **Hors du suivi**. Sa répartition porte seulement sur les élèves encore concernés.
 
 **Sélectionner toute la classe** coche toutes les cases proposées. Vérifiez le
 nombre d’élèves sélectionnés et l’option **Enregistrer une réussite** avant de

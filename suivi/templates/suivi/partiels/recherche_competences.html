@@ -11,18 +11,16 @@
     <span data-effacer-recherche>{% if q %}<a href="{{ url_effacer }}">Effacer la recherche</a>{% endif %}</span>
     <div data-actions-catalogue>{% include "suivi/partiels/creation_catalogue.html" %}</div>
   </div>
-  {% if affichage_eleve %}
+  {% if saisie_collective and source %}<input type="hidden" name="source" value="{{ source }}">{% endif %}
   {% if retour_grille %}<input type="hidden" name="retour" value="{{ retour_grille }}">{% endif %}
   <fieldset class="groupe-filtres"><legend>Section des compétences</legend>
     {% include "suivi/partiels/filtre_competences.html" %}
   </fieldset>
-  {% endif %}
   <div class="barre-filtres-edition" data-barre-filtres>
   <details data-panneau-filtre class="details-filtres-catalogue">
   <summary class="bouton discret">Filtres</summary>
   <div class="groupes-filtres">
-  {% if not affichage_eleve %}<fieldset class="groupe-filtres"><legend>Référentiel et section</legend>
-  {% if sources or filtres_ajouts %}
+  {% if not affichage_eleve and not saisie_collective %}{% if sources or filtres_ajouts %}<fieldset class="groupe-filtres"><legend>Référentiel</legend>
   <div>
   <label for="source">Parcourir</label>
   <select id="source" name="source" aria-describedby="aide-referentiel-catalogue">
@@ -36,17 +34,7 @@
   </select>
   <p class="aide" id="aide-referentiel-catalogue">Le choix initial affiche les compétences de la base, les ajouts de la classe et les ajouts locaux disponibles pour elle. Pour parcourir un autre référentiel, sélectionnez-le ici.</p>
   </div>
-  {% endif %}
-  <div>
-  <label for="niveau">Section</label>
-  <select id="niveau" name="niveau">
-    <option value="">Tout le cycle</option>
-    <option value="PS"{% if niveau == "PS" %} selected{% endif %}>Petite section</option>
-    <option value="MS"{% if niveau == "MS" %} selected{% endif %}>Moyenne section</option>
-    <option value="GS"{% if niveau == "GS" %} selected{% endif %}>Grande section</option>
-  </select>
-  </div>
-  </fieldset>{% endif %}
+  </fieldset>{% endif %}{% endif %}
   <fieldset class="groupe-filtres"><legend>Classement</legend>
   {% include "suivi/partiels/filtres_classement_competences.html" %}
   {% if a_des_competences_masquees %}
