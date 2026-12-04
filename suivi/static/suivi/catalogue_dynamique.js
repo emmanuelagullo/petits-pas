@@ -39,7 +39,9 @@
     reperes.enregistrer(cleRubriques, {
       ouvertures: reperes.ouvertures(resultats), points, cible,
       organisation: depart.matches("[data-organiser-rubriques]"),
-      ajoutDansRubrique: depart.matches("[data-ajout-dans-rubrique]"), defilement: window.scrollY,
+      creation: depart.matches("[data-ajout-dans-rubrique]")
+        || (depart.matches("[data-creation-competence]") && resultats.querySelector("[data-saisie-par-rubriques]") !== null),
+      defilement: window.scrollY,
     });
   }
   document.addEventListener('click', evenement => {
@@ -63,7 +65,7 @@
     reperes.restaurer(resultats, sauvegarde.ouvertures);
     const ancre = document.getElementById(location.hash.slice(1));
     const cibleDemandee = ancre && resultats.contains(ancre) && (sauvegarde.cible === ancre.id
-      || (sauvegarde.ajoutDansRubrique && /^c[0-9]+$/.test(ancre.id)));
+      || (sauvegarde.creation && /^c[0-9]+$/.test(ancre.id)));
     if (cibleDemandee) {
       for (let parent = ancre.closest('[data-rubrique-cle]'); parent;
         parent = parent.parentElement.closest('[data-rubrique-cle]')) parent.open = true;

@@ -222,7 +222,9 @@ class AdoptionBases(Base):
         })
         self.assertEqual(post.status_code, 302)
         ajout = CompetenceLocale.objects.get(competence__libelle="Je plante une graine")
-        self.assertTrue(post.url.startswith(reverse("saisie_competence", args=[self.classe.pk, ajout.competence_id])))
+        from .navigation import ancrer_competence
+
+        self.assertRedirects(post, ancrer_competence(page.context["url_resultats"], ajout.competence_id))
         trouve = self.client.get(collectif, {"q": "graine"})
         rubrique = next(r for r in trouve.context["rubriques"] if r["id"] == domaine.pk)
         groupe = next(g for g in rubrique["groupes"] if g["id"] == sous.pk)
@@ -250,6 +252,23 @@ class AdoptionBases(Base):
             finale = clore(utilisateur=self.enseignant, classe=self.classe)
         self.assertTrue(any(d["nom"] == "Projets collectifs" for d in finale.etat_final["contenu"]["domaines"]))
         self.assertEqual(self.client.post(url, {**base, "genre": "domaine", "nom": "Trop tard"}).status_code, 400)
+
+    def test_creation_depuis_la_recherche_collective_conserve_le_texte(self):
+        from .models import CompetenceLocale
+        from .navigation import ancrer_competence
+
+        adoption = self.adopter()
+        url = reverse("choisir_competence", args=[self.classe.pk])
+        texte = "Je reconnais le romarin"
+        page = self.client.get(url, {"q": texte, "niveau": "tous"})
+        action = page.context["url_creation"]
+        form = self.client.get(action).context["form"]
+        resultat = self.client.post(action, {
+            "jeton": form["jeton"].value(), "libelle": texte, "portee": "classe",
+            "domaine": adoption.contenu["domaines"][0]["id"], "niveau": "PS",
+        })
+        competence = CompetenceLocale.objects.get(competence__libelle=texte).competence
+        self.assertRedirects(resultat, ancrer_competence(page.context["url_resultats"], competence.pk))
 
     def test_creation_depuis_une_sous_rubrique_vide_du_catalogue(self):
         from .models import Domaine, SousDomaine

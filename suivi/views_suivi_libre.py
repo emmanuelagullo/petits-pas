@@ -213,8 +213,10 @@ def suivi_libre(request, pk, locale_pk=None):
             if eleve:
                 return redirect(lien("saisie_eleve", eleve.pk, filtre=filtre, ancre=f"c{resultat.competence_id}"))
             if retour_catalogue:
+                destination = urlsplit(retour_catalogue)
+                if creation and destination.path == lien("choisir_competence", classe.pk):
+                    return redirect(ancrer_competence(retour_catalogue, resultat.competence_id))
                 if creation and request.GET.get("depuis_rubrique") != "1":
-                    destination = urlsplit(retour_catalogue)
                     filtres = {k: v for k, v in parse_qsl(destination.query) if k not in
                                {"q", "niveau", "niveaux", "domaine", "sous_domaine", "classement", "groupe", "source"}}
                     retour_catalogue = destination._replace(query=urlencode(filtres)).geturl()
