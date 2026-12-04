@@ -1498,6 +1498,7 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
   column-gap: .5rem;
   padding-block: .35rem;
 }
+.titre-rubrique-competences[data-rubrique-etat],
 .outils-organisation[data-rubrique-masquee],
 .outils-organisation[data-rubrique-masquee] .titre-rubrique-competences {
   background: var(--papier);

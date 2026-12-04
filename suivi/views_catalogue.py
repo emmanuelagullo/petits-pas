@@ -313,6 +313,32 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             and regles_visibilite.get((competence.pk, classe.pk), regles_visibilite.get((competence.pk, None))) is False)
         ligne["rubrique_masquee"] = (competence.domaine_id in domaines_masques or competence.sous_domaine_id in groupes_masques
             or ligne["domaine_affiche_id"] in domaines_masques or ligne["sous_domaine_affiche_id"] in groupes_masques)
+    etats_domaines, etats_groupes = {}, {}
+    for ligne in lignes:
+        if ligne["disponible"]:
+            continue
+        competence = ligne["competence"]
+        domaine_id = ligne["domaine_affiche_id"] or competence.domaine_id
+        groupe_id = ligne["sous_domaine_affiche_id"] or competence.sous_domaine_id
+        if domaine_id in domaines_masques:
+            etats_domaines[domaine_id] = "masquee"
+        else:
+            etats_domaines.setdefault(domaine_id, "hors-suivi")
+            if competence.active and not ligne["rubrique_masquee"]:
+                etats_domaines[domaine_id] = ""
+        if groupe_id is not None:
+            if groupe_id in groupes_masques:
+                etats_groupes[groupe_id] = "masquee"
+            elif domaine_id in domaines_masques:
+                etats_groupes[groupe_id] = "masquee-parente"
+            else:
+                etats_groupes.setdefault(groupe_id, "hors-suivi")
+                if competence.active and not ligne["rubrique_masquee"]:
+                    etats_groupes[groupe_id] = ""
+    for ligne in lignes:
+        competence = ligne["competence"]
+        ligne["etat_domaine"] = etats_domaines.get(ligne["domaine_affiche_id"] or competence.domaine_id, "")
+        ligne["etat_sous_domaine"] = etats_groupes.get(ligne["sous_domaine_affiche_id"] or competence.sous_domaine_id, "")
     a_des_competences_masquees = any(l["competence_masquee"] for l in lignes)
     presentes = {l["competence"].pk: l for l in lignes if not l["disponible"]}
     ajoutes = {c["id"] for c in contenu_adoption(adoption)["competences"]} - {

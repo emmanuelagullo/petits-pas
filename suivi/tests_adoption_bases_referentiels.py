@@ -236,6 +236,9 @@ class AdoptionBases(Base):
         collectif = reverse("choisir_competence", args=[self.classe.pk])
         self.assertNotContains(self.client.get(collectif), "Je plante une graine")
         self.assertContains(self.client.get(collectif, {"inclure_masquees": 1}), "Je plante une graine")
+        catalogue_masquees = self.client.get(catalogue, {"inclure_masquees": 1, "niveau": "tous"})
+        self.assertContains(catalogue_masquees, 'data-rubrique-etat="masquee"')
+        self.assertContains(catalogue_masquees, 'data-rubrique-etat="masquee-parente"')
         self.assertTrue(Observation.objects.filter(competence=ajout.competence, statut="reussi").exists())
         self.assertEqual(next(d["nom"] for d in contenu_adoption(adoption)["domaines"] if d["id"] == domaine.pk),
                          "Projets collectifs")

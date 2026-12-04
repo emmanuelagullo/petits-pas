@@ -3,7 +3,7 @@
     <div class="titre-organisation" data-titre-organisation>
       {% if rubrique.groupes %}
       {% with identifiant=rubrique.id|stringformat:"s" %}
-      <details data-branche-pliable open>
+      <details data-branche-pliable data-rubrique-cle="d-{{ rubrique.id }}" open>
         {% include "suivi/partiels/bouton_depliant.html" with libelle=rubrique.nom_affiche|default:rubrique.nom niveau_titre=2 titre_rubrique=True controle="enfants-rubrique-"|add:identifiant only %}
       </details>
       {% endwith %}
@@ -12,7 +12,7 @@
       {% else %}
       {% include "suivi/partiels/bouton_depliant.html" with libelle=rubrique.nom_affiche|default:rubrique.nom niveau_titre=2 titre_rubrique=True statique=True only %}
       {% endif %}
-      {% if rubrique.masquee %}<span class="aide">Masquée</span>{% elif parent.masquee %}<span class="aide">Masquée par la rubrique parente</span>{% endif %}
+      {% if rubrique.masquee %}{% include "suivi/partiels/etat_rubrique.html" with etat="masquee" only %}{% elif parent.masquee %}{% include "suivi/partiels/etat_rubrique.html" with etat="masquee-parente" only %}{% endif %}
     </div>
     {% include "suivi/partiels/rubrique_actions.html" %}
   </div>

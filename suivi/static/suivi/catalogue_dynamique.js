@@ -25,27 +25,73 @@
       catch { /* Le dépliable reste utilisable sans stockage de session. */ }
     });
   }
-  const cleRubriques = `rubriques-avant-organisation:${location.pathname}`;
-  resultats.addEventListener('click', evenement => {
-    const lien = evenement.target.closest('[data-organiser-rubriques]');
-    if (!lien || evenement.button !== 0 || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.altKey) return;
-    const ouvertures = Array.from(resultats.querySelectorAll('[data-rubrique-cle]'),
-      rubrique => [rubrique.dataset.rubriqueCle, rubrique.open]);
-    try { sessionStorage.setItem(cleRubriques, JSON.stringify(ouvertures)); }
-    catch { /* La navigation reste disponible sans mémoire d’onglet. */ }
+  const reperes = window.reperesRubriques;
+  const cleRubriques = `rubriques-catalogue:${location.pathname}`;
+  function memoriser(depart, cible = "") {
+    const ligne = depart.closest('li[id], [id^="c"][tabindex="-1"]');
+    const points = [];
+    if (ligne?.id) points.push({id: ligne.id, position: ligne.getBoundingClientRect().top});
+    for (let rubrique = depart.closest('[data-rubrique-cle]'); rubrique;
+      rubrique = rubrique.parentElement.closest('[data-rubrique-cle]')) {
+      const titre = rubrique.querySelector(':scope > summary');
+      points.push({rubrique: rubrique.dataset.rubriqueCle, position: titre.getBoundingClientRect().top});
+    }
+    reperes.enregistrer(cleRubriques, {
+      ouvertures: reperes.ouvertures(resultats), points, cible,
+      organisation: depart.matches("[data-organiser-rubriques]"), defilement: window.scrollY,
+    });
+  }
+  document.addEventListener('click', evenement => {
+    const lien = evenement.target.closest('a[href]');
+    if (!lien || (!resultats.contains(lien) && !actions.contains(lien))) return;
+    if (evenement.defaultPrevented || evenement.button !== 0 || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey
+        || evenement.altKey || lien.download || lien.hasAttribute('download') || lien.target
+        || lien.origin !== location.origin || lien.hasAttribute('hx-get')
+        || (lien.hash && lien.pathname === location.pathname && lien.search === location.search)) return;
+    memoriser(lien, lien.pathname === location.pathname ? lien.hash.slice(1) : "");
   });
+  document.addEventListener('submit', evenement => {
+    const action = evenement.target;
+    if (action.method !== 'post' || !resultats.contains(action) || action.target) return;
+    memoriser(action);
+  });
+
+  function restaurerRetour({ retourCache = false } = {}) {
+    const sauvegarde = reperes.lire(cleRubriques);
+    if (!sauvegarde || retourCache) return;
+    reperes.restaurer(resultats, sauvegarde.ouvertures);
+    const ancre = document.getElementById(location.hash.slice(1));
+    const cibleDemandee = ancre && resultats.contains(ancre) && sauvegarde.cible === ancre.id;
+    if (cibleDemandee) {
+      for (let parent = ancre.closest('[data-rubrique-cle]'); parent;
+        parent = parent.parentElement.closest('[data-rubrique-cle]')) parent.open = true;
+      requestAnimationFrame(() => {
+        ancre.scrollIntoView({block: 'nearest'});
+        ancre.focus({preventScroll: true});
+      });
+      return;
+    }
+    const rubriques = new Map([...resultats.querySelectorAll('[data-rubrique-cle]')]
+      .map(rubrique => [rubrique.dataset.rubriqueCle, rubrique]));
+    requestAnimationFrame(() => {
+      for (const point of sauvegarde.points) {
+        const repere = point.id ? document.getElementById(point.id)
+          : rubriques.get(point.rubrique)?.querySelector(':scope > summary');
+        if (!repere?.getClientRects().length) continue;
+        window.scrollBy(0, repere.getBoundingClientRect().top - point.position);
+        repere.focus({preventScroll: true});
+        return;
+      }
+      window.scrollTo(0, sauvegarde.defilement);
+      const commande = sauvegarde.organisation && resultats.querySelector('[data-organiser-rubriques]');
+      (commande || resultats).focus({preventScroll: true});
+    });
+  }
+  window.addEventListener('pageshow', evenement => restaurerRetour({retourCache: evenement.persisted}));
   const retourOrganisation = new URL(location.href);
   if (retourOrganisation.searchParams.has('organisation_terminee')) {
-    try {
-      const ouvertures = new Map(JSON.parse(sessionStorage.getItem(cleRubriques) || '[]'));
-      for (const rubrique of resultats.querySelectorAll('[data-rubrique-cle]')) {
-        if (ouvertures.has(rubrique.dataset.rubriqueCle)) rubrique.open = ouvertures.get(rubrique.dataset.rubriqueCle);
-      }
-      sessionStorage.removeItem(cleRubriques);
-    } catch { /* À défaut, conserver l’ouverture habituelle des rubriques. */ }
     retourOrganisation.searchParams.delete('organisation_terminee');
     history.replaceState(history.state, '', retourOrganisation);
-    resultats.querySelector('[data-organiser-rubriques]')?.focus({preventScroll: true});
   }
   let minuterie, requete, sequence = 0;
   let sectionAMemoriser = false;
@@ -95,12 +141,10 @@
       groupe.replaceChildren(groupes.cloneNode(true));
       url.searchParams.set('domaine', domaine.value);
       url.searchParams.set('sous_domaine', groupe.value);
-      if (contenu.content.querySelector('[data-saisie-par-rubriques]') && resultats.querySelector('[data-saisie-par-rubriques]')) {
-        const rubriques = new Map(Array.from(resultats.querySelectorAll('[data-rubrique-cle]'),
-          rubrique => [rubrique.dataset.rubriqueCle, rubrique.open]));
-        for (const rubrique of contenu.content.querySelectorAll('[data-rubrique-cle]')) {
-          if (rubriques.has(rubrique.dataset.rubriqueCle)) rubrique.open = rubriques.get(rubrique.dataset.rubriqueCle);
-        }
+      const memeRecherche = (url.searchParams.get('q') || '') === (new URL(location.href).searchParams.get('q') || '');
+      if (memeRecherche || (contenu.content.querySelector('[data-saisie-par-rubriques]')
+          && resultats.querySelector('[data-saisie-par-rubriques]'))) {
+        reperes.restaurer(contenu.content, reperes.ouvertures(resultats));
       }
       resultats.replaceChildren(contenu.content);
       window.htmx?.process(resultats);

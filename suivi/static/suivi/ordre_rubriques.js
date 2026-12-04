@@ -1,6 +1,7 @@
 (() => {
   const cle = `organisation-rubriques:${location.pathname}`;
-  const branches = () => [...document.querySelectorAll('.branche-organisation[id]')];
+  const organisation = document.querySelector('.organisation-rubriques');
+  const reperes = window.reperesRubriques;
   const pliable = branche => branche.querySelector(':scope > .outils-organisation > [data-titre-organisation] > details');
   const titre = branche => branche.querySelector(':scope > .outils-organisation > [data-titre-organisation] > :is(.titre-rubrique-statique, details)');
 
@@ -38,19 +39,8 @@
       fermer();
     });
   });
-  let sauvegarde;
-  try {
-    sauvegarde = JSON.parse(sessionStorage.getItem(cle));
-    sessionStorage.removeItem(cle);
-  } catch {}
-  if (sauvegarde) {
-    for (const branche of branches()) {
-      const details = pliable(branche);
-      if (details && Object.hasOwn(sauvegarde.ouvertes, branche.id)) {
-        details.open = sauvegarde.ouvertes[branche.id];
-      }
-    }
-  }
+  const sauvegarde = reperes.lire(cle);
+  if (sauvegarde) reperes.restaurer(organisation, sauvegarde.ouvertures || {});
 
   window.addEventListener('load', () => requestAnimationFrame(() => {
     const branche = document.getElementById(location.hash.slice(1));
@@ -69,23 +59,21 @@
     }
   }), { once: true });
 
-  document.querySelector('.organisation-rubriques').addEventListener('submit', evenement => {
+  organisation.addEventListener('submit', evenement => {
     const branche = evenement.target.closest('.branche-organisation');
     const parent = branche?.parentElement.closest('.branche-organisation');
-    const ouvertes = Object.fromEntries(branches().map(ligne => [
-      ligne.id, pliable(ligne)?.open,
-    ]));
-    try {
-      sessionStorage.setItem(cle, JSON.stringify({
-        ouvertes, branche: branche?.id, parent: parent?.id, action: evenement.submitter?.value,
-        position: branche?.getBoundingClientRect().top, defilement: window.scrollY,
-      }));
-      const conserver = document.createElement('input');
-      conserver.type = 'hidden';
-      conserver.name = 'conserver_affichage';
-      conserver.value = '1';
-      evenement.target.append(conserver);
-    } catch {}
+    const action = evenement.submitter?.value || evenement.target.querySelector('input[name=action]')?.value;
+    const repere = action === 'rattacher' ? parent : branche;
+    if (!reperes.enregistrer(cle, {
+      ouvertures: reperes.ouvertures(organisation), branche: repere?.id, parent: parent?.id,
+      action, position: (repere || parent)?.getBoundingClientRect().top,
+      defilement: window.scrollY,
+    })) return;
+    const conserver = document.createElement('input');
+    conserver.type = 'hidden';
+    conserver.name = 'conserver_affichage';
+    conserver.value = '1';
+    evenement.target.append(conserver);
   });
 
   let origine, survol;
