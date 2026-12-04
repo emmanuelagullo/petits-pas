@@ -267,7 +267,7 @@ class AdoptionBases(Base):
         page = self.client.get(catalogue, {"niveau": "tous"})
         self.assertContains(page, "Semis")
         emplacement = page.context["ajouts_rubriques"][domaine.pk]
-        self.assertEqual(emplacement["ajout_url"], "")
+        self.assertContains(page, f'href="{emplacement["ajout_url"].replace("&", "&amp;")}"')
         url = emplacement["groupes"][sous.pk]["ajout_url"]
         self.assertContains(page, f'href="{url.replace("&", "&amp;")}"')
         creation = self.client.get(url)

@@ -529,11 +529,6 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         groupes_par_domaine = {}
         for sous in contenu.get("sous_domaines", []):
             groupes_par_domaine.setdefault(sous["domaine_id"], []).append(sous)
-        domaines_avec_competences_directes = {
-            ligne["domaine_affiche_id"] for ligne in catalogue_avant_masquage
-            if not (ligne["sous_domaine_affiche_id"] or ligne["disponible"] or ligne["rubrique_masquee"])
-        }
-
         def url_ajout_rubrique(identifiant, sous_id=None):
             return lien_creation_rubrique(classe, identifiant, sous_id, filtre=niveau or "tous",
                 origine="catalogue", depuis_rubrique=1, retour=url_resultats, **section_creation)
@@ -551,10 +546,9 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             }
             if sous_domaine and not groupes_editables:
                 continue
-            ajout_direct = not sous_domaine and (not enfants or identifiant in domaines_avec_competences_directes)
             ajouts_rubriques[identifiant] = {
                 "id": identifiant, "nom": nom, "ordre": rubrique["ordre"], "groupes": groupes_editables,
-                "ajout_url": url_ajout_rubrique(identifiant) if ajout_direct else "",
+                "ajout_url": url_ajout_rubrique(identifiant) if not sous_domaine else "",
             }
     rubriques_suivi = []
     vue_suivi = saisie_collective and not (deplacement or source or inclure_masquees or inclure_competences_masquees)
