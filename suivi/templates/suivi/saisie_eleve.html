@@ -14,7 +14,7 @@
   {% include "suivi/partiels/catalogue_resultats.html" %}
 </div>
 
-<section aria-labelledby="carnet-parcours">
+<section aria-labelledby="carnet-parcours" data-zone-sommaire="carnet-parcours">
 <h2 id="carnet-parcours" tabindex="-1" data-titre-sommaire>Carnet et parcours</h2>
 <div class="actions">
   <a class="bouton" href="{% url 'carnet' eleve.pk %}{% if filtre != 'tous' %}?niveaux={{ filtre }}{% endif %}">Voir le carnet de {{ eleve.prenom }}</a>
