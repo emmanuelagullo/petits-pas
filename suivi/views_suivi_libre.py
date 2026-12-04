@@ -15,13 +15,14 @@ from .navigation import ancrer_competence, filtre_competences, lien, retour_cata
 from .forms_suivi_libre import CreationCompetenceForm, ReussiteLibreForm, SelectionElevesForm
 from .rubriques import contenu_classement
 from .referentiels import adoption_courante, classe_historique
+from .services.suggestions_competences import identites_exactes_externes, suggestions_externes
 from .services.suivi_libre import ajouter_reussite, associer
 from .services.medias_django import preparer_image
 from .views import _retour_grille_eleve, acces_requis
 from .contexte_ecole import ecole_courante
 
 
-def _correspondances_creation(request, classe, adoption, texte, eleve, retour_catalogue):
+def _correspondances_creation(request, classe, adoption, texte, eleve, retour_catalogue, retour_eleve):
     if not cle_libelle(texte):
         return {}
     lignes = catalogue_classe(classe, request.user, reprises_ciblees=True)
@@ -57,7 +58,22 @@ def _correspondances_creation(request, classe, adoption, texte, eleve, retour_ca
             ligne["url_doublon"] = lien("catalogue_competences", classe.pk, selection=competence.pk,
                                        **({"eleve": eleve.pk} if eleve else {}))
             ligne["action_doublon"] = "Ajouter au suivi"
-    return {"exactes": exactes, "proches": proches, "distinction_a_confirmer": bool(ids - deja),
+    reprise_externe = []
+    if autorise(request.user, GERER_REFERENTIEL_CLASSE, classe):
+        destination = retour_eleve if eleve else retour_catalogue
+        if not destination:
+            destination = lien("saisie_eleve", eleve.pk) if eleve else lien("choisir_competence", classe.pk)
+        adresse = urlsplit(destination)
+        contexte = {k: v for k, v in parse_qsl(adresse.query) if k == "retour"}
+        retour = adresse._replace(query=urlencode({**contexte, "q": texte, "niveau": "tous"}), fragment="").geturl()
+        reprise_externe = suggestions_externes(request, classe, adoption, texte, retour=retour,
+                                              eleve=eleve, exacte_locale=bool(exactes))
+    ids |= identites_exactes_externes(reprise_externe)
+    a_confirmer = bool(ids - deja)
+    reprise_externe_prioritaire = a_confirmer and len(reprise_externe) == 1 and reprise_externe[0]["exacte"]
+    return {"exactes": exactes, "proches": proches, "distinction_a_confirmer": a_confirmer, "identites_exactes": ids,
+            "reprise_externe": reprise_externe, "reprise_externe_prioritaire": reprise_externe_prioritaire,
+            "distinction_deja_acceptee": bool(ids) and not a_confirmer,
             "correspondances_presentees": signer_distinction(request.user, adoption, texte, ids) if ids else ""}
 
 
@@ -118,7 +134,7 @@ def suivi_libre(request, pk, locale_pk=None):
         retour_eleve = lien("saisie_eleve", eleve.pk, filtre=filtre, ancre=ancre, **criteres)
     if creation and request.method == "GET" and request.GET.get("correspondances") == "1":
         contexte = _correspondances_creation(request, classe, adoption, request.GET.get("texte", "")[:300],
-                                             eleve, retour_catalogue)
+                                             eleve, retour_catalogue, retour_eleve)
         reponse = render(request, "suivi/partiels/correspondances_creation.html", contexte)
         reponse.headers["X-Petits-Pas-Correspondances"] = "1"
         reponse.headers["Cache-Control"] = "no-store"
@@ -137,6 +153,7 @@ def suivi_libre(request, pk, locale_pk=None):
         form.initial["niveau"] = ""
         form.fields["niveau"].choices = [("", "Choisir une section"), *form.fields["niveau"].choices]
     doublons = []
+    correspondances = None
     if request.method == "POST" and form.is_valid():
         try:
             if signing.loads(form.cleaned_data["jeton"], salt="suivi-libre", max_age=1800) != attendu:
@@ -160,8 +177,9 @@ def suivi_libre(request, pk, locale_pk=None):
                 if request.POST.get("confirmer_doublon") == "1":
                     deja |= lire_distinction(request.POST.get("correspondances_presentees", ""),
                                             request.user, adoption, d["libelle"])
-                doublons = doublons_classe(classe, d["libelle"], request.user)
-                if {ligne["competence"].pk for ligne in doublons} - deja:
+                correspondances = _correspondances_creation(
+                    request, classe, adoption, d["libelle"], eleve, retour_catalogue, retour_eleve)
+                if correspondances.get("identites_exactes", set()) - deja:
                     raise ValidationError("Une compétence porte déjà ce libellé. Vérifiez le choix sous le champ de description.")
             elif request.POST.get("confirmer_doublon") != "1":
                 doublons = doublons_classe(classe, d["libelle"], request.user)
@@ -210,9 +228,11 @@ def suivi_libre(request, pk, locale_pk=None):
     from .presentation import images_du_choix_icone
 
     images = images_du_choix_icone(form.fields["icone"].choices) if not locale else {}
-    correspondances = _correspondances_creation(
-        request, classe, adoption, str(form["libelle"].value() or "")[:300], eleve, retour_catalogue,
-    ) if creation else {}
+    if correspondances is None:
+        correspondances = (_correspondances_creation(
+            request, classe, adoption, str(form["libelle"].value() or "")[:300], eleve,
+            retour_catalogue, retour_eleve,
+        ) if creation else {})
     return render(request, "suivi/suivi_libre.html", {"classe": classe, "form": form,
         "locale": locale, "creation": creation, "images_fournies": images, "doublons": doublons, "eleve": eleve,
         **correspondances, "retour_catalogue": retour_catalogue, "retour_eleve": retour_eleve, "selection_initiale": bool(initial.get("eleves"))})

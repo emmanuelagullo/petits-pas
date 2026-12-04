@@ -23,7 +23,7 @@
 {% if not locale %}{% include "suivi/partiels/complements_suivi_libre.html" %}{% endif %}
 {% if not creation %}{% include "suivi/partiels/doublons_competences.html" %}{% endif %}
 {{ form.jeton }}
-<div class="actions"><button class="bouton" type="submit" data-enregistrer {% if distinction_a_confirmer %}name="confirmer_doublon" value="1"{% else %}name="action" value="ajouter"{% endif %}>{% if locale %}Activer le suivi sans réussite{% elif distinction_a_confirmer %}Créer une compétence distincte{% elif creation %}Créer la compétence{% else %}Enregistrer{% endif %}</button>
+<div class="actions"><button class="bouton{% if reprise_externe_prioritaire or distinction_a_confirmer and exactes|length == 1 and exactes.0.url_doublon %} discret{% endif %}" type="submit" data-enregistrer {% if distinction_a_confirmer %}name="confirmer_doublon" value="1"{% else %}name="action" value="ajouter"{% endif %}>{% if locale %}Activer le suivi sans réussite{% elif distinction_a_confirmer %}Créer une compétence distincte{% elif creation %}Créer la compétence{% else %}Enregistrer{% endif %}</button>
 {% if retour_eleve %}{% include "suivi/partiels/retour_formulaire.html" with destination=retour_eleve libelle="Annuler" only %}
 {% elif retour_catalogue %}{% include "suivi/partiels/retour_formulaire.html" with destination=retour_catalogue only %}
 {% else %}{% include "suivi/partiels/annuler_modifications.html" %}{% endif %}</div>

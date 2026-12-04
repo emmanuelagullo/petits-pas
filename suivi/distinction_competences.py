@@ -8,7 +8,7 @@ SEL = "creation-competence-distincte"
 
 
 def signer_distinction(utilisateur, adoption, libelle, ids):
-    return signing.dumps([utilisateur.pk, adoption.pk, cle_libelle(libelle), sorted(set(ids))], salt=SEL)
+    return signing.dumps([utilisateur.pk, adoption.pk, cle_libelle(libelle), sorted(set(ids), key=str)], salt=SEL)
 
 
 def lire_distinction(jeton, utilisateur, adoption, libelle):

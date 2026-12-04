@@ -5,7 +5,11 @@
   {% include "suivi/partiels/bouton_depliant.html" with libelle="Compétences portant déjà ce libellé" resume=exactes|length only %}
   {% include "suivi/partiels/lignes_correspondances_creation.html" with correspondances=exactes %}
 </details>
-{% elif proches %}
+{% endif %}
+{% if reprise_externe %}
+{% include "suivi/partiels/reprise_externe.html" with forcer_repli=distinction_deja_acceptee %}
+{% endif %}
+{% if proches %}
 <details>
   {% include "suivi/partiels/bouton_depliant.html" with libelle="Voir les compétences proches" only %}
   {% include "suivi/partiels/lignes_correspondances_creation.html" with correspondances=proches distinction_a_confirmer=False %}

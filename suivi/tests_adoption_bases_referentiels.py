@@ -517,6 +517,53 @@ class AdoptionBases(Base):
         self.client.post(choix, {"portee": "classe", "jeton": repetition["jeton"].value()})
         self.assertEqual(eleves_suivis(self.classe, regle.competence), {self.eleve.pk})
 
+    def test_creation_et_saisie_privilegient_la_correspondance_externe_exacte(self):
+        from .services.ajouts_referentiels import creer_ajout
+
+        adoption = self.adopter()
+        doc = document("nouvelle-source")
+        libelle = "Je reconnais un cercle"
+        doc["domaines"][0]["competences"][0].update(libelle=libelle, niveau="GS")
+        version = importer(doc)[0]
+        publier_choix_application(annee=self.classe.annee_scolaire,
+            versions_ids=[self.a.pk, self.b.pk, version.pk], proposee_id=self.a.pk, revision_attendue=1)
+        creer_ajout(utilisateur=self.enseignant, ecole=self.ecole, annee=self.classe.annee_scolaire,
+            classe=self.classe, adoption_attendue=adoption.pk, domaine_id=adoption.contenu["domaines"][0]["id"],
+            libelle="Je reconnais un cercle rouge", niveau="PS")
+        eleve = reverse("saisie_eleve", args=[self.eleve.pk])
+        recherche = self.client.get(eleve, {"q": libelle, "niveau": "tous"})
+        self.assertTrue(recherche.context["reprise_externe"][0]["exacte"])
+        self.assertContains(recherche, "Créer une compétence distincte")
+
+        url = reverse("ajouter_reussite", args=[self.classe.pk])
+        contexte = {"creer": 1, "eleve": self.eleve.pk, "origine": "eleve", "niveaux": "PS"}
+        page = self.client.get(url, {**contexte, "libelle": libelle})
+        self.assertTrue(page.context["reprise_externe_prioritaire"])
+        self.assertContains(page, "Grande section")
+        self.assertContains(page, "Voir les compétences proches")
+        reprise = self.client.get(page.context["reprise_externe"][0]["url"])
+        self.assertEqual(list(reprise.context["form"]["eleves"].value()), [self.eleve.pk])
+
+        deja = self.client.get(url, {**contexte, "libelle": libelle,
+                                    "distinction": recherche.context["distinction"]})
+        self.assertFalse(deja.context["distinction_a_confirmer"])
+        self.assertFalse(deja.context["reprise_externe_prioritaire"])
+
+        from urllib.parse import urlencode
+
+        conflit = self.client.post(f"{url}?{urlencode(contexte)}", {
+            "jeton": page.context["form"]["jeton"].value(), "libelle": libelle, "niveau": "PS",
+            "portee": "eleves", "eleves": [self.eleve.pk], "domaine": adoption.contenu["domaines"][0]["id"],
+        })
+        self.assertContains(conflit, "Vérifiez le choix sous le champ")
+        self.assertTrue(conflit.context["reprise_externe_prioritaire"])
+
+        self.classe.sources_ajout_ecartees = [f"source-{version.source_id}"]
+        self.classe.save(update_fields=["sources_ajout_ecartees"])
+        fragment = self.client.get(url, {**contexte, "correspondances": 1, "texte": libelle})
+        self.assertFalse(fragment.context["reprise_externe"])
+        self.assertFalse(fragment.context["distinction_a_confirmer"])
+
     def test_ajouter_depuis_un_autre_referentiel_pour_un_eleve(self):
         self.adopter()
         reference = self.b.definitions.get().identite.identifiant

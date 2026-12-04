@@ -7,9 +7,9 @@
   let minuterie, requete;
 
   function actualiserAction() {
-    const distinction = zone.querySelector('details[open] .bouton:not(.discret), input[data-distinction-requise]');
+    const distinction = zone.querySelector('input[data-distinction-requise]');
     enregistrer.textContent = distinction ? 'Créer une compétence distincte' : 'Créer la compétence';
-    enregistrer.classList.toggle('discret', Boolean(zone.querySelector('details[open] a.bouton:not(.discret)')));
+    enregistrer.classList.toggle('discret', Boolean(zone.querySelector('a.bouton:not(.discret)')));
     enregistrer.name = distinction ? 'confirmer_doublon' : 'action';
     enregistrer.value = distinction ? '1' : 'ajouter';
   }

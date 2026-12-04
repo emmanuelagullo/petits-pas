@@ -18,8 +18,7 @@ from .consultation_referentiels import cle_recherche_libelle, recherche_par_rubr
 from .contexte_ecole import ecole_courante
 from .forms_suivi_libre import PorteeCatalogueForm
 from .gestion_catalogue import changer_visibilite, deplacer
-from .models import AdaptationCompetence, Competence, CompetenceLocale, DisponibiliteCompetenceLocale
-from .identites_referentiels import est_uuid_portable, references_suivi
+from .models import AdaptationCompetence, Competence, DisponibiliteCompetenceLocale
 from .navigation import ancrer_competence, chemin_classe, chemin_retour_competences, lien, lien_creation_rubrique, retour_competences, retour_saisie_eleve
 from .referentiels import adoption_courante, contenu_adoption, contenu_origine
 from .rubriques import contenu_classement, groupes_suivi, regrouper_rubriques_saisie, rubriques_masquees, rubriques_saisissables
@@ -27,6 +26,7 @@ from .services.adaptations_referentiels import ajouter_au_suivi
 from .services.ajouts_referentiels import catalogue_reprises, reprendre_ajout
 from .services.sources_catalogue import ajouter_depuis_source, cle_source_ajout, competence_id_source, lignes_source, sources_catalogue
 from .services.selection_catalogue import regler_selection
+from .services.suggestions_competences import identites_exactes_externes, suggestions_externes
 from .sections_competences import SECTIONS, sections_competences
 from .suivi_libre import est_libre
 from .views import acces_requis
@@ -85,50 +85,6 @@ def raccourcis_catalogue(route, classe, parametres, correspondances, q, filtres,
             url = lien(route, classe.pk, **{**parametres, **changements}, recherche_initiale=retour)
             raccourcis.setdefault(url, "Voir · " + " · ".join(indications or [nom_source]))
     return [(libelle, url) for url, libelle in list(raccourcis.items())[:5]]
-
-
-def suggestions_externes(request, classe, adoption, q, *, niveaux, retour, eleve=None, sources=None):
-    """Réutiliser les sources déjà disponibles, sans actualiser les catalogues."""
-    sources = sources if sources is not None else sources_catalogue(request.user, classe, adoption)
-    locales = {c["id"] for c in contenu_adoption(adoption)["competences"]}
-    index, references = [], {}
-    for source, (nom, version, autre) in sources.items():
-        if cle_source_ajout(version, autre) in classe.sources_ajout_ecartees:
-            continue
-        for reference, competence, _, _ in lignes_source(version, autre, utilisateur=request.user, classe=classe):
-            if niveaux and competence["niveau"] not in niveaux:
-                continue
-            index.append({
-                "libelle": competence["libelle"], "section": SECTIONS.get(competence["niveau"], competence["niveau"]),
-                "nom_source": nom, "source": source, "version": version, "reference": reference,
-                "competence": competence,
-            })
-    ajouts_locaux = set(CompetenceLocale.objects.filter(ecole=classe.ecole).values_list("competence_id", flat=True))
-    propositions = {}
-    cle = cle_recherche_libelle(q)
-    for ligne in rechercher_apprentissages(index, q):
-        source, reference = ligne["source"], ligne["reference"]
-        version = ligne["version"]
-        if version and version.contenu.get("origine") == "source_declaree":
-            if source not in references:
-                references[source] = references_suivi(classe.ecole, version)
-            cid = references[source].get(reference)
-        else:
-            cid = ligne["competence"]["id"]
-        if cid in locales or cid in ajouts_locaux:
-            continue
-        identite = cid or (reference if est_uuid_portable(reference) else (source, reference))
-        if identite in propositions:
-            continue
-        contexte = {"eleve": eleve.pk, "retour_eleve": retour} if eleve else {"depuis_saisie": 1}
-        propositions[identite] = {
-            **ligne, "exacte": cle_recherche_libelle(ligne["libelle"]) == cle,
-            "url": lien("catalogue_competences", classe.pk, source=source, selection=reference,
-                        reprise_externe=1, retour=retour, **contexte),
-        }
-        if len(propositions) == 5:
-            break
-    return list(propositions.values())
 
 
 def eleve_contextuel(request, classe):
@@ -519,15 +475,15 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         for ligne in lignes if ligne.get("choix_portee") and (ligne["disponible"] or not ligne["competence"].active)
     ] if saisie_collective and cle and not source else []
     reprise_externe = []
-    if saisie_collective and gerer and cibler and cle and not source and not lignes and not recherches_elargies:
+    if saisie_collective and gerer and cibler and cle and not source:
         reprise_externe = suggestions_externes(request, classe, adoption, q, niveaux=niveaux,
-                                              retour=url_resultats, sources=sources)
+                                              retour=url_resultats, sources=sources, exacte_locale=exacte_locale)
     from .distinction_competences import signer_distinction
     from .catalogue_competences import cle_libelle
 
     ids_exactes_visibles = {l["competence"].pk for l in lignes
                            if cle and cle_libelle(l["competence"].libelle) == cle_libelle(q)}
-    distinction = (signer_distinction(request.user, adoption, q, ids_exactes_visibles)
+    distinction = (signer_distinction(request.user, adoption, q, ids_exactes_visibles | identites_exactes_externes(reprise_externe))
                    if ouvert and cle and (ids_exactes_visibles or not exacte) else "")
     section_creation = {"choisir_section": 1} if len(niveaux) > 1 else {}
     rubriques_suivi = []

@@ -3,7 +3,7 @@
   <li>
     <p><strong>{{ proposition.libelle }}</strong> · {{ proposition.section }}{% if proposition.nom_source %}<br>
     <span class="aide">{{ proposition.nom_source }}</span>{% endif %}</p>
-    <div class="actions"><a class="bouton{% if reprises|length != 1 or not proposition.exacte %} discret{% endif %}" href="{{ proposition.url }}">Ajouter au suivi</a></div>
+    <div class="actions"><a class="bouton{% if not reprise_principale %} discret{% endif %}" href="{{ proposition.url }}">Ajouter au suivi</a></div>
   </li>
   {% endfor %}
 </ul>

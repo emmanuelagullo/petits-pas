@@ -1325,7 +1325,8 @@ def saisie_eleve(request, pk):
     from .consultation_referentiels import cle_recherche_libelle, rechercher_apprentissages
     from .rubriques import contenu_classement, groupes_suivi, regrouper_rubriques_saisie, rubriques_saisissables
     from .sections_competences import SECTIONS, sections_competences
-    from .views_catalogue import reponse_fragment_catalogue, suggestions_externes
+    from .views_catalogue import reponse_fragment_catalogue
+    from .services.suggestions_competences import identites_exactes_externes, suggestions_externes
 
     q = request.GET.get("q", "").strip()[:300]
     domaine_filtre = request.GET.get("domaine", "")[:300]
@@ -1463,12 +1464,13 @@ def saisie_eleve(request, pk):
 
     ids_exactes_visibles = {l["id"] for l in correspondances
                            if l["id"] in visibles and cle_libelle(l["libelle"]) == cle_libelle(q)}
-    distinction = (signer_distinction(request.user, adoption, q, ids_exactes_visibles)
-                   if peut_creer and cle and (ids_exactes_visibles or not existe_exacte) else "")
     reprise_externe = []
-    if peut_activer and cle and not visibles and not correspondances:
+    if peut_activer and cle:
         reprise_externe = suggestions_externes(request, classe, adoption, q, niveaux=niveaux,
-                                              retour=lien("saisie_eleve", eleve.pk, **parametres), eleve=eleve)
+            retour=lien("saisie_eleve", eleve.pk, **parametres), eleve=eleve, exacte_locale=existe_exacte)
+    distinction = (signer_distinction(request.user, adoption, q,
+                    ids_exactes_visibles | identites_exactes_externes(reprise_externe))
+                   if peut_creer and cle and (ids_exactes_visibles or not existe_exacte) else "")
     contexte = {
         "eleve": eleve, "classe": classe, "rubriques": rubriques, "filtre": filtre, "adoption": adoption,
         "retour_grille": retour_grille, "responsable": responsable, "affichage_eleve": True, "vue_suivi": True,

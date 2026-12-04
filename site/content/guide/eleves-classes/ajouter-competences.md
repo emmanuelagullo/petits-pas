@@ -31,9 +31,10 @@ statut = "disponible"
 
 ### Retrouver une compétence ou en créer une
 
-Dans le formulaire, Petits Pas indique sous la description si une compétence de
-la classe porte déjà le même libellé. Vous pouvez retrouver son suivi, l’ajouter
-quand elle est disponible ou créer une compétence distincte. Si vous avez déjà
+Dans le formulaire, Petits Pas indique sous la description si une compétence de la
+classe ou d’un autre référentiel disponible porte déjà le même libellé.
+Vous pouvez retrouver son suivi, l’ajouter quand elle est disponible ou créer
+une compétence distincte. Si vous avez déjà
 choisi de créer une compétence distincte dans les résultats, ce choix vaut tant
 que le libellé et les correspondances déjà présentées restent les mêmes.
 
