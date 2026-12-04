@@ -222,9 +222,7 @@ class AdoptionBases(Base):
         })
         self.assertEqual(post.status_code, 302)
         ajout = CompetenceLocale.objects.get(competence__libelle="Je plante une graine")
-        from .navigation import ancrer_competence
-
-        self.assertRedirects(post, ancrer_competence(page.context["url_resultats"], ajout.competence_id))
+        self.assertTrue(post.url.startswith(reverse("saisie_competence", args=[self.classe.pk, ajout.competence_id])))
         trouve = self.client.get(collectif, {"q": "graine"})
         rubrique = next(r for r in trouve.context["rubriques"] if r["id"] == domaine.pk)
         groupe = next(g for g in rubrique["groupes"] if g["id"] == sous.pk)
@@ -253,9 +251,9 @@ class AdoptionBases(Base):
         self.assertTrue(any(d["nom"] == "Projets collectifs" for d in finale.etat_final["contenu"]["domaines"]))
         self.assertEqual(self.client.post(url, {**base, "genre": "domaine", "nom": "Trop tard"}).status_code, 400)
 
-    def test_creation_depuis_la_recherche_collective_conserve_le_texte(self):
+    def test_creation_depuis_la_recherche_collective_ouvre_la_saisie(self):
         from .models import CompetenceLocale
-        from .navigation import ancrer_competence
+        from .navigation import lien
 
         adoption = self.adopter()
         url = reverse("choisir_competence", args=[self.classe.pk])
@@ -268,7 +266,10 @@ class AdoptionBases(Base):
             "domaine": adoption.contenu["domaines"][0]["id"], "niveau": "PS",
         })
         competence = CompetenceLocale.objects.get(competence__libelle=texte).competence
-        self.assertRedirects(resultat, ancrer_competence(page.context["url_resultats"], competence.pk))
+        retour = lien("choisir_competence", self.classe.pk, repere_competence=1, niveau="tous",
+                      ancre=f"c{competence.pk}")
+        self.assertRedirects(resultat, lien("saisie_competence", self.classe.pk, competence.pk, retour=retour))
+        self.assertContains(self.client.get(retour), texte)
 
     def test_creation_depuis_une_sous_rubrique_vide_du_catalogue(self):
         from .models import Domaine, SousDomaine

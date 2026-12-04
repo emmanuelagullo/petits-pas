@@ -1,5 +1,5 @@
 """Destinations de navigation du suivi, reconstruites à partir de routes nommées."""
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from django.urls import reverse
 
@@ -54,6 +54,31 @@ def retour_saisie_eleve(request, eleve_pk):
 
 def ancrer_competence(retour, identifiant):
     return urlsplit(retour)._replace(fragment=f"c{identifiant}").geturl()
+
+
+def ouvrir_competence_depuis_collectif(utilisateur, classe, identifiant, retour):
+    from .catalogue_competences import catalogue_classe
+    from .models import Scolarite
+    from .sections_competences import SECTIONS
+
+    filtres = {cle: valeur for cle, valeur in parse_qsl(urlsplit(retour).query)
+               if cle in {"niveau", "domaine", "sous_domaine", "inclure_masquees", "inclure_competences_masquees"}}
+    choix = filtres.get("niveau", "contexte")
+    ligne = next((ligne for ligne in catalogue_classe(classe, utilisateur)
+                  if ligne["competence"].pk == identifiant and not ligne["disponible"]), None)
+    if ligne:
+        niveau = ligne["competence"].niveau
+        section_hors_classe = choix == "contexte" and not Scolarite.objects.filter(
+                classe=classe, annee_scolaire=classe.annee_scolaire, niveau=niveau,
+                eleve__archive_le__isnull=True).exists()
+        if section_hors_classe or (choix in SECTIONS and choix != niveau):
+            choix = "tous"
+        for cle in ("domaine", "sous_domaine"):
+            if filtres.get(cle) != ligne[cle]:
+                filtres.pop(cle, None)
+    filtres["niveau"] = choix
+    retour_liste = lien("choisir_competence", classe.pk, ancre=f"c{identifiant}", repere_competence=1, **filtres)
+    return lien("saisie_competence", classe.pk, identifiant, filtre=choix if choix in SECTIONS else "tous", retour=retour_liste)
 
 
 def chemin_classe(classe):

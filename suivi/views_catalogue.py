@@ -19,7 +19,7 @@ from .contexte_ecole import ecole_courante
 from .forms_suivi_libre import PorteeCatalogueForm
 from .gestion_catalogue import changer_visibilite, deplacer
 from .models import AdaptationCompetence, Competence, DisponibiliteCompetenceLocale
-from .navigation import ancrer_competence, chemin_classe, chemin_retour_competences, lien, lien_creation_rubrique, retour_competences, retour_saisie_eleve
+from .navigation import ancrer_competence, chemin_classe, chemin_retour_competences, lien, lien_creation_rubrique, ouvrir_competence_depuis_collectif, retour_competences, retour_saisie_eleve
 from .referentiels import adoption_courante, contenu_adoption, contenu_origine
 from .rubriques import contenu_classement, groupes_suivi, regrouper_rubriques_saisie, rubriques_masquees, rubriques_saisissables
 from .services.adaptations_referentiels import ajouter_au_suivi
@@ -171,13 +171,14 @@ def choix_portee(request, classe, source, reference):
                     adoption_attendue=adoption.pk, revision_attendue=revision, ids=ids)
             messages.success(request, "Le suivi de cette compétence a été mis à jour.")
             if externe:
+                if not eleve and retour.partition("?")[0].partition("#")[0] == lien("choisir_competence", classe.pk):
+                    return redirect(ouvrir_competence_depuis_collectif(request.user, classe, competence.pk, retour))
                 return redirect(ancrer_competence(retour, competence.pk))
             if eleve and ids is not None and eleve.pk in ids:
                 return redirect(lien("saisie_eleve", eleve.pk, ancre=f"c{competence.pk}"))
             retour_resultat = lien(route, classe.pk, ancre=f"c{competence.pk}", **criteres)
             if route == "choisir_competence":
-                return redirect(lien("saisie_competence", classe.pk, competence.pk,
-                                     filtre=criteres.get("niveau") or "tous", retour=retour_resultat))
+                return redirect(ouvrir_competence_depuis_collectif(request.user, classe, competence.pk, retour_resultat))
             return redirect(retour_resultat)
         except signing.BadSignature:
             form.add_error(None, "Le formulaire a expiré. Rechargez la page.")
@@ -254,8 +255,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                                 domaine="", sous_domaine="")
             retour = lien(route, classe.pk, ancre=f"c{competence_id}", **criteres)
             if saisie_collective:
-                return redirect(lien("saisie_competence", classe.pk, competence_id,
-                    filtre=request.GET.get("niveau") or "tous", retour=retour))
+                return redirect(ouvrir_competence_depuis_collectif(request.user, classe, competence_id, retour))
             return redirect(retour)
         return redirect(lien(route, classe.pk, **criteres_catalogue(request)))
     q = request.GET.get("q", "").strip()[:300]

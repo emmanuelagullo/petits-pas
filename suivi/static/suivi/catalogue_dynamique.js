@@ -61,20 +61,27 @@
 
   function restaurerRetour({ retourCache = false } = {}) {
     const sauvegarde = reperes.lire(cleRubriques);
-    if (!sauvegarde || retourCache) return;
-    reperes.restaurer(resultats, sauvegarde.ouvertures);
+    if (retourCache) return;
+    if (sauvegarde) reperes.restaurer(resultats, sauvegarde.ouvertures);
+    const retour = new URL(location.href);
+    const repereCompetence = retour.searchParams.get('repere_competence') === '1';
+    if (repereCompetence) {
+      retour.searchParams.delete('repere_competence');
+      history.replaceState(history.state, '', retour);
+    }
     const ancre = document.getElementById(location.hash.slice(1));
-    const cibleDemandee = ancre && resultats.contains(ancre) && (sauvegarde.cible === ancre.id
-      || (sauvegarde.creation && /^c[0-9]+$/.test(ancre.id)));
+    const cibleDemandee = ancre && resultats.contains(ancre) && (sauvegarde?.cible === ancre.id
+      || ((repereCompetence || sauvegarde?.creation) && /^c[0-9]+$/.test(ancre.id)));
     if (cibleDemandee) {
       for (let parent = ancre.closest('[data-rubrique-cle]'); parent;
         parent = parent.parentElement.closest('[data-rubrique-cle]')) parent.open = true;
       requestAnimationFrame(() => {
         ancre.scrollIntoView({block: 'nearest'});
-        ancre.focus({preventScroll: true});
+        (repereCompetence ? ancre.querySelector("a.entree") || ancre : ancre).focus({preventScroll: true});
       });
       return;
     }
+    if (!sauvegarde) return;
     const rubriques = new Map([...resultats.querySelectorAll('[data-rubrique-cle]')]
       .map(rubrique => [rubrique.dataset.rubriqueCle, rubrique]));
     requestAnimationFrame(() => {

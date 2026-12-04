@@ -11,7 +11,7 @@ from .catalogue_competences import catalogue_classe, cle_libelle, doublons_class
 from .consultation_referentiels import rechercher_apprentissages
 from .distinction_competences import lire_distinction, signer_distinction
 from .models import CompetenceLocale
-from .navigation import ancrer_competence, filtre_competences, lien, retour_catalogue_ajout
+from .navigation import ancrer_competence, filtre_competences, lien, ouvrir_competence_depuis_collectif, retour_catalogue_ajout
 from .forms_suivi_libre import CreationCompetenceForm, ReussiteLibreForm, SelectionElevesForm
 from .rubriques import contenu_classement
 from .referentiels import adoption_courante, classe_historique
@@ -215,7 +215,8 @@ def suivi_libre(request, pk, locale_pk=None):
             if retour_catalogue:
                 destination = urlsplit(retour_catalogue)
                 if creation and destination.path == lien("choisir_competence", classe.pk):
-                    return redirect(ancrer_competence(retour_catalogue, resultat.competence_id))
+                    return redirect(ouvrir_competence_depuis_collectif(
+                        request.user, classe, resultat.competence_id, retour_catalogue))
                 if creation and request.GET.get("depuis_rubrique") != "1":
                     filtres = {k: v for k, v in parse_qsl(destination.query) if k not in
                                {"q", "niveau", "niveaux", "domaine", "sous_domaine", "classement", "groupe", "source"}}
