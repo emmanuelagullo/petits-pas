@@ -1,5 +1,5 @@
 <div class="branche-organisation" data-rubrique="{{ rubrique.id }}" id="{{ genre }}-{{ rubrique.id }}" tabindex="-1">
-  <div class="outils-organisation">
+  <div class="outils-organisation"{% if rubrique.masquee or parent.masquee %} data-rubrique-masquee{% endif %}>
     <div class="titre-organisation" data-titre-organisation>
       {% if rubrique.groupes %}
       {% with identifiant=rubrique.id|stringformat:"s" %}
