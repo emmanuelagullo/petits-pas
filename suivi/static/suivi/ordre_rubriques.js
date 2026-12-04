@@ -1,6 +1,42 @@
 (() => {
   const cle = `organisation-rubriques:${location.pathname}`;
   const branches = () => [...document.querySelectorAll('.branche-organisation[id]')];
+  const pliable = branche => branche.querySelector(':scope > .outils-organisation > [data-titre-organisation] > details');
+  const titre = branche => branche.querySelector(':scope > .outils-organisation > [data-titre-organisation] > :is(h2, h3, details)');
+
+  document.querySelectorAll('[data-renommer-rubrique]').forEach(panneau => {
+    const branche = panneau.closest('[data-rubrique]');
+    const formulaire = panneau.querySelector('form');
+    const commande = panneau.querySelector('summary');
+    const champ = formulaire.elements.nom;
+    const menu = panneau.closest('.menu-organisation-rubrique');
+    const libelle = titre(branche);
+    const annuler = formulaire.querySelector('[data-fermer-renommage]');
+    annuler.hidden = false;
+    commande.addEventListener('click', evenement => {
+      evenement.preventDefault();
+      menu.open = false;
+      libelle.hidden = true;
+      formulaire.classList.add('renommage-rubrique');
+      libelle.before(formulaire);
+      champ.focus({preventScroll: true});
+      champ.select();
+    });
+    const fermer = () => {
+      champ.value = champ.defaultValue;
+      champ.dispatchEvent(new Event('input'));
+      panneau.append(formulaire);
+      formulaire.classList.remove('renommage-rubrique');
+      libelle.hidden = false;
+      menu.querySelector('summary').focus({preventScroll: true});
+    };
+    annuler.addEventListener('click', fermer);
+    formulaire.addEventListener('keydown', evenement => {
+      if (evenement.key !== 'Escape') return;
+      evenement.preventDefault();
+      fermer();
+    });
+  });
   let sauvegarde;
   try {
     sauvegarde = JSON.parse(sessionStorage.getItem(cle));
@@ -8,8 +44,9 @@
   } catch {}
   if (sauvegarde) {
     for (const branche of branches()) {
-      if (Object.hasOwn(sauvegarde.ouvertes, branche.id)) {
-        branche.querySelector(':scope > details').open = sauvegarde.ouvertes[branche.id];
+      const details = pliable(branche);
+      if (details && Object.hasOwn(sauvegarde.ouvertes, branche.id)) {
+        details.open = sauvegarde.ouvertes[branche.id];
       }
     }
   }
@@ -24,8 +61,8 @@
       if (!ligne) return;
       const boutons = [...ligne.querySelectorAll(':scope > .outils-organisation > form button:not([disabled]):not([hidden])')];
       const bouton = boutons.find(b => b.value === sauvegarde.action);
-      const titre = ligne.querySelector(':scope > details > summary');
-      (bouton || titre || ligne).focus({preventScroll: true});
+      const libelle = pliable(ligne)?.querySelector('summary') || titre(ligne);
+      (bouton || libelle || ligne).focus({preventScroll: true});
     } else if (branche?.matches('[data-rubrique]')) {
       branche.focus({preventScroll: true});
     }
@@ -35,7 +72,7 @@
     const branche = evenement.target.closest('.branche-organisation');
     const parent = branche?.parentElement.closest('.branche-organisation');
     const ouvertes = Object.fromEntries(branches().map(ligne => [
-      ligne.id, ligne.querySelector(':scope > details').open,
+      ligne.id, pliable(ligne)?.open,
     ]));
     try {
       sessionStorage.setItem(cle, JSON.stringify({
@@ -70,6 +107,7 @@
   document.addEventListener('dragover', evenement => {
     const cible = evenement.target.closest('[data-rubrique]');
     if (!origine || !cible || cible === origine || cible.parentElement !== origine.parentElement) {
+      if (origine) evenement.dataTransfer.dropEffect = 'none';
       effacerSurvol();
       return;
     }
@@ -77,7 +115,7 @@
     evenement.dataTransfer.dropEffect = 'move';
     if (cible !== survol) effacerSurvol();
     survol = cible;
-    const boite = (cible.querySelector(":scope > details > summary") || cible.firstElementChild).getBoundingClientRect();
+    const boite = (cible.firstElementChild).getBoundingClientRect();
     cible.dataset.depot = evenement.clientY < boite.top + boite.height / 2 ? 'avant' : 'apres';
   });
   document.addEventListener('drop', evenement => {

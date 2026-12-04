@@ -27,6 +27,10 @@
     <input type="hidden" name="operation" value="nom">
     <label>Nom <input name="nom" value="{% firstof rubrique.nom_affiche rubrique.nom %}" maxlength="200" required></label>
     <button class="bouton" type="submit" data-enregistrer>Enregistrer</button>
-    {% include "suivi/partiels/annuler_modifications.html" %}
+    {% if operation == "renommage" %}
+      <button class="bouton discret" type="button" data-fermer-renommage hidden>Annuler</button>
+    {% else %}
+      {% include "suivi/partiels/annuler_modifications.html" %}
+    {% endif %}
   {% endif %}
 </form>

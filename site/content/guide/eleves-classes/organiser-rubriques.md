@@ -11,17 +11,18 @@ statut = "disponible"
 +++
 
 Depuis la liste des compétences de la classe, choisir **Organiser les rubriques**.
-Pour changer le nom d’une rubrique, ouvrir **Autres actions** à droite puis **Renommer**.
-Pour rattacher une sous-rubrique et ses compétences à une autre rubrique, choisir **Déplacer vers une autre rubrique…** dans le même menu. Les observations sont conservées.
-Les rubriques vides et masquées apparaissent aussi dans ce mode.
+Les rubriques vides et masquées apparaissent aussi dans ce mode. Seules les
+rubriques qui contiennent des sous-rubriques se déplient.
 
-1. Cliquer sur **Ajouter une rubrique**, ou sur **Ajouter une sous-rubrique**
-   dans la rubrique voulue. Saisir son nom et enregistrer.
-2. Pour changer un nom, ouvrir le menu **⋯** de la rubrique ou de la
-   sous-rubrique puis choisir **Renommer**.
+1. Cliquer sur **Ajouter une rubrique**, ou ouvrir **⋯ → Ajouter une sous-rubrique**
+   sur la rubrique voulue. Saisir son nom et enregistrer.
+2. Choisir **⋯ → Renommer**. Le champ de saisie remplace le titre.
 3. Glisser une rubrique par sa poignée ou utiliser
    les boutons **Monter** et **Descendre**. Une sous-rubrique se réordonne
-   dans sa rubrique. Chaque déplacement est enregistré. **Terminer l’organisation** ramène à la recherche et aux filtres précédents.
+   dans sa rubrique. Pour la rattacher à une autre rubrique avec ses
+   compétences, choisir **⋯ → Déplacer vers une autre rubrique…**. Chaque
+   déplacement est enregistré. **Terminer l’organisation** ramène à la
+   recherche et aux filtres précédents.
 4. Pour retirer une rubrique des prochaines saisies, ouvrir **⋯ → Masquer…**.
    Vérifier le nombre de compétences concernées, puis confirmer. Le menu permet
    ensuite de **Réafficher** la rubrique.

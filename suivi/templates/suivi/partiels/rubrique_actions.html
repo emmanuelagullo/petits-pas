@@ -14,17 +14,23 @@
   <button type="submit" name="action" value="glisser" hidden></button>
 </form>
 
-<details class="menu-competence-catalogue actions-tertiaires-competence">
+<details class="menu-competence-catalogue menu-organisation-rubrique">
   {% include "suivi/partiels/bouton_autres_actions.html" with libelle="Actions pour "|add:rubrique.nom only %}
   <div class="encadre panneau-actions-rubrique">
-  <details>{% include "suivi/partiels/bouton_depliant.html" with libelle="Renommer" only %}
-  {% include "suivi/partiels/form_rubrique.html" %}
+  <details data-renommer-rubrique>{% include "suivi/partiels/bouton_depliant.html" with libelle="Renommer" only %}
+  {% include "suivi/partiels/form_rubrique.html" with operation="renommage" %}
   </details>
   {% if rubrique.masquee %}
   {% include "suivi/partiels/form_rubrique.html" with operation="visibilite" %}
   {% else %}
   <details>{% include "suivi/partiels/bouton_depliant.html" with libelle="Masquer…" only %}
   {% include "suivi/partiels/form_rubrique.html" with operation="visibilite" %}
+  </details>
+  {% endif %}
+  {% if not parent %}
+  <details>
+    {% include "suivi/partiels/bouton_depliant.html" with libelle="Ajouter une sous-rubrique" only %}
+    {% include "suivi/partiels/form_rubrique.html" with genre="sous_domaine" parent=rubrique rubrique=None %}
   </details>
   {% endif %}
   {% if parent and rubriques|length > 1 %}

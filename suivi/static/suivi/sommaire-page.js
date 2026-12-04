@@ -125,12 +125,12 @@
   depuisAncre();
 })();
 function rubriquesDeListe(liste) {
-  return liste.querySelectorAll('details.domaine, details.sous-domaine');
+  return liste.querySelectorAll('details.domaine, details.sous-domaine, details[data-branche-pliable]');
 }
 function activerCommandesRubriques(racine) {
   racine.querySelectorAll('[data-commandes-rubriques]').forEach(commandes => {
     const liste = commandes.parentElement;
-    const deplier = rubriquesDeListe(liste).length >= 2;
+    const deplier = rubriquesDeListe(liste).length >= (liste.closest(".organisation-rubriques") ? 1 : 2);
     commandes.hidden = !deplier && !commandes.querySelector('[data-cocher-resultats], .commande-organisation');
     commandes.querySelectorAll('[data-replier-rubriques]').forEach(bouton => {
       bouton.hidden = !deplier;

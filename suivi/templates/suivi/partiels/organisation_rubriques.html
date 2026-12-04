@@ -1,0 +1,16 @@
+<div class="rubriques-competences">
+  {% include "suivi/partiels/commandes_rubriques.html" %}
+  {% if ouvert %}
+  <div class="actions">
+    <details>
+      {% include "suivi/partiels/bouton_depliant.html" with libelle="Ajouter une rubrique" only %}
+      {% include "suivi/partiels/form_rubrique.html" with genre="domaine" rubrique=None parent=None %}
+    </details>
+  </div>
+  {% endif %}
+  <div class="arbre-organisation-rubriques">
+  {% for rubrique in rubriques %}
+    {% include "suivi/partiels/branche_organisation.html" with genre="domaine" parent=None ordre_initial=ordre_domaines premier=forloop.first dernier=forloop.last %}
+  {% endfor %}
+  </div>
+</div>
