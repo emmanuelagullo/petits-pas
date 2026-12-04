@@ -2907,6 +2907,22 @@ class CompositionClasse(Base):
 
 
 class Import(Base):
+    def test_titulaire_peut_renommer_la_classe_sans_changer_son_identite(self):
+        self.client.force_login(self.enseignant)
+        url = reverse("importer_eleves", args=[self.classe.pk])
+        identifiant = self.classe.identifiant_publication
+        self.assertContains(self.client.get(url), "Renommer la classe")
+        self.assertContains(self.client.get(url, {"renommer": "1"}), 'name="nom_classe"')
+        Classe.objects.create(ecole=self.ecole, annee_scolaire=self.classe.annee_scolaire,
+                              nom="Déjà prise")
+        reponse = self.client.post(url, {"action": "renommer_classe", "nom_classe": "Déjà prise"})
+        self.assertContains(reponse, "Une classe porte déjà ce nom pour cette année.")
+        reponse = self.client.post(url, {"action": "renommer_classe", "nom_classe": "Les Colibris"})
+        self.assertRedirects(reponse, url + "?niveau_defaut=PS#titre-composition-classe")
+        self.classe.refresh_from_db()
+        self.assertEqual(self.classe.nom, "Les Colibris")
+        self.assertEqual(self.classe.identifiant_publication, identifiant)
+
     def test_coller_une_liste_cree_les_eleves(self):
         self.entrer("dir-mdp")
         self.client.post(

@@ -13,8 +13,28 @@
   </select>
 </form>
 
+<div class="entete-composition" id="titre-composition-classe" hx-boost="true" hx-target="#titre-composition-classe" hx-select="#titre-composition-classe" hx-swap="outerHTML show:none" hx-push-url="false">
+{% if renommer %}
+<form method="post" class="renommage-classe" aria-label="Renommer la classe">
+  {% csrf_token %}
+  <input type="hidden" name="niveau_defaut" value="{{ niveau_defaut_page }}">
+  <h1 class="titre-composition">
+    <input type="text" id="nom-classe" name="nom_classe" aria-label="Nom de la classe" autofocus maxlength="100" required value="{{ nom_classe }}"{% if erreur_nom %} aria-invalid="true" aria-describedby="erreur-nom-classe"{% endif %}>
+    <span>{{ classe.annee_scolaire }}</span>
+  </h1>
+  {% if erreur_nom %}<p class="message erreur" id="erreur-nom-classe" role="alert">{{ erreur_nom }}</p>{% endif %}
+  <div class="actions">
+    <button class="bouton" type="submit" name="action" value="renommer_classe">Enregistrer</button>
+    <a class="bouton discret" href="?niveau_defaut={{ niveau_defaut_page }}#titre-composition-classe">Annuler</a>
+  </div>
+</form>
+{% else %}
+{% if composition %}<h1>Composition de {{ classe.libelle_avec_annee }}</h1>{% else %}<h1>Ajouter des élèves à {{ classe.libelle_avec_annee }}</h1>{% endif %}
+{% if peut_renommer %}<a class="bouton discret" href="?niveau_defaut={{ niveau_defaut_page }}&amp;renommer=1#titre-composition-classe">Renommer la classe</a>{% endif %}
+{% endif %}
+</div>
+
 {% if composition %}
-<h1>Composition de {{ classe.libelle_avec_annee }}</h1>
 <p class="sous-titre">Modifier l'affectation d'un élève.</p>
 <section class="encadre" id="composition-classe">
   <h2>Composition actuelle de la classe</h2>
@@ -50,11 +70,7 @@
 </section>
 {% endif %}
 
-{% if composition %}
-<h2>Ajouter des élèves à {{ classe.libelle_avec_annee }}</h2>
-{% else %}
-<h1>Ajouter des élèves à {{ classe.libelle_avec_annee }}</h1>
-{% endif %}
+{% if composition %}<h2>Ajouter des élèves à {{ classe.libelle_avec_annee }}</h2>{% endif %}
 <p class="sous-titre">Collez une liste de nouveaux élèves. Toute correspondance avec un dossier existant sera soumise à la direction, sans fusion automatique.</p>
 
 {% if demandes_rapprochement %}

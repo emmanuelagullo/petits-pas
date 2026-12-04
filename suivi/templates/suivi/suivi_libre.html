@@ -12,7 +12,10 @@
 <p>{{ form.libelle.label_tag }} {{ form.libelle }} {{ form.libelle.errors }}<small>Décrivez ce que l’élève sait faire. Exemple : « Je reproduis une suite de couleurs. »</small></p>
 {% if creation %}<div data-correspondances-creation aria-live="polite">{% include "suivi/partiels/correspondances_creation.html" %}</div>{% endif %}
 {% include "suivi/partiels/classement_competence.html" %}
-<p>{{ form.niveau.label_tag }} {{ form.niveau }} {{ form.niveau.errors }}</p>
+<div class="champ-section-competence">
+  {{ form.niveau.label_tag }} {{ form.niveau }} {{ form.niveau.errors }}
+  {% if creation and not form.initial.niveau %}<p id="repere-section-aide" class="aide">Choisissez une section pour créer la compétence.</p>{% endif %}
+</div>
 {% endif %}
 {% if creation %}{% if form.portee.is_hidden %}{{ form.portee }}{% else %}
 <fieldset><legend>{{ form.portee.label }}</legend>{{ form.portee }}{{ form.portee.errors }}</fieldset>

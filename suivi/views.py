@@ -3644,6 +3644,36 @@ def importer_eleves(request, pk):
     direction = est_direction(request.user, ecole)
     niveau_defaut_page = _niveau_defaut_page(request)
     action = request.POST.get("action") if request.method == "POST" else None
+    peut_renommer = autorise(request.user, GERER_REFERENTIEL_CLASSE, classe)
+    renommer = peut_renommer and request.GET.get("renommer") == "1"
+    nom_classe = classe.nom
+    erreur_nom = ""
+    if action == "renommer_classe":
+        if not peut_renommer:
+            raise PermissionDenied
+        renommer = True
+        nom_classe = request.POST.get("nom_classe", "").strip()
+        if not nom_classe or len(nom_classe) > Classe._meta.get_field("nom").max_length:
+            erreur_nom = "Indiquez un nom de classe de 100 caractères au maximum."
+        elif Classe.objects.filter(ecole=ecole, annee_scolaire=classe.annee_scolaire,
+                                   nom=nom_classe).exclude(pk=classe.pk).exists():
+            erreur_nom = "Une classe porte déjà ce nom pour cette année."
+        else:
+            try:
+                with transaction.atomic():
+                    ancien_nom = classe.nom
+                    classe.nom = nom_classe
+                    if ancien_nom != nom_classe:
+                        classe.save(update_fields=["nom"])
+                        journaliser(request.user, "classe.renommee", classe,
+                                    anciennes={"nom": ancien_nom}, nouvelles={"nom": nom_classe})
+            except IntegrityError:
+                classe.nom = ancien_nom
+                erreur_nom = "Une classe porte déjà ce nom pour cette année."
+            else:
+                return redirect(lien("importer_eleves", classe.pk, niveau_defaut=niveau_defaut_page,
+                                     ancre="titre-composition-classe"))
+
     if not direction and action in {
         "retirer",
         "deplacer",
@@ -3907,6 +3937,10 @@ def importer_eleves(request, pk):
         {
             "classe": classe,
             "niveau_defaut_page": niveau_defaut_page,
+            "peut_renommer": peut_renommer,
+            "renommer": renommer,
+            "nom_classe": nom_classe,
+            "erreur_nom": erreur_nom,
             "composition": composition,
             "autres_classes_annee": autres_classes_annee,
             "eleves_disponibles": eleves_disponibles,

@@ -205,8 +205,13 @@ navigator.serviceWorker?.addEventListener('message', async event => {
   const operation = rpc(event.data);
   pendingHttp.add(operation);
   const started = performance.now();
+  const {method, url} = event.data.request;
+  const creationEcole = method === 'POST' && new URL(url).pathname === BASE + 'app/installation/';
   const waiting = setInterval(() => {
-    status.textContent = `Opération en cours depuis ${Math.floor((performance.now() - started) / 1000)} s. Gardez cette page ouverte ; les gros ZIP peuvent prendre plusieurs minutes.`;
+    const duree = Math.floor((performance.now() - started) / 1000);
+    status.textContent = creationEcole
+      ? `Préparation de l’école sur cet appareil… Gardez cette page ouverte. (${duree} s)`
+      : `Opération en cours depuis ${duree} s. Gardez cette page ouverte.`;
   }, 5000);
   try {
     const value = await operation;

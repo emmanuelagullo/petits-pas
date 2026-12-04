@@ -44,7 +44,8 @@
     function actualiser() {
       const change = modifie();
       const selection = selectionComplete();
-      const valide = Array.from(formulaire.elements).every(champ => !champ.willValidate || champ.validity.valid);
+      const valide = Array.from(formulaire.elements).every(champ => !champ.willValidate || champ.validity.valid
+        || champ.hasAttribute("data-validation-a-la-soumission"));
       const imageEnCours = formulaire.hasAttribute('data-image-en-cours');
       commandes.forEach(bouton => {
         bouton.disabled = (!change && !soumissionInitiale) || !selection || !valide || imageEnCours;

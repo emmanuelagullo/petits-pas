@@ -6,6 +6,13 @@ from .models import Scolarite
 SECTIONS = {"PS": "Petite section", "MS": "Moyenne section", "GS": "Grande section"}
 
 
+def sections_classe(classe):
+    presents = set(Scolarite.objects.filter(
+        classe=classe, annee_scolaire=classe.annee_scolaire, eleve__archive_le__isnull=True,
+    ).values_list("niveau", flat=True).distinct())
+    return tuple(section for section in SECTIONS if section in presents)
+
+
 def sections_competences(request, classe, *, scolarite=None):
     cle = str(classe.pk) if classe else None
     memoire = request.session.get("sections_competences", {})
@@ -24,8 +31,5 @@ def sections_competences(request, classe, *, scolarite=None):
     if choix == "contexte" and scolarite:
         return choix, (scolarite.niveau,)
     if choix == "contexte" and classe:
-        presents = set(Scolarite.objects.filter(
-            classe=classe, annee_scolaire=classe.annee_scolaire, eleve__archive_le__isnull=True,
-        ).values_list("niveau", flat=True).distinct())
-        return choix, tuple(section for section in SECTIONS if section in presents)
+        return choix, sections_classe(classe)
     return choix, ()

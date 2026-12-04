@@ -152,7 +152,7 @@ def rappel_sauvegarde_accueil(paquet, ecole, maintenant=None):
         Q(action__startswith="eleve.") | Q(action__startswith="scolarite.")
         | Q(action__startswith="observation.") | Q(action__startswith="trace.")
         | Q(action__startswith="trace_commune.") | Q(action__startswith="bilan.")
-        | Q(action__in=("referentiel.ajout_cree", "referentiel.competence_reprise",
+        | Q(action__in=("classe.renommee", "referentiel.ajout_cree", "referentiel.competence_reprise",
                         "referentiel.competence_adaptee", "referentiel.rubrique_enregistree",
                         "referentiel.rubriques_reordonnees", "referentiel.sous_rubrique_deplacee"))
     )

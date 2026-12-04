@@ -540,7 +540,6 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                            if cle and cle_libelle(l["competence"].libelle) == cle_libelle(q)}
     distinction = (signer_distinction(request.user, adoption, q, ids_exactes_visibles | identites_exactes_externes(reprise_externe))
                    if ouvert and cle and (ids_exactes_visibles or not exacte) else "")
-    section_creation = {"choisir_section": 1} if len(niveaux) > 1 else {}
     ajouts_rubriques = {}
     if gerer and cibler and not (saisie_collective or depuis_ajout or source or filtre_ajouts or deplacement):
         groupes_par_domaine = {}
@@ -548,7 +547,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             groupes_par_domaine.setdefault(sous["domaine_id"], []).append(sous)
         def url_ajout_rubrique(identifiant, sous_id=None):
             return lien_creation_rubrique(classe, identifiant, sous_id, filtre=niveau or "tous",
-                origine="catalogue", depuis_rubrique=1, retour=url_resultats, **section_creation)
+                origine="catalogue", depuis_rubrique=1, retour=url_resultats)
 
         for rubrique in contenu.get("domaines", []):
             identifiant = rubrique["id"]
@@ -595,13 +594,13 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                 if sous_id and (gerer or cibler):
                     groupe_affiche["ajout_url"] = lien_creation_rubrique(classe, rubrique, sous_id, filtre=niveau or "tous",
                         origine="catalogue", collectif=1,
-                        libelle=q, retour=url_resultats, **section_creation)
+                        libelle=q, retour=url_resultats)
                 groupes_rubrique.append(groupe_affiche)
             if groupes_rubrique or not (q or sous_domaine):
                 entree = {"id": rubrique.pk, "nom": rubrique.nom, "groupes": groupes_rubrique}
                 if (gerer or cibler) and not sous_domaine:
                     entree["ajout_url"] = lien_creation_rubrique(classe, rubrique, filtre=niveau or "tous",
-                        origine="catalogue", collectif=1, libelle=q, retour=url_resultats, **section_creation)
+                        origine="catalogue", collectif=1, libelle=q, retour=url_resultats)
                 rubriques_suivi.append(entree)
         nombre_suivi = len(competences_suivies)
         effectif = repartition_competences(classe, competences_suivies)
@@ -751,7 +750,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         "depuis_ajout": depuis_ajout, "peut_ajouter": gerer or cibler,
         "peut_regler_referentiel": autorise(request.user, GERER_REFERENTIEL_CLASSE, classe),
         "url_creation": lien("ajouter_reussite", classe.pk, filtre=niveau or "tous", creer=1,
-            **creation, **cible_creation, **section_creation) if cibler else "",
+            **creation, **cible_creation) if cibler else "",
         "contexte_ajout": {cle: parametres[cle] for cle in CONTEXTE if cle in parametres},
         "eleve": eleve, "collectif": collectif,
         "url_catalogue": reverse(route, args=[classe.pk]),

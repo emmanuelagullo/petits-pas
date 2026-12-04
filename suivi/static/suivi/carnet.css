@@ -1542,3 +1542,21 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
   .menu-organisation-rubrique > summary { grid-row: 2; }
   .menu-organisation-rubrique > .panneau-actions-rubrique { grid-row: 3; }
 }
+
+
+.entete-composition {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+.entete-composition :is(h1, .titre-composition) { display: flex; align-items: center; margin-block: 0; min-height: 46px; }
+.renommage-classe { flex: 1 1 100%; }
+.renommage-classe .titre-composition { flex-wrap: wrap; gap: .5rem; }
+.renommage-classe input[type="text"] { margin: 0; max-width: 24rem; font-size: 1.6rem; line-height: 1.2; padding-block: .4rem; }
+.champ-section-competence select:invalid { border-color: var(--en-cours); }
+@media (max-width: 42rem) {
+  .entete-composition :is(h1, .titre-composition) { min-height: 2.4em; }
+  .renommage-classe .titre-composition { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+}

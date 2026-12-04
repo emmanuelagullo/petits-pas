@@ -115,6 +115,11 @@ def suivi_libre(request, pk, locale_pk=None):
         portee_classe = autorise(request.user, GERER_REFERENTIEL_CLASSE, classe)
         initial["portee"] = ("classe" if portee_classe and request.GET.get("portee") != "eleves"
                              and (not eleve or request.GET.get("portee") == "classe") else "eleves")
+        if "niveau" not in initial:
+            from .sections_competences import sections_classe
+
+            sections = sections_classe(classe)
+            initial["niveau"] = sections[0] if len(sections) == 1 else ""
         initial["reussite"] = False
     retour_catalogue = retour_catalogue_ajout(request, classe)
     retour_eleve = ""
@@ -149,8 +154,10 @@ def suivi_libre(request, pk, locale_pk=None):
     formulaire = CreationCompetenceForm if creation else SelectionElevesForm if locale else ReussiteLibreForm
     form = formulaire(
         request.POST if request.method == "POST" else None, request.FILES or None, **options)
-    if creation and not eleve and filtre == "tous" and request.GET.get("choisir_section") == "1":
-        form.initial["niveau"] = ""
+    if creation and not initial.get("niveau"):
+        form.fields["niveau"].widget.attrs.update({
+            "aria-describedby": "repere-section-aide", "data-validation-a-la-soumission": "",
+        })
         form.fields["niveau"].choices = [("", "Choisir une section"), *form.fields["niveau"].choices]
     doublons = []
     correspondances = None

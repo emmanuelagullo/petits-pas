@@ -40,6 +40,18 @@ class SuiviLibre(Base):
     def creer(self, ids=None, **kwargs):
         return ajouter_reussite(ids=ids or [self.eleve.pk], **dict(self.entree, **kwargs))
 
+    def test_section_de_creation_preferee_ou_choix_explicite(self):
+        self.client.force_login(self.enseignant)
+        url = reverse("ajouter_reussite", args=[self.classe.pk])
+        self.assertEqual(self.client.get(url, {"creer": 1}).context["form"]["niveau"].value(), "PS")
+        self.sc_autre.niveau = "MS"
+        self.sc_autre.save(update_fields=["niveau"])
+        page = self.client.get(url, {"creer": 1})
+        self.assertEqual(page.context["form"]["niveau"].value(), "")
+        self.assertContains(page, "Choisissez une section pour créer la compétence.")
+        page = self.client.get(url, {"creer": 1, "niveaux": "MS"})
+        self.assertEqual(page.context["form"]["niveau"].value(), "MS")
+
     def test_structure_seule_sans_fausse_competence(self):
         self.assertEqual(self.adoption.usages.count(), 0)
         arbre = arbre_competences(self.ecole, classe=self.classe)
