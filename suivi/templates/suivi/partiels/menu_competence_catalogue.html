@@ -10,7 +10,7 @@
     </form>
     {% endif %}
 {% if ligne.deplacement or ligne.modifier_suivi or ligne.variante or ligne.illustration_url %}
-<details class="menu-competence-catalogue">
+<details class="menu-competence-catalogue actions-tertiaires-competence">
   <summary class="bouton bouton-depliant discret" aria-label="Autres actions pour {{ ligne.competence.libelle }}">⋯</summary>
   <div class="actions">
     {% if ligne.illustration_url %}{% include "suivi/partiels/action_illustration_catalogue.html" with competence=ligne.competence url=ligne.illustration_url %}{% endif %}

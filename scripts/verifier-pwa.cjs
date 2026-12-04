@@ -233,7 +233,8 @@ hashlib.sha256(buffer.getvalue()).hexdigest()
 
   const ids = JSON.parse(await python(page, `
 import json
-from suivi.models import Ecole, Classe, Eleve, Scolarite, Competence
+from suivi.models import Ecole, Classe, Eleve, Scolarite
+from suivi.referentiels import arbre_competences
 from comptes.models import Utilisateur, AppartenanceEcole, AffectationClasse
 ecole = Ecole.objects.get()
 classe, creee = Classe.objects.get_or_create(ecole=ecole, nom='Classe fictive', annee_scolaire='2026-2027')
@@ -242,8 +243,10 @@ if creee:
     AffectationClasse.objects.create(appartenance=appartenance, classe=classe, type='responsable')
     classe.activer()
 eleve = Eleve.objects.create(ecole=ecole, prenom='Ana', nom='Fictive')
-Scolarite.objects.create(eleve=eleve, classe=classe, annee_scolaire='2026-2027', niveau='MS')
-competence = Competence.objects.filter(domaine__ecole=ecole).first()
+section = 'MS'
+Scolarite.objects.create(eleve=eleve, classe=classe, annee_scolaire='2026-2027', niveau=section)
+competence = next(c for domaine in arbre_competences(ecole, [section], classe=classe, eleve=eleve)
+                  for c in domaine.visibles if c.saisie_ouverte)
 json.dumps({'eleve': eleve.pk, 'competence': competence.pk, 'classe': classe.pk})
 `));
   await page.locator('#app').evaluate((node, route) => {node.src = route;}, `${base}app/eleve/${ids.eleve}/`);
