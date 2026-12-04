@@ -1079,7 +1079,7 @@ a.illustration-competence:hover { box-shadow: inset 0 0 0 2px currentColor; }
 .actions:has(> .menu-competence-catalogue) { align-items: flex-start; }
 .actions:has(> .actions-tertiaires-competence) {
   position: relative;
-  padding-inline-end: 3.25rem;
+  padding-inline-end: 3.5rem;
   min-height: 2.75rem;
 }
 .actions-tertiaires-competence:not([open]) {
@@ -1089,12 +1089,10 @@ a.illustration-competence:hover { box-shadow: inset 0 0 0 2px currentColor; }
 }
 .actions-tertiaires-competence[open] { flex: 0 0 100%; min-width: 0; }
 .actions-tertiaires-competence > summary {
-  inline-size: 2.75rem;
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
 }
-.menu-competence-catalogue summary { min-width: 2.75rem; text-align: center; }
 
 .liste-rubriques ol { margin-block: .5rem; padding-inline-start: 1.2rem; }
 .liste-rubriques li { display: flow-root; padding: .65rem 0; }
@@ -1312,6 +1310,17 @@ summary.bouton-depliant::-webkit-details-marker { display: none; }
 summary.bouton-depliant::marker { content: ''; }
 summary.bouton-depliant::before { content: '▸'; flex: 0 0 1em; }
 details[open] > summary.bouton-depliant::before { content: '▾'; }
+
+.bouton.bouton-autres-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 3rem;
+  padding-inline: .35rem;
+  gap: .25rem;
+  white-space: nowrap;
+}
+.bouton-autres-actions.bouton-panneau::before { margin-inline-end: 0; }
 
 .echange-referentiel .rubriques-edition > details {
   padding: 0;

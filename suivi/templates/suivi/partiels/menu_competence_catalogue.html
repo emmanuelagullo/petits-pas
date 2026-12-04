@@ -11,7 +11,7 @@
     {% endif %}
 {% if ligne.deplacement or ligne.modifier_suivi or ligne.variante or ligne.illustration_url %}
 <details class="menu-competence-catalogue actions-tertiaires-competence">
-  <summary class="bouton bouton-depliant discret" aria-label="Autres actions pour {{ ligne.competence.libelle }}">⋯</summary>
+  {% include "suivi/partiels/bouton_autres_actions.html" with libelle="Autres actions pour "|add:ligne.competence.libelle only %}
   <div class="actions">
     {% if ligne.illustration_url %}{% include "suivi/partiels/action_illustration_catalogue.html" with competence=ligne.competence url=ligne.illustration_url %}{% endif %}
     {% if ligne.phrases_url %}<a class="bouton discret" href="{{ ligne.phrases_url }}">Modifier les phrases proposées</a>{% endif %}

@@ -7,7 +7,7 @@
 <div data-barre-filtres data-barre-catalogue id="actions-referentiels-ecole">
 <h1 class="actions-referentiel-visibles">Référentiels de l’école</h1>
 <details class="menu-competence-catalogue" data-panneau-filtre>
-<summary class="bouton bouton-depliant discret" aria-label="Autres actions sur les référentiels">⋯</summary>
+{% include "suivi/partiels/bouton_autres_actions.html" with libelle="Autres actions sur les référentiels" only %}
 {% include "suivi/partiels/commutateur_licences.html" %}
 {% reglage_politique_licence ecole %}
 </details>

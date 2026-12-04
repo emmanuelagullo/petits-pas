@@ -7,7 +7,7 @@
 <h1 class="actions-referentiel-visibles">{{ classe.nom }}</h1>
 {% if export_classe_autorise %}
 <details class="menu-competence-catalogue" data-panneau-filtre>
-<summary class="bouton bouton-depliant discret" aria-label="Autres actions sur la classe">⋯</summary>
+{% include "suivi/partiels/bouton_autres_actions.html" with libelle="Autres actions sur la classe" only %}
 <a class="bouton discret" href="{% url 'exporter_classe' classe.pk %}">Créer une copie de cette classe</a>
 </details>
 {% endif %}

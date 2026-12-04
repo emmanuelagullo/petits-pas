@@ -8,7 +8,7 @@
 <div data-barre-filtres data-barre-catalogue>
 <h1 class="actions-referentiel-visibles">Catalogues et partage</h1>
 <details class="menu-competence-catalogue" data-panneau-filtre>
-<summary class="bouton bouton-depliant discret" aria-label="Autres actions sur les catalogues">⋯</summary>
+{% include "suivi/partiels/bouton_autres_actions.html" with libelle="Autres actions sur les catalogues" only %}
 <div class="actions">
 {% if classe_active %}
 <details>

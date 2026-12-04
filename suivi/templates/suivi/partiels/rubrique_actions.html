@@ -15,7 +15,7 @@
 </form>
 {% elif ouvert %}
 <details class="menu-competence-catalogue">
-  <summary class="bouton discret" aria-label="Actions pour {{ rubrique.nom }}">⋯</summary>
+  {% include "suivi/partiels/bouton_autres_actions.html" with libelle="Actions pour "|add:rubrique.nom only %}
   <details><summary>Renommer</summary>
   {% include "suivi/partiels/form_rubrique.html" %}
   </details>

@@ -29,7 +29,7 @@
 </div>
 {% if peut_regler_referentiel %}
 <details class="menu-competence-catalogue" data-panneau-filtre{% if echange_import %} open{% endif %}>
-<summary class="bouton bouton-depliant discret" aria-label="Autres actions sur les référentiels">⋯</summary>
+{% include "suivi/partiels/bouton_autres_actions.html" with libelle="Autres actions sur les référentiels" only %}
 <div class="actions">
 {% if classe.etat == classe.ACTIVE %}
 {% url 'paquets_referentiels_classe' classe.pk as importer_zip %}
