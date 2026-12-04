@@ -12,8 +12,8 @@
   const effacer = form.querySelector('[data-effacer-recherche]');
   const liensSection = form.querySelectorAll("[data-section-competences]");
   const volet = form.querySelector('[data-volet-recherche]');
-  if (volet) {
-    const cle = `recherche-competences:${volet.dataset.voletRecherche}`;
+  if (volet?.dataset.memoireRecherche) {
+    const cle = `recherche-competences:${volet.dataset.memoireRecherche}:${volet.dataset.voletRecherche}`;
     try {
       if (!volet.open) volet.open = sessionStorage.getItem(cle) === '1';
     } catch { /* Le dépliable reste utilisable sans stockage de session. */ }

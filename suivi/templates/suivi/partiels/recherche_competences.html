@@ -1,9 +1,9 @@
-{% load static %}
+{% load static navigation_suivi %}
 <form method="get" action="{{ url_catalogue }}" class="recherche-catalogue" id="recherche-catalogue">
   {% include "suivi/partiels/filtre_competences.html" %}
   <input type="hidden" name="niveau" value="{{ section_choisie }}">
   {% if affichage_eleve or saisie_collective %}
-  <details data-volet-recherche="{% if affichage_eleve %}eleve{% else %}classe{% endif %}"{% if q or filtres_actifs or recherche_initiale %} open{% endif %}>
+  <details data-memoire-recherche="{% cle_memoire_recherche %}" data-volet-recherche="{% if affichage_eleve %}eleve{% else %}classe{% endif %}"{% if q or filtres_actifs or recherche_initiale %} open{% endif %}>
     {% include "suivi/partiels/bouton_depliant.html" with libelle="Rechercher une compétence" partiel_resume="suivi/partiels/resume_recherche_competences.html" %}
   {% endif %}
   <div class="panneau-recherche-competences">

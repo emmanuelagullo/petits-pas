@@ -100,3 +100,12 @@ def url_section_competences(url_resultats, code):
     parametres = dict(parse_qsl(url.query, keep_blank_values=True))
     parametres.update(niveau=code, memoriser_section="1")
     return url._replace(query=urlencode(parametres)).geturl()
+
+
+@register.simple_tag(takes_context=True)
+def cle_memoire_recherche(context):
+    """Séparer les préférences de deux connexions dans un même onglet."""
+    from django.utils.crypto import salted_hmac
+
+    cle = context["request"].session.session_key
+    return salted_hmac("volet-recherche-competences", cle).hexdigest() if cle else ""
