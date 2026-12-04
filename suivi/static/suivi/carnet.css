@@ -1442,17 +1442,22 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
 @media (min-width: 62rem) {
   .connexion-disposition {
     display: grid;
-    grid-template-columns: minmax(0, 34rem) minmax(17.5rem, 20rem);
+    grid-template-columns: minmax(0, 34rem) 15rem;
     align-items: start;
     gap: 2rem;
   }
   .connexion-disposition > .demo-card {
     display: block;
-    padding: 1rem;
+    margin-block-start: 1rem;
+    padding: .875rem;
+    transform: rotate(1.2deg);
     border: 1px solid #cdd8d2;
     border-radius: 1.25rem;
     background: white;
   }
+  .connexion-disposition .demo-kicker { margin-block: .5rem .25rem; }
+  .connexion-disposition .demo-card h2 { margin-block: 0 .625rem; font-size: 1.25rem; }
+  .connexion-disposition .fiction { margin-block: .625rem 0; }
   .connexion-disposition .demo-bar,
   .connexion-disposition .progress { display: flex; gap: .375rem; }
   .connexion-disposition .demo-bar span {
@@ -1471,8 +1476,8 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
   .connexion-disposition .demo-item {
     display: grid;
     gap: .125rem;
-    margin-top: .625rem;
-    padding: .75rem;
+    margin-top: .5rem;
+    padding: .5rem;
     border-radius: .625rem;
     background: #eef5f1;
   }
