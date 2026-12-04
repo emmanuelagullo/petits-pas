@@ -364,7 +364,10 @@ class SauvegardesLocalesAccesTests(TestCase):
         self.client.logout()
         sauvegardes = reverse("sauvegardes_locales")
         connexion = reverse("connexion")
+        message = "Connectez-vous pour ouvrir les sauvegardes locales."
+        self.assertNotContains(self.client.get(connexion), message)
         self.assertRedirects(self.client.get(sauvegardes), connexion)
+        self.assertContains(self.client.get(connexion), message)
         self.assertRedirects(self.client.post(connexion, {
             "nom_utilisateur": self.utilisateur.username,
             "mot_de_passe": "UnMotDePasse!2026",

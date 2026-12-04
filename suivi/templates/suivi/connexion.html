@@ -2,7 +2,7 @@
 {% block titre %}Entrer dans le carnet{% endblock %}
 {% block contenu %}
 <h1>Carnet de suivi des apprentissages</h1>
-<p class="sous-titre">Connectez-vous avec votre compte Petits Pas.</p>
+<p class="sous-titre">{% if connexion_sauvegardes %}Connectez-vous pour ouvrir les sauvegardes locales.{% else %}Connectez-vous avec votre compte Petits Pas.{% endif %}</p>
 <div class="connexion-disposition">
 <form method="post" class="encadre">
   {% csrf_token %}

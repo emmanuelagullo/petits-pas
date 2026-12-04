@@ -281,7 +281,7 @@ def _suite_connexion(request, utilisateur, nom_utilisateur):
     else:
         messages.error(request, "Nom d'utilisateur ou mot de passe incorrect.")
     return render(
-        request, "suivi/connexion.html", {"nom_utilisateur": nom_utilisateur}
+        request, "suivi/connexion.html", {**contexte, "nom_utilisateur": nom_utilisateur}
     )
 
 
@@ -290,6 +290,10 @@ def connexion(request):
         return redirect("installation_locale")
     if request.user.is_authenticated:
         return redirect("accueil")
+    contexte = {
+        "connexion_sauvegardes": urlsplit(request.session.get("suivant", "")).path
+        == reverse("sauvegardes_locales"),
+    }
     if request.method == "POST":
         if settings.ANTIBRUTEFORCE_ACTIF and is_ratelimited(
                 request, group="connexion_ip", key=cle_ip,
@@ -321,7 +325,7 @@ def connexion(request):
             request, "suivi/connexion.html", {"nom_utilisateur": nom_utilisateur}
         )
     request.session.pop(SESSION_ATTENTE, None)
-    return render(request, "suivi/connexion.html")
+    return render(request, "suivi/connexion.html", contexte)
 
 
 def _compte_en_attente(request):
