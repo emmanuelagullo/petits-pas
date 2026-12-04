@@ -1,8 +1,9 @@
 {% if partage %}
 {% if mode_pwa or partage_grist_disponible and not mode_local %}
-<div class="actions">
-{% include "suivi/partiels/lien_invitation_grist.html" with url_grist_invitation=partage.url libelle_invitation="Inviter à collaborer" principal_invitation=True %}
-{% include "suivi/partiels/lien_invitation_grist.html" with url_grist_invitation=partage.url libelle_invitation="Faire suivre le catalogue" usage_invitation="suivre" %}
+<div class="actions" data-zone-copie>
+{% include "suivi/partiels/lien_invitation_grist.html" with url_grist_invitation=partage.url libelle_invitation="Inviter à collaborer" principal_invitation=True statut_partage=True %}
+{% include "suivi/partiels/lien_invitation_grist.html" with url_grist_invitation=partage.url libelle_invitation="Faire suivre le catalogue" usage_invitation="suivre" statut_partage=True %}
+<span role="status" data-statut-copie></span>
 </div>
 {% if not mode_pwa %}<p class="aide">Ces liens ouvrent cette instance de Petits Pas. Les destinataires doivent y avoir accès.</p>{% endif %}
 {% endif %}

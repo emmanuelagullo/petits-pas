@@ -1560,3 +1560,6 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
   .entete-composition :is(h1, .titre-composition) { min-height: 2.4em; }
   .renommage-classe .titre-composition { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
 }
+
+[data-statut-copie] { min-width: 0; overflow-wrap: anywhere; }
+[data-statut-copie]:empty { margin: 0; }

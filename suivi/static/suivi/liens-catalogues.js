@@ -11,15 +11,12 @@
     if (!bouton) return;
     const zone = bouton.closest('[data-lien-catalogue]');
     const champ = zone.querySelector('input');
-    const statut = zone.querySelector('[role="status"]');
-    try {
-      await navigator.clipboard.writeText(champ.value);
-      statut.textContent = 'Lien copié.';
-    } catch {
+    const statut = zone.querySelector('[data-statut-copie]');
+    await window.PetitsPasCopie(statut, champ.value, 'Lien copié.', () => {
       champ.focus();
       champ.select();
-      statut.textContent = 'Lien sélectionné. Vous pouvez le copier.';
-    }
+      return 'Lien sélectionné. Vous pouvez le copier.';
+    });
   });
   const actualisation = document.querySelector('[data-actualiser-grist]');
   const suivi = window.PetitsPasSynchronisation;

@@ -260,6 +260,13 @@ def _signaler_reinitialisations(request, utilisateur, depuis):
         messages.warning(request, f"{sujet} été réinitialisé depuis cet appareil le {quand}.")
 
 
+def _contexte_connexion(request):
+    return {
+        "connexion_sauvegardes": urlsplit(request.session.get("suivant", "")).path
+        == reverse("sauvegardes_locales"),
+    }
+
+
 def _suite_connexion(request, utilisateur, nom_utilisateur):
     """Après une connexion réussie (second facteur compris) : choix de la page
     d'arrivée, ou refus si le compte n'a encore aucune fonction."""
@@ -271,6 +278,7 @@ def _suite_connexion(request, utilisateur, nom_utilisateur):
             return redirect("sauvegardes_locales")
         return redirect(request.session.pop("suivant", None) or "accueil")
     membre_sans_fonction = appartenances_actives(utilisateur).exists()
+    contexte = _contexte_connexion(request)
     logout(request)
     if membre_sans_fonction:
         messages.warning(
@@ -291,10 +299,7 @@ def connexion(request):
         return redirect("installation_locale")
     if request.user.is_authenticated:
         return redirect("accueil")
-    contexte = {
-        "connexion_sauvegardes": urlsplit(request.session.get("suivant", "")).path
-        == reverse("sauvegardes_locales"),
-    }
+    contexte = _contexte_connexion(request)
     if request.method == "POST":
         if settings.ANTIBRUTEFORCE_ACTIF and is_ratelimited(
                 request, group="connexion_ip", key=cle_ip,
@@ -323,7 +328,7 @@ def connexion(request):
                 rate=settings.RATELIMIT_CONNEXION_IP, method="POST", increment=True)
         messages.error(request, "Nom d'utilisateur ou mot de passe incorrect.")
         return render(
-            request, "suivi/connexion.html", {"nom_utilisateur": nom_utilisateur}
+            request, "suivi/connexion.html", {**contexte, "nom_utilisateur": nom_utilisateur}
         )
     request.session.pop(SESSION_ATTENTE, None)
     return render(request, "suivi/connexion.html", contexte)

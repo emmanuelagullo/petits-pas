@@ -13,17 +13,14 @@
     } else {
       continue;
     }
-    const message = invitation.querySelector('[role=status]');
+    const message = invitation.closest('[data-zone-copie]').querySelector('[data-statut-copie]');
+    const confirmation = invitation.dataset.usageGrist === 'suivre'
+      ? 'Lien de suivi copié.' : 'Lien de collaboration copié.';
     invitation.hidden = bouton.hidden = false;
     if (ouverture) ouverture.hidden = true;
-    bouton.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(lien.href);
-        message.textContent = 'Lien d’invitation copié.';
-      } catch {
-        message.textContent = 'Lien d’invitation : ' + lien.href;
-      }
-    });
+    bouton.addEventListener('click', () => window.PetitsPasCopie(
+      message, lien.href, confirmation, () => 'Lien à copier : ' + lien.href,
+    ));
   }
   const zone = document.querySelector('[data-synchroniser-grist]');
   const adresse = zone?.dataset.synchroniserGrist;
