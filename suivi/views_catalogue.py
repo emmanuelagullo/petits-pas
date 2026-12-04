@@ -524,6 +524,38 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     distinction = (signer_distinction(request.user, adoption, q, ids_exactes_visibles | identites_exactes_externes(reprise_externe))
                    if ouvert and cle and (ids_exactes_visibles or not exacte) else "")
     section_creation = {"choisir_section": 1} if len(niveaux) > 1 else {}
+    ajouts_rubriques = {}
+    if gerer and cibler and not (saisie_collective or depuis_ajout or source or filtre_ajouts or deplacement):
+        groupes_par_domaine = {}
+        for sous in contenu.get("sous_domaines", []):
+            groupes_par_domaine.setdefault(sous["domaine_id"], []).append(sous)
+        domaines_avec_competences_directes = {
+            ligne["domaine_affiche_id"] for ligne in catalogue_avant_masquage
+            if not (ligne["sous_domaine_affiche_id"] or ligne["disponible"] or ligne["rubrique_masquee"])
+        }
+
+        def url_ajout_rubrique(identifiant, sous_id=None):
+            return lien_creation_rubrique(classe, identifiant, sous_id, filtre=niveau or "tous",
+                origine="catalogue", depuis_rubrique=1, retour=url_resultats, **section_creation)
+
+        for rubrique in contenu.get("domaines", []):
+            identifiant = rubrique["id"]
+            nom = rubrique["nom"]
+            if domaine and nom != domaine:
+                continue
+            enfants = groupes_par_domaine.get(identifiant, [])
+            groupes_editables = {
+                sous["id"]: {"id": sous["id"], "nom": sous["nom"], "ordre": sous["ordre"],
+                             "ajout_url": url_ajout_rubrique(identifiant, sous["id"])}
+                for sous in enfants if not sous_domaine or sous["nom"] == sous_domaine
+            }
+            if sous_domaine and not groupes_editables:
+                continue
+            ajout_direct = not sous_domaine and (not enfants or identifiant in domaines_avec_competences_directes)
+            ajouts_rubriques[identifiant] = {
+                "id": identifiant, "nom": nom, "ordre": rubrique["ordre"], "groupes": groupes_editables,
+                "ajout_url": url_ajout_rubrique(identifiant) if ajout_direct else "",
+            }
     rubriques_suivi = []
     vue_suivi = saisie_collective and not (deplacement or source or inclure_masquees or inclure_competences_masquees)
     effectif = nombre_suivi = 0
@@ -704,7 +736,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             groupes_sources, key=lambda nom: ordre_provenance(provenances[nom]),
         )],
         "nouvelle_edition": nouveaux, "nom_source": sources[source][0] if source else "",
-        "disponibles": disponibles, "lignes": lignes, "nombre": nombre_suivi if vue_suivi else len(lignes) + len(disponibles),
+        "disponibles": disponibles, "lignes": lignes, "ajouts_rubriques": ajouts_rubriques, "nombre": nombre_suivi if vue_suivi else len(lignes) + len(disponibles),
         "depuis_ajout": depuis_ajout, "peut_ajouter": gerer or cibler,
         "peut_regler_referentiel": autorise(request.user, GERER_REFERENTIEL_CLASSE, classe),
         "url_creation": lien("ajouter_reussite", classe.pk, filtre=niveau or "tous", creer=1,

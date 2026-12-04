@@ -132,6 +132,11 @@ et le classement en sous-domaines.
 
 Voir [le suivi libre et ses règles]({{< relref "/guide/observer/ajouter-reussite" >}}).
 
+Dans le référentiel de la classe, **+ Ajouter une compétence** ouvre le
+formulaire avec la rubrique ou la sous-rubrique déjà renseignée. Les
+emplacements vides sont accessibles hors recherche, si le référentiel
+est ouvert à la modification.
+
 Dans **Compétences**, la recherche conserve l’ordre des domaines et sous-domaines.
 Les rubriques qui contiennent des résultats s’ouvrent pendant la recherche.
 Dans le filtre **Source**, les référentiels des autres classes actives de

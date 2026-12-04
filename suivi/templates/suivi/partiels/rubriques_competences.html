@@ -1,5 +1,5 @@
 {% load rubriques_catalogue %}
-{% if not vue_suivi %}{% rubriques_catalogue lignes as rubriques %}{% endif %}
+{% if not vue_suivi %}{% if q %}{% rubriques_catalogue lignes ajouts_rubriques as rubriques %}{% else %}{% rubriques_catalogue lignes ajouts_rubriques True as rubriques %}{% endif %}{% endif %}
 <div class="rubriques-competences">
 {% include "suivi/partiels/commandes_rubriques.html" %}
 {% for rubrique in rubriques %}

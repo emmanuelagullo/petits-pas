@@ -251,6 +251,38 @@ class AdoptionBases(Base):
         self.assertTrue(any(d["nom"] == "Projets collectifs" for d in finale.etat_final["contenu"]["domaines"]))
         self.assertEqual(self.client.post(url, {**base, "genre": "domaine", "nom": "Trop tard"}).status_code, 400)
 
+    def test_creation_depuis_une_sous_rubrique_vide_du_catalogue(self):
+        from .models import Domaine, SousDomaine
+        from .services.rubriques import enregistrer_rubrique
+
+        adoption = self.adopter()
+        options = {"adoption_id": adoption.pk, "rubrique_id": None, "ordre": None, "masquee": None}
+        enregistrer_rubrique(self.enseignant, self.classe, genre="domaine", nom="Jardin",
+                             domaine_id=None, **options)
+        domaine = Domaine.objects.get(nom="Jardin")
+        enregistrer_rubrique(self.enseignant, self.classe, genre="sous_domaine", nom="Semis",
+                             domaine_id=domaine.pk, **options)
+        sous = SousDomaine.objects.get(domaine=domaine, nom="Semis")
+        catalogue = reverse("catalogue_competences", args=[self.classe.pk])
+        page = self.client.get(catalogue, {"niveau": "tous"})
+        self.assertContains(page, "Semis")
+        emplacement = page.context["ajouts_rubriques"][domaine.pk]
+        self.assertEqual(emplacement["ajout_url"], "")
+        url = emplacement["groupes"][sous.pk]["ajout_url"]
+        self.assertContains(page, f'href="{url.replace("&", "&amp;")}"')
+        creation = self.client.get(url)
+        self.assertEqual(creation.context["form"].initial["domaine"], str(domaine.pk))
+        self.assertEqual(creation.context["form"].initial["sous_domaine"], str(sous.pk))
+        self.assertEqual(creation.context["form"].initial["portee"], "classe")
+        self.assertEqual(creation.context["form"].initial["libelle"], "")
+        self.assertNotContains(self.client.get(catalogue, {"q": "introuvable"}), "Semis")
+        self.assertNotContains(self.client.get(catalogue, {"source": f"version-{self.b.pk}"}),
+                               "data-ajout-dans-rubrique")
+        enregistrer_rubrique(self.enseignant, self.classe, genre="sous_domaine", nom=None,
+                             domaine_id=domaine.pk, **{**options, "rubrique_id": sous.pk, "masquee": True})
+        self.assertNotIn(sous.pk, self.client.get(catalogue, {"inclure_masquees": 1})
+                         .context["ajouts_rubriques"][domaine.pk]["groupes"])
+
     def test_deplacer_sous_rubrique_preserve_son_identite(self):
         from .models import Domaine, SousDomaine
         from .referentiels import contenu_adoption

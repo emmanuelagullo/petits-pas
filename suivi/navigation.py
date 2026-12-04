@@ -21,7 +21,8 @@ def lien(route, *args, filtre="tous", ancre="", **params):
 
 
 def lien_creation_rubrique(classe, rubrique, sous_id=None, *, filtre="tous", **contexte):
-    domaine = getattr(rubrique, "parents_sous_domaines", {}).get(sous_id, rubrique.pk)
+    domaine = rubrique if isinstance(rubrique, int) else getattr(
+        rubrique, "parents_sous_domaines", {}).get(sous_id, rubrique.pk)
     return lien("ajouter_reussite", classe.pk, filtre=filtre, creer=1, domaine=domaine,
                 **({"sous_domaine": sous_id} if sous_id else {}), **contexte)
 
