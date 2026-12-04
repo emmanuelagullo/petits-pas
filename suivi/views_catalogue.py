@@ -73,7 +73,7 @@ def raccourcis_catalogue(route, classe, parametres, correspondances, q, filtres,
             if filtres[critere] and filtres[critere] != ligne[critere]:
                 changements[critere] = ligne[critere]
                 indications.append(ligne[critere] or "toutes les sous-rubriques")
-        gestion = ligne if not origine else (ligne.get("gestion") or {})
+        gestion = ligne if not origine or origine == "propositions-ecole" else (ligne.get("gestion") or {})
         for cle_masque, filtre, texte in (
             ("rubrique_masquee", "inclure_masquees", "rubrique masquée"),
             ("competence_masquee", "inclure_competences_masquees", "compétence masquée"),
@@ -201,7 +201,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     source = request.GET.get("source", "")[:40]
     filtres_ajouts = {
         "ajouts-classe": "Ajouts au référentiel de la classe",
-        "propositions-ecole": "Compétences proposées par l’école",
+        "propositions-ecole": "Compétences mises à disposition par l’école",
         "ajouts-autres-classes": "Ajouts d’autres classes que vous gérez",
     }
     filtre_ajouts = source if source in filtres_ajouts and not saisie_collective else ""
@@ -250,7 +250,8 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             messages.success(request, "Compétence ajoutée au suivi de la classe.")
             criteres = criteres_catalogue(request)
             if action == "ajouter_proposition" and filtre_ajouts:
-                criteres.update(source="ajouts-classe", domaine="", sous_domaine="")
+                criteres.update(source="" if filtre_ajouts == "propositions-ecole" else "ajouts-classe",
+                                domaine="", sous_domaine="")
             retour = lien(route, classe.pk, ancre=f"c{competence_id}", **criteres)
             if saisie_collective:
                 return redirect(lien("saisie_competence", classe.pk, competence_id,
@@ -360,6 +361,9 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                   and (l["proposee_ecole"] if filtre_ajouts == "propositions-ecole" else
                        l["locale"].classe_origine_id and l["locale"].classe_origine_id != classe.pk)]
     catalogue_avant_masquage = lignes
+    classer_propositions = not (saisie_collective or depuis_ajout or filtre_ajouts)
+    if classer_propositions:
+        lignes = [ligne for ligne in lignes if not ligne.get("proposee_ecole")]
     if not inclure_competences_masquees:
         lignes = [l for l in lignes if not l["competence_masquee"] or l["locale"] and not l["locale"].suivi_libre]
     if not inclure_masquees:
@@ -367,7 +371,9 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     cle = cle_recherche_libelle(q)
     locales_trouvees = recherche_catalogue(catalogue_avant_masquage, q) if cle else []
     correspondances = [
-        (l, "", l["competence"].libelle, l["competence"].niveau, "Catalogue de la classe")
+        (l, "propositions-ecole", l["competence"].libelle, l["competence"].niveau,
+         filtres_ajouts["propositions-ecole"]) if classer_propositions and l.get("proposee_ecole")
+        else (l, "", l["competence"].libelle, l["competence"].niveau, "Catalogue de la classe")
         for l in locales_trouvees
     ]
     exacte_locale = any(cle_recherche_libelle(c[2]) == cle for c in correspondances)
