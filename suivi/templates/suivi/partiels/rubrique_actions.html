@@ -17,7 +17,8 @@
 <details class="menu-competence-catalogue menu-organisation-rubrique">
   {% include "suivi/partiels/bouton_autres_actions.html" with libelle="Actions pour "|add:rubrique.nom only %}
   <div class="encadre panneau-actions-rubrique">
-  <details data-renommer-rubrique>{% include "suivi/partiels/bouton_depliant.html" with libelle="Renommer" only %}
+  <button class="bouton discret" type="button" data-renommer-rubrique hidden>Renommer</button>
+  <details data-renommage-sans-script>{% include "suivi/partiels/bouton_depliant.html" with libelle="Renommer" only %}
   {% include "suivi/partiels/form_rubrique.html" with operation="renommage" %}
   </details>
   {% if rubrique.masquee %}

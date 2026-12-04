@@ -25,12 +25,14 @@
     <button type="submit" class="bouton discret">{% if rubrique.masquee %}Réafficher{% else %}Confirmer le masquage{% endif %}</button>
   {% else %}
     <input type="hidden" name="operation" value="nom">
-    <label>Nom <input name="nom" value="{% firstof rubrique.nom_affiche rubrique.nom %}" maxlength="200" required></label>
+    <label class="champ-nom-rubrique"><span>Nom</span> <input type="text" name="nom" value="{% firstof rubrique.nom_affiche rubrique.nom %}" maxlength="200" required></label>
+    <div class="actions">
     <button class="bouton" type="submit" data-enregistrer>Enregistrer</button>
     {% if operation == "renommage" %}
       <button class="bouton discret" type="button" data-fermer-renommage hidden>Annuler</button>
     {% else %}
       {% include "suivi/partiels/annuler_modifications.html" %}
     {% endif %}
+    </div>
   {% endif %}
 </form>

@@ -2,19 +2,20 @@
   const cle = `organisation-rubriques:${location.pathname}`;
   const branches = () => [...document.querySelectorAll('.branche-organisation[id]')];
   const pliable = branche => branche.querySelector(':scope > .outils-organisation > [data-titre-organisation] > details');
-  const titre = branche => branche.querySelector(':scope > .outils-organisation > [data-titre-organisation] > :is(h2, h3, details)');
+  const titre = branche => branche.querySelector(':scope > .outils-organisation > [data-titre-organisation] > :is(.titre-rubrique-statique, details)');
 
-  document.querySelectorAll('[data-renommer-rubrique]').forEach(panneau => {
-    const branche = panneau.closest('[data-rubrique]');
+  document.querySelectorAll('[data-renommer-rubrique]').forEach(commande => {
+    const panneau = commande.nextElementSibling;
+    const branche = commande.closest('[data-rubrique]');
     const formulaire = panneau.querySelector('form');
-    const commande = panneau.querySelector('summary');
     const champ = formulaire.elements.nom;
     const menu = panneau.closest('.menu-organisation-rubrique');
     const libelle = titre(branche);
     const annuler = formulaire.querySelector('[data-fermer-renommage]');
+    panneau.hidden = true;
+    commande.hidden = false;
     annuler.hidden = false;
-    commande.addEventListener('click', evenement => {
-      evenement.preventDefault();
+    commande.addEventListener('click', () => {
       menu.open = false;
       libelle.hidden = true;
       formulaire.classList.add('renommage-rubrique');

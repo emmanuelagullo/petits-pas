@@ -4,13 +4,13 @@
       {% if rubrique.groupes %}
       {% with identifiant=rubrique.id|stringformat:"s" %}
       <details data-branche-pliable open>
-        {% include "suivi/partiels/bouton_depliant.html" with libelle=rubrique.nom_affiche|default:rubrique.nom niveau_titre=2 controle="enfants-rubrique-"|add:identifiant only %}
+        {% include "suivi/partiels/bouton_depliant.html" with libelle=rubrique.nom_affiche|default:rubrique.nom niveau_titre=2 titre_rubrique=True controle="enfants-rubrique-"|add:identifiant only %}
       </details>
       {% endwith %}
       {% elif parent %}
-      <h3 tabindex="-1">{{ rubrique.nom }}</h3>
+      {% include "suivi/partiels/bouton_depliant.html" with libelle=rubrique.nom niveau_titre=3 titre_rubrique=True statique=True only %}
       {% else %}
-      <h2 tabindex="-1">{{ rubrique.nom_affiche|default:rubrique.nom }}</h2>
+      {% include "suivi/partiels/bouton_depliant.html" with libelle=rubrique.nom_affiche|default:rubrique.nom niveau_titre=2 titre_rubrique=True statique=True only %}
       {% endif %}
       {% if rubrique.masquee %}<span class="aide">Masquée</span>{% elif parent.masquee %}<span class="aide">Masquée par la rubrique parente</span>{% endif %}
     </div>

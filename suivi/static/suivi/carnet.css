@@ -553,7 +553,7 @@ button.bouton:disabled,
 label { display: block; font-weight: 550; margin: 1rem 0 0.35rem; }
 .aide { color: var(--ardoise-clair); font-size: 0.9rem; font-weight: 400; }
 
-input[type="text"], input[type="password"], input[type="date"],
+input:not([type]), input[type="text"], input[type="password"], input[type="date"],
 input[type="email"], input[type="file"], input[type="search"], select, textarea {
   width: 100%;
   padding: 0.65rem 0.75rem;
@@ -1338,15 +1338,17 @@ details[open] > summary.bouton-depliant::before { content: '▾'; }
 
 /* Même présentation pour les compétences d'une classe et les éditions reçues. */
 .rubriques-competences .domaine { margin-block: .6rem; }
-.rubriques-competences details[data-rubrique-cle] > summary.bouton-depliant {
+.rubriques-competences .titre-rubrique-competences {
   display: flex;
   width: 100%;
   margin: 0;
   text-align: start;
   white-space: normal;
 }
-.rubriques-competences summary > :is(h2, h3, h4, h5) { margin: 0; font: inherit; }
-.rubriques-competences .domaine > summary { font-weight: 650; }
+.rubriques-competences .titre-rubrique-competences > :is(h2, h3, h4, h5) { margin: 0; font: inherit; }
+.titre-rubrique-statique { align-items: center; gap: .35em; box-sizing: border-box; cursor: default; }
+.titre-rubrique-statique::before { content: ""; flex: 0 0 1em; }
+.rubriques-competences .domaine > summary, .branche-organisation[id^="domaine-"] > .outils-organisation > .titre-organisation { font-weight: 650; }
 .rubriques-competences .sous-domaine { margin: .4rem .6rem; }
 .rubriques-competences .liste { margin: .4rem .6rem .6rem; }
 
@@ -1506,10 +1508,21 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
   pointer-events: none;
 }
 .menu-organisation-rubrique[open]::details-content { display: contents; }
-.menu-organisation-rubrique > summary { grid-area: 1 / 3; }
+.menu-organisation-rubrique > summary { grid-area: 1 / 3; align-self: center; }
 .menu-organisation-rubrique > :is(summary, .panneau-actions-rubrique) { pointer-events: auto; }
 .menu-organisation-rubrique > .panneau-actions-rubrique { grid-area: 2 / 1 / auto / -1; margin-block: .35rem; }
-.renommage-rubrique { padding: 0; border: 0; margin: 0; background: none; }
+.champ-nom-rubrique { margin-block-start: 0; }
+.renommage-rubrique { padding: 0; border: 0; margin: 0; background: none; max-width: none; }
+.renommage-rubrique .champ-nom-rubrique { font: inherit; }
+.renommage-rubrique .champ-nom-rubrique > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.renommage-rubrique input { padding-inline-start: 2rem; }
+.renommage-rubrique .actions { margin-block: .35rem 0; }
 @media (max-width: 42rem) {
   .titre-organisation { grid-column: 1 / -1; }
   .outils-organisation > .ordre-rubrique { grid-area: 2 / 2; }
