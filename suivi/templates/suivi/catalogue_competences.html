@@ -1,5 +1,5 @@
 {% extends "suivi/base.html" %}
-{% load static navigation_suivi %}
+{% load static navigation_suivi statiques %}
 {% block titre %}{% if saisie_collective %}Saisir pour toute la classe{% else %}Compétences{% endif %}{% endblock %}
 {% block contenu %}
 {% if saisie_collective %}
@@ -95,8 +95,8 @@
 {% endif %}
 <script src="{% static 'suivi/echange-hote.js' %}" defer></script>
 {% if not saisie_collective %}
-<script src="{% static 'suivi/presentation.js' %}" defer></script>
-<script src="{% static 'suivi/galerie-icones.js' %}" defer></script>
+<script src="{% statique_versionne 'suivi/presentation.js' %}" defer></script>
+<script src="{% statique_versionne 'suivi/galerie-icones.js' %}" defer></script>
 {% endif %}
 <script src="{% static 'suivi/catalogue_dynamique.js' %}" defer></script>
 {% endblock %}

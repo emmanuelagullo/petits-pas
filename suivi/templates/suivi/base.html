@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static statiques %}<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -6,7 +6,7 @@
 <title>{% block titre %}Carnet de suivi{% endblock %}</title>
 {% if not generation_pdf %}
 <link rel="icon" type="image/svg+xml" href="{% static 'suivi/petits-pas.svg' %}">
-<link rel="stylesheet" href="{% static 'suivi/carnet.css' %}">
+<link rel="stylesheet" href="{% statique_versionne 'suivi/carnet.css' %}">
 <script src="{% static 'suivi/htmx.min.js' %}" defer></script>
 <script src="{% static 'suivi/reprise-csrf.js' %}" defer></script>
 {% if not mode_local and not mode_pwa %}

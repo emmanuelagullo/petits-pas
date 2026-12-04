@@ -1,5 +1,5 @@
 {% extends "suivi/base.html" %}
-{% load static illustrations %}
+{% load static illustrations statiques %}
 {% block titre %}{{ page }}{% endblock %}
 {% block contenu %}
 <div class="page-referentiel">
@@ -77,7 +77,7 @@
 </section>
 {% empty %}<p>Aucune compétence active dans le référentiel.</p>{% endfor %}
 {% endif %}
-<script src="{% static 'suivi/presentation.js' %}" defer></script>
-<script src="{% static 'suivi/galerie-icones.js' %}" defer></script>
+<script src="{% statique_versionne 'suivi/presentation.js' %}" defer></script>
+<script src="{% statique_versionne 'suivi/galerie-icones.js' %}" defer></script>
 </div>
 {% endblock %}
