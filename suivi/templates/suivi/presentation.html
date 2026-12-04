@@ -26,32 +26,7 @@
   </form>
 </section>
 {% endif %}
-<section class="encadre">
-  <h2>{% if competence %}Image proposée pour cette compétence{% else %}Photo de couverture{% endif %}</h2>
-  <p>Image utilisée : {{ illustration.provenance }}.{% if not illustration_url %} Aucune image affichée.{% endif %}</p>
-  {% if illustration_url %}<img class="miniature" src="{{ illustration_url }}" alt="Illustration effective">{% endif %}
-  <details class="aide-presentation">
-    <summary>Comment choisir l'image ?</summary>
-    <p><strong>Hériter :</strong> utiliser l'image {% if classe %}choisie par l'école, ou celle du référentiel si l'école n'en a pas choisi{% else %}fournie dans le référentiel{% endif %}. Si cette image change plus tard, vous utiliserez la nouvelle.</p>
-    <p><strong>Remplacer :</strong> choisir votre propre image. Vous garderez ce choix même si l'image proposée change.</p>
-    <p><strong>Désactiver :</strong> ne pas afficher d'image {% if classe %}pour cette classe{% else %}par défaut pour l'école. Chaque classe pourra encore choisir une image{% endif %}.{% if not competence %} La page de couverture reste présente.{% endif %}</p>
-    <p>Vous pouvez changer d'avis à tout moment. Choisir <strong>Hériter</strong> permet de reprendre l'image proposée.</p>
-    <p>Pour remplacer, choisissez soit une image fournie, soit une image importée. Pour passer d'une image importée à une image fournie, cochez aussi « Effacer ».</p>
-  </details>
-  <form method="post" data-formulaire-modifie{% if form.is_bound and erreur or form.errors %} data-brouillon{% endif %} enctype="multipart/form-data" data-presentation="illustration">
-    {% csrf_token %}<input type="hidden" name="action" value="illustration">
-    {{ form.non_field_errors }}
-    {% for champ in form %}
-    <div class="champ-presentation">{{ champ.as_field_group }}</div>
-    {% if champ.name == 'icone' %}
-    {% include "suivi/partiels/galerie_icones.html" %}
-    {% endif %}
-    {% endfor %}
-    <p data-aide-champs>Les champs d'image sont modifiables avec « Remplacer ».</p>
-    <button class="bouton" type="submit" data-enregistrer>Enregistrer l'illustration</button>
-    {% include "suivi/partiels/annuler_modifications.html" %}
-  </form>
-</section>
+{% include "suivi/partiels/reglage_illustration.html" %}
 {% if competence %}
 <h2>Formulations proposées</h2>
 <details class="aide-presentation">

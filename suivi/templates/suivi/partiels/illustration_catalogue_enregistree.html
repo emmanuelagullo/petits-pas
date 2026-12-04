@@ -1,0 +1,5 @@
+{% load illustrations %}
+{% icone_liste competence classe as image_catalogue %}
+<p class="message" role="status">Illustration enregistrée.</p>
+{% include "suivi/partiels/miniature_catalogue.html" with actualiser=True %}
+{% include "suivi/partiels/action_illustration_catalogue.html" with actualiser=True url=request.get_full_path %}

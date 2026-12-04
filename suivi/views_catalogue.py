@@ -408,10 +408,16 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     if sous_domaine not in groupes:
         sous_domaine = ""
     ids_ajoutables = {c["id"] for c in contenu_origine(adoption).get("competences", [])} if ouvert and gerer else set()
+    illustration_modifiable = (route == "catalogue_competences" and not depuis_ajout and not source
+                               and not (adoption and adoption.clos)
+                               and autorise(request.user, MODIFIER_ETAT, classe))
     for ligne in presentes.values():
         competence = ligne["competence"]
         locale = ligne["locale"]
         retour_ligne = lien(route, classe.pk, ancre=f"c{competence.pk}", **parametres)
+        if illustration_modifiable:
+            ligne["illustration_url"] = lien("presentation_competence_classe", classe.pk, competence.pk,
+                                            retour=retour_ligne)
         if competence.active:
             ligne["url"] = lien("saisie_competence", classe.pk, competence.pk, filtre=niveau or "tous", retour=retour_ligne)
         if gerer and (not (locale and locale.suivi_libre) or cibler):

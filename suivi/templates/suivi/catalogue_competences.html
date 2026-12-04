@@ -94,5 +94,9 @@
 <script src="{% static 'suivi/selection-catalogue-classe.js' %}" defer></script>
 {% endif %}
 <script src="{% static 'suivi/echange-hote.js' %}" defer></script>
+{% if not saisie_collective %}
+<script src="{% static 'suivi/presentation.js' %}" defer></script>
+<script src="{% static 'suivi/galerie-icones.js' %}" defer></script>
+{% endif %}
 <script src="{% static 'suivi/catalogue_dynamique.js' %}" defer></script>
 {% endblock %}

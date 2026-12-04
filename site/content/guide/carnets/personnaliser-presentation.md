@@ -22,6 +22,11 @@ Une image n’indique pas à elle seule qu’une compétence est réussie. Ajout
 
 ## Ouvrir les bons réglages
 
+Pour changer l’image d’une seule compétence, ouvrez **Compétences** dans la
+classe. Sur sa ligne, ouvrez **⋯**, puis **Ajouter une illustration** ou
+**Modifier l’illustration**. Le réglage s’ouvre sous la ligne et l’image
+s’actualise à l’enregistrement. Ce choix concerne votre classe.
+
 - **Pour l’école :** la direction ouvre **Gérer l’école → Couverture, illustrations et formulations**.
 - **Pour une classe :** le responsable ouvre sa classe, puis **Couverture, illustrations et formulations**.
 

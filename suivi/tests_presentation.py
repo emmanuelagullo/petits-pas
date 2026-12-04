@@ -26,6 +26,26 @@ def image_fictive(nom="illustration.png"):
 
 
 class HeritagePresentation(Base):
+    def test_modifier_illustration_en_place_depuis_competences(self):
+        from urllib.parse import urlencode
+
+        self.entrer()
+        catalogue = reverse("catalogue_competences", args=[self.classe.pk])
+        retour = catalogue + "?niveau=tous"
+        reglage = reverse("presentation_competence_classe", args=[self.classe.pk, self.competence.pk])
+        url = reglage + "?" + urlencode({"retour": retour})
+        self.assertContains(self.client.get(retour), "Ajouter une illustration")
+        panneau = self.client.get(url, HTTP_HX_REQUEST="true")
+        self.assertContains(panneau, "Ce réglage concerne cette classe.")
+        reponse = self.client.post(url, {"mode": "remplacer", "icone": "parler"}, HTTP_HX_REQUEST="true")
+        self.assertContains(reponse, "Illustration enregistrée.")
+        self.assertContains(reponse, "Modifier l’illustration")
+        self.assertContains(reponse, f'id="illustration-catalogue-{self.competence.pk}"')
+        self.assertEqual(illustration_effective(self.ecole, self.competence, self.classe).icone, "parler")
+        self.assertContains(self.client.get(retour), "Modifier l’illustration")
+        reponse = self.client.post(url, {"mode": "heriter"})
+        self.assertRedirects(reponse, retour + f"#c{self.competence.pk}")
+
     def test_icone_facultative_et_choix_hierarchiques(self):
         self.assertEqual(illustration_effective(self.ecole, self.competence, self.classe).icone, "")
         self.competence.icone = "parler"

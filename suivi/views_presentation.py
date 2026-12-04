@@ -14,7 +14,7 @@ from .autorisations import ADMINISTRER_ECOLE, GERER_REFERENTIEL_CLASSE, MODIFIER
 from .contexte_ecole import ecole_courante
 from .forms_presentation import AffichageIllustrationForm, IllustrationForm
 from .models import Competence, IconeRecueEcole, ParametresCarnet, ReglagePresentation
-from .navigation import chemin_classe, chemin_reglages_referentiel, lien
+from .navigation import chemin_classe, chemin_reglages_referentiel, lien, retour_competences, ancrer_competence
 from .referentiels import arbre_competences, competence_classe
 from .presentation import affichage_avec_photos, illustration_effective, images_du_choix_icone, propositions
 from .services.presentation import enregistrer_affichage, enregistrer_formulation, enregistrer_reglage, verifier_droit
@@ -55,8 +55,13 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
         from .suivi_libre import est_libre
         if est_libre(competence) and (not classe or not autorise(request.user, MODIFIER_ETAT, classe)):
             raise PermissionDenied
+    retour = retour_competences(request, classe) if classe and competence else ""
+    en_ligne = bool(retour and request.headers.get("HX-Request") == "true")
     if classe and competence:
-        competence = competence_classe(classe, competence) or competence
+        competence_classee = competence_classe(classe, competence)
+        if retour and competence_classee is None:
+            raise Http404
+        competence = competence_classee or competence
     filtres = {"ecole": ecole, "classe": classe, "competence": competence}
     reglage = ReglagePresentation.objects.filter(**filtres).first() or ReglagePresentation(**filtres)
     ancien_nom = reglage.photo.name if reglage.photo else ""
@@ -97,11 +102,22 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
                 )
             else:
                 raise Http404
+            if en_ligne and action == "illustration":
+                return render(request, "suivi/partiels/illustration_catalogue_enregistree.html", {
+                    "classe": classe, "competence": competence,
+                })
             messages.success(request, "Réglage de présentation enregistré.")
-            return redirect(request.path)
+            return redirect(ancrer_competence(retour, competence.pk) if retour else request.path)
         except (ValidationError, ValueError) as exc:
             erreur = " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
     illustration = illustration_effective(ecole, competence, classe)
+    if en_ligne:
+        return render(request, "suivi/partiels/reglage_illustration.html", {
+            "classe": classe, "competence": competence, "form": form, "erreur": erreur,
+            "illustration": illustration, "illustration_url": url_illustration(illustration),
+            "images_fournies": images_du_choix_icone(form.fields["icone"].choices),
+            "illustration_en_ligne": True, "illustration_action": request.get_full_path(),
+        })
     if classe:
         index_url = reverse("presentation_classe", args=[classe.pk])
     else:

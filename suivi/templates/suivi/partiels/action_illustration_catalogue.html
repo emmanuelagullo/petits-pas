@@ -1,0 +1,1 @@
+<a id="action-illustration-{{ competence.pk }}" class="bouton discret" href="{{ url }}" hx-get="{{ url }}" hx-target="#reglage-illustration-{{ competence.pk }}"{% if actualiser %} hx-swap-oob="true"{% endif %}>{% if image_catalogue %}Modifier l’illustration{% else %}Ajouter une illustration{% endif %}</a>
