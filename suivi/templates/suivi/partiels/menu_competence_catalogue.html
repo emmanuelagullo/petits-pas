@@ -14,6 +14,7 @@
   <summary class="bouton bouton-depliant discret" aria-label="Autres actions pour {{ ligne.competence.libelle }}">⋯</summary>
   <div class="actions">
     {% if ligne.illustration_url %}{% include "suivi/partiels/action_illustration_catalogue.html" with competence=ligne.competence url=ligne.illustration_url %}{% endif %}
+    {% if ligne.phrases_url %}<a class="bouton discret" href="{{ ligne.phrases_url }}">Modifier les phrases proposées</a>{% endif %}
     {% if ligne.deplacement %}<a class="bouton discret" href="{{ ligne.deplacement }}">Déplacer…</a>{% endif %}
     {% if ligne.modifier_suivi %}<a class="bouton discret" href="{{ ligne.modifier_suivi }}">Modifier les élèves suivis</a>{% endif %}
     {% if ligne.variante %}<a class="bouton discret" href="{{ ligne.variante }}">Créer une variante…</a>{% endif %}

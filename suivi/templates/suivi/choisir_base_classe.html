@@ -14,7 +14,6 @@
 <p>Ces réglages conservent les compétences et les observations. Ils ne demandent pas de confirmation par mot de passe.</p>
 <div class="menus-referentiel">
 {% if actuelle %}<a href="{% url 'gerer_rubriques' classe.pk %}" aria-labelledby="menu-rubriques" aria-describedby="aide-rubriques"><strong id="menu-rubriques">Rubriques et ordre d’affichage</strong><span id="aide-rubriques">Organiser et masquer les rubriques des prochaines saisies. Les observations sont conservées.</span></a>{% endif %}
-<a href="{% url 'presentation_classe' classe.pk %}" aria-labelledby="menu-presentation" aria-describedby="aide-presentation"><strong id="menu-presentation">Illustrations et phrases proposées</strong><span id="aide-presentation">Choisir les images du carnet et les suggestions pour rédiger de nouvelles traces.</span></a>
 {% if not peut_voir_catalogue %}
 <a href="{% url 'adaptations_classe' classe.pk %}"><strong>Libellés et compétences masquées</strong><span>Adapter les compétences de cette classe.</span></a>
 <a href="{% url 'ajouts_classe' classe.pk %}"><strong>Compétences ajoutées</strong><span>Gérer les ajouts de cette classe.</span></a>

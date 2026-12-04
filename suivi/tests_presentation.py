@@ -26,6 +26,24 @@ def image_fictive(nom="illustration.png"):
 
 
 class HeritagePresentation(Base):
+    def test_phrases_proposees_dans_un_formulaire_dedie(self):
+        from urllib.parse import urlencode
+
+        self.entrer()
+        retour = reverse("catalogue_competences", args=[self.classe.pk]) + "?q=prénom#c" + str(self.competence.pk)
+        route = reverse("presentation_competence_classe", args=[self.classe.pk, self.competence.pk])
+        url = route + "?" + urlencode({"volet": "phrases", "retour": retour})
+        self.assertContains(self.client.get(retour), "Modifier les phrases proposées")
+        page = self.client.get(url)
+        self.assertContains(page, "Ajouter une proposition locale")
+        self.assertNotContains(page, "Enregistrer l'illustration")
+        self.assertNotContains(self.client.get(route), "Ajouter une proposition locale")
+        reponse = self.client.post(url, {"action": "ajouter_formulation", "texte": "<prénom> nomme un objet."})
+        self.assertRedirects(reponse, url)
+        self.assertContains(self.client.get(url), "nomme un objet.")
+        self.assertContains(self.client.get(url), "Retour à Compétences")
+        self.assertNotContains(self.client.get(reverse("saisie_eleve", args=[self.eleve.pk])), route)
+
     def test_modifier_illustration_en_place_depuis_competences(self):
         from urllib.parse import urlencode
 
@@ -184,15 +202,19 @@ class HeritagePresentation(Base):
 
 
 class ParcoursPresentation(Base):
-    def test_reglages_et_carnet_partagent_ordre_et_domaines(self):
+    def test_vue_ecole_et_carnet_partagent_ordre_et_domaines(self):
         self.competence.ordre = 20
         self.competence.save()
         premier = Competence.objects.create(domaine=self.competence.domaine, code="PREMIER", libelle="Premier", ordre=10)
         domaine = Domaine.objects.create(ecole=self.ecole, code="AUTRE", nom="Autre domaine", ordre=10)
         dernier = Competence.objects.create(domaine=domaine, code="DERNIER", libelle="Dernier", ordre=0)
         Competence.objects.create(domaine=domaine, code="INACTIF", libelle="Inactif", active=False)
+        self.client.force_login(self.direction)
+        page = self.client.get(reverse("presentation_ecole"), {"volet": "competences"})
+        self.assertNotContains(page, "Photo de couverture")
         self.client.force_login(self.enseignant)
-        page = self.client.get(reverse("presentation_classe", args=[self.classe.pk]))
+        self.assertNotContains(self.client.get(reverse("presentation_classe", args=[self.classe.pk])),
+                               "Modifier les phrases proposées")
         reglages = [(d.pk, [ligne["competence"].pk for ligne in lignes]) for d, lignes in page.context["domaines"]]
         carnet = self.client.get(reverse("carnet", args=[self.eleve.pk]), {"contenu": "tout", "regroupement": "aucun"})
         affichage = [(d.pk, [c.pk for _titre, lignes in groupes for c, _obs in lignes]) for d, groupes in carnet.context["domaines"]]
@@ -201,7 +223,8 @@ class ParcoursPresentation(Base):
         parametres = ParametresCarnet.objects.get(ecole=self.ecole)
         parametres.afficher_sous_domaines = False
         parametres.save()
-        self.assertFalse(self.client.get(reverse("presentation_classe", args=[self.classe.pk])).context["afficher_sous_domaines"])
+        self.client.force_login(self.direction)
+        self.assertFalse(self.client.get(reverse("presentation_ecole"), {"volet": "competences"}).context["afficher_sous_domaines"])
 
     def test_icone_effective_dans_listes_et_ligne_htmx(self):
         self.competence.icone = "livre"
@@ -257,7 +280,8 @@ class ParcoursPresentation(Base):
         reglage.refresh_from_db()
         self.assertEqual(reglage.icone, "livre")
         page = self.client.get(url)
-        self.assertContains(page, '<details class="aide-presentation">', count=4)
+        self.assertContains(page, '<details class="aide-presentation">', count=1)
+        self.assertContains(self.client.get(url, {"volet": "phrases"}), '<details class="aide-presentation">', count=2)
         self.assertContains(page, 'data-apercu-icone')
         self.assertNotContains(page, 'details open')
 

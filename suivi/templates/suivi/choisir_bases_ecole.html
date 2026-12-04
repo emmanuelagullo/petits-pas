@@ -109,7 +109,7 @@
 {% if form %}</section>
 <section class="encadre adaptations-courantes" aria-labelledby="adaptations-courantes"><h2 id="adaptations-courantes">Proposer des adaptations à l’équipe</h2>
 <div class="menus-referentiel">
-<a href="{% url 'presentation_ecole' %}" aria-labelledby="menu-presentation" aria-describedby="aide-presentation"><strong id="menu-presentation">Illustrations et phrases proposées</strong><span id="aide-presentation">Proposer des images et des suggestions de rédaction aux classes.</span></a>
+<a href="{% url 'presentation_ecole' %}?volet=competences" aria-labelledby="menu-presentation" aria-describedby="aide-presentation"><strong id="menu-presentation">Illustrations et phrases proposées</strong><span id="aide-presentation">Proposer des images et des suggestions de rédaction aux classes.</span></a>
 <a href="{% url 'adaptations_ecole' %}?annee={{ annee }}" aria-labelledby="menu-libelles" aria-describedby="aide-libelles"><strong id="menu-libelles">Libellés et compétences masquées</strong><span id="aide-libelles">Proposer des libellés et une visibilité pour cette année.</span></a>
 <a href="{% url 'ajouts_ecole' %}?annee={{ annee }}" aria-labelledby="menu-ajouts" aria-describedby="aide-ajouts"><strong id="menu-ajouts">Compétences proposées aux classes</strong><span id="aide-ajouts">Proposer des compétences que chaque classe peut choisir d’ajouter.</span></a>
 </div></section>

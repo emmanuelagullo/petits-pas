@@ -418,6 +418,8 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         if illustration_modifiable:
             ligne["illustration_url"] = lien("presentation_competence_classe", classe.pk, competence.pk,
                                             retour=retour_ligne)
+            ligne["phrases_url"] = lien("presentation_competence_classe", classe.pk, competence.pk,
+                                       volet="phrases", retour=retour_ligne)
         if competence.active:
             ligne["url"] = lien("saisie_competence", classe.pk, competence.pk, filtre=niveau or "tous", retour=retour_ligne)
         if gerer and (not (locale and locale.suivi_libre) or cibler):

@@ -3,11 +3,7 @@
 <div class="ligne" id="c{{ competence.pk }}" tabindex="-1">
   <div class="competence-eleve" data-statut="{{ obs.statut|default:'' }}">
   {% icone_liste competence classe as image_competence %}
-  {% if responsable and competence.saisie_ouverte != False and image_competence %}
-  <a class="emplacement-icone illustration-competence" href="{% url 'presentation_competence_classe' classe.pk competence.pk %}" aria-label="Modifier l’illustration de cette compétence">{{ image_competence }}</a>
-  {% else %}
   <span class="emplacement-icone illustration-competence" aria-hidden="true">{{ image_competence }}</span>
-  {% endif %}
   {% if responsable and competence.saisie_ouverte != False %}
   <form hx-post="{% url 'basculer' eleve.pk competence.pk %}{% if filtre and filtre != 'tous' %}?niveaux={{ filtre }}{% endif %}"
         hx-target="#c{{ competence.pk }}" hx-swap="outerHTML">

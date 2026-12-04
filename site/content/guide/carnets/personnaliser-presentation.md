@@ -6,7 +6,7 @@ categorie = "carnets"
 publics = ["direction", "responsable"]
 intentions = ["icône", "couverture", "formulation", "phrase", "photo", "héritage"]
 prerequis = "Vous êtes direction pour les choix de l’école, ou responsable pour ceux de votre classe."
-depart = "Gestion ou fiche de classe → Couverture, illustrations et formulations"
+depart = "Compétences ou Présentation du carnet"
 statut = "disponible"
 +++
 
@@ -27,16 +27,20 @@ classe. Sur sa ligne, ouvrez **⋯**, puis **Ajouter une illustration** ou
 **Modifier l’illustration**. Le réglage s’ouvre sous la ligne et l’image
 s’actualise à l’enregistrement. Ce choix concerne votre classe.
 
-- **Pour l’école :** la direction ouvre **Gérer l’école → Couverture, illustrations et formulations**.
-- **Pour une classe :** le responsable ouvre sa classe, puis **Couverture, illustrations et formulations**.
+Sur la même ligne, **⋯ → Modifier les phrases proposées** ouvre le formulaire
+pour ajouter, adapter ou masquer une phrase. **Retour à Compétences** ramène à
+la même ligne avec les filtres de la recherche.
 
-Les choix de l’école servent de point de départ aux classes. Une classe peut garder ces choix ou faire les siens. La direction n’a pas besoin d’ouvrir les carnets des élèves pour préparer les images et les phrases de l’école.
+La direction propose des illustrations et des phrases communes depuis
+**Gérer l’école → Référentiels de l’école → Illustrations et phrases proposées**.
+Chaque classe peut hériter de ces choix ou faire les siens.
 
-La liste des compétences suit les mêmes domaines et le même ordre que le carnet. Les sous-domaines apparaissent si l’école a choisi de les afficher. Les regroupements par mois, année ou bilan concernent les observations d’un élève ; ils ne s’appliquent pas à cette liste.
+Pour la couverture ou la façon d’afficher les images dans les carnets, ouvrez
+**Présentation du carnet** depuis la fiche de classe ou **Gérer l’école**.
 
 ## Choisir la photo de couverture ou l’image d’une compétence
 
-1. Pour la couverture, rester sur la page **Couverture, illustrations et formulations**. Pour une compétence, ouvrir sa ligne dans la liste.
+1. Ouvrir **Présentation du carnet** pour la couverture, ou le menu de la ligne dans **Compétences** pour son illustration.
 2. Regarder l’image actuellement utilisée et l’indication **École**, **Classe** ou **Référentiel importé**. Le référentiel est la liste de compétences chargée pour l’école ; il peut aussi fournir quelques images et exemples de phrases.
 3. Choisir l’une des possibilités ci-dessous, puis enregistrer.
 
@@ -75,7 +79,7 @@ Les petites icônes apparaissent aussi dans les listes de compétences. Elles so
 
 ## Quand une photo est déjà affichée
 
-Sur **Couverture, illustrations et formulations**, la rubrique **Images proposées et photos**
+Sur **Présentation du carnet**, la rubrique **Images proposées et photos**
 permet de choisir :
 
 - **Cacher l’image proposée** lorsqu’au moins une photo de cette compétence
@@ -109,7 +113,7 @@ de l’enfant.
 
 ## Préparer des phrases proposées
 
-Dans la page d’une compétence, chaque phrase se choisit séparément :
+Dans le formulaire **Modifier les phrases proposées**, chaque phrase se choisit séparément :
 
 - **Hériter** garde la phrase proposée par l’école ou le référentiel, et suit ses changements.
 - **Remplacer** permet d’écrire sa propre version.

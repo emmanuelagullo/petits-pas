@@ -10,11 +10,11 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
-from .autorisations import ADMINISTRER_ECOLE, GERER_REFERENTIEL_CLASSE, MODIFIER_ETAT, VOIR_SUIVI, autorise, charger_classe_autorisee, classes_accessibles
+from .autorisations import ADMINISTRER_ECOLE, MODIFIER_ETAT, VOIR_SUIVI, autorise, charger_classe_autorisee, classes_accessibles
 from .contexte_ecole import ecole_courante
 from .forms_presentation import AffichageIllustrationForm, IllustrationForm
 from .models import Competence, IconeRecueEcole, ParametresCarnet, ReglagePresentation
-from .navigation import chemin_classe, chemin_reglages_referentiel, lien, retour_competences, ancrer_competence
+from .navigation import chemin_classe, lien, retour_competences, ancrer_competence
 from .referentiels import arbre_competences, competence_classe
 from .presentation import affichage_avec_photos, illustration_effective, images_du_choix_icone, propositions, reglages_du_perimetre
 from .services.presentation import enregistrer_affichage, enregistrer_formulation, enregistrer_reglage, verifier_droit
@@ -44,8 +44,12 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
         competence = Competence.objects.filter(pk=competence_pk, domaine__ecole=ecole).first() if competence_pk else None
         destinations = []
         for classe in classes_accessibles(request.user, MODIFIER_ETAT, ecole=ecole):
-            url = (reverse("presentation_competence_classe", args=[classe.pk, competence.pk])
-                   if competence else reverse("presentation_classe", args=[classe.pk]))
+            if competence:
+                volet = request.GET.get("volet")
+                url = lien("presentation_competence_classe", classe.pk, competence.pk,
+                           **({"volet": "phrases"} if volet == "phrases" else {}))
+            else:
+                url = reverse("presentation_classe", args=[classe.pk])
             destinations.append({"classe": classe, "url": url})
         return render(request, "suivi/presentation_acces_refuse.html",
                       {"destinations": destinations}, status=403)
@@ -56,7 +60,11 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
         if est_libre(competence) and (not classe or not autorise(request.user, MODIFIER_ETAT, classe)):
             raise PermissionDenied
     retour = retour_competences(request, classe) if classe and competence else ""
-    en_ligne = bool(retour and request.headers.get("HX-Request") == "true")
+    action = request.POST.get("action", "illustration")
+    action_phrase = action in {"formulation", "ajouter_formulation"}
+    volet_phrases = bool(competence and (request.GET.get("volet") == "phrases" or action_phrase))
+    adaptations_ecole = not (classe or competence) and request.GET.get("volet") == "competences"
+    en_ligne = bool(retour and not volet_phrases and request.headers.get("HX-Request") == "true")
     if classe and competence:
         competence_classee = competence_classe(classe, competence)
         if retour and competence_classee is None:
@@ -71,9 +79,8 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
         "choix": "heriter" if choix is None else "avec_photos" if choix else "sans_photo"})
     erreur = None
     if request.method == "POST":
-        action = request.POST.get("action", "illustration")
         try:
-            if action == "illustration":
+            if action == "illustration" and not (volet_phrases or adaptations_ecole):
                 form = IllustrationForm(request.POST, request.FILES, instance=reglage)
                 if form.is_valid():
                     nouveau_reglage = form.save(commit=False)
@@ -86,14 +93,14 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
                         _supprimer_media_apres_validation(ancien_nom)
                 else:
                     raise ValidationError("Vérifiez le choix d'illustration.")
-            elif action == "affichage" and not competence:
+            elif action == "affichage" and not competence and not adaptations_ecole:
                 affichage_form = AffichageIllustrationForm(request.POST, classe=classe)
                 if not affichage_form.is_valid():
                     raise ValidationError("Vérifiez le choix d'affichage.")
                 choix = affichage_form.cleaned_data["choix"]
                 enregistrer_affichage(request.user, ecole, classe,
                                      avec_photos=None if choix == "heriter" else choix == "avec_photos")
-            elif action in {"formulation", "ajouter_formulation"} and competence:
+            elif action_phrase and competence:
                 enregistrer_formulation(
                     utilisateur=request.user, competence=competence, classe=classe,
                     cle=request.POST.get("cle") if action == "formulation" else None,
@@ -106,6 +113,10 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
                     "classe": classe, "competence": competence,
                 })
             messages.success(request, "Réglage de présentation enregistré.")
+            if volet_phrases:
+                return redirect(lien("presentation_competence_classe", classe.pk, competence.pk,
+                                     volet="phrases", retour=retour) if classe else
+                                lien("presentation_competence_ecole", competence.pk, volet="phrases"))
             return redirect(ancrer_competence(retour, competence.pk) if retour else request.path)
         except (ValidationError, ValueError) as exc:
             erreur = " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
@@ -125,27 +136,32 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
             **apercu, "illustration_en_ligne": True, "illustration_action": request.get_full_path(),
         })
     if classe:
-        index_url = reverse("presentation_classe", args=[classe.pk])
-    else:
-        index_url = reverse("presentation_ecole")
-    if classe and autorise(request.user, GERER_REFERENTIEL_CLASSE, classe):
-        ariane = chemin_reglages_referentiel(classe, catalogue=autorise(request.user, VOIR_SUIVI, classe))
-    elif classe:
         ariane = chemin_classe(classe)
+        destination = ""
+        if competence:
+            destination = retour or lien("catalogue_competences", classe.pk, ancre=f"c{competence.pk}")
+        if competence:
+            ariane.append(("Compétences", destination))
+        libelle_retour = "Retour à Compétences"
     else:
-        ariane = [("Gérer l’école", reverse("gestion")),
-                  ("Référentiels de l’école", lien("referentiels_ecole"))]
-    titre = "Couverture, illustrations et formulations"
+        ariane = [("Gérer l’école", reverse("gestion"))]
+        destination = lien("presentation_ecole", volet="competences") if competence else ""
+        libelle_retour = "Retour aux adaptations de l’école"
+        if competence or adaptations_ecole:
+            ariane.append(("Référentiels de l’école", lien("referentiels_ecole")))
+        if competence:
+            ariane.append(("Illustrations et phrases proposées", destination))
     if competence:
-        ariane.append((titre, index_url))
-    page = competence.libelle if competence else titre
+        page = competence.libelle
+    elif adaptations_ecole:
+        page = "Illustrations et phrases proposées"
+    else:
+        page = "Présentation du carnet"
     domaines = []
-    if not competence:
-        for domaine in arbre_competences(ecole, classe=classe):
-            lignes = []
-            for c in domaine.visibles:
-                url = reverse("presentation_competence_classe", args=[classe.pk, c.pk]) if classe else reverse("presentation_competence_ecole", args=[c.pk])
-                lignes.append({"competence": c, "url": url})
+    if adaptations_ecole:
+        for domaine in arbre_competences(ecole):
+            lignes = [{"competence": c, "url": reverse("presentation_competence_ecole", args=[c.pk])}
+                      for c in domaine.visibles]
             if lignes:
                 domaines.append((domaine, lignes))
     parametres, _ = ParametresCarnet.objects.get_or_create(ecole=ecole)
@@ -157,10 +173,11 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
         "illustration_avec_photos": affichage_avec_photos(ecole, classe),
         "affichage_origine": "Classe" if classe and classe.illustration_avec_photos is not None else "École",
         **apercu, "illustration_url": url_illustration(illustration), "ariane": ariane, "page": page,
-        "domaines": domaines,
+        "domaines": domaines, "volet_phrases": volet_phrases, "adaptations_ecole": adaptations_ecole,
+        "retour_presentation": destination, "libelle_retour": libelle_retour,
         "afficher_sous_domaines": parametres.afficher_sous_domaines,
         "images_fournies": images,
-        "propositions": propositions(competence, classe, inclure_masquees=True) if competence else [],
+        "propositions": propositions(competence, classe, inclure_masquees=True) if volet_phrases else [],
     })
 
 

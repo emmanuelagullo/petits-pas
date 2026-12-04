@@ -1,0 +1,36 @@
+<h2>Phrases proposées</h2>
+<details class="aide-presentation">
+  <summary>À quoi servent les phrases proposées ?</summary>
+  <p>Ce sont des exemples de commentaires pour cette compétence. Ils vous donnent un point de départ lorsque vous ajoutez une trace pour un élève ou plusieurs élèves de la classe.</p>
+  <p>Dans le formulaire de la trace, vous pouvez choisir une phrase, puis la modifier pour décrire ce que vous avez observé. Vous pouvez aussi écrire votre commentaire sans utiliser de proposition.</p>
+  <p>Par exemple, « &lt;prenom&gt; prend la parole pendant un échange » devient « Lou prend la parole pendant un échange » pour Lou. Cela ne valide pas la compétence et ne crée aucune trace tant que vous n'enregistrez pas votre saisie.</p>
+</details>
+<details class="aide-presentation">
+  <summary>Comment utiliser les phrases proposées ?</summary>
+  <p><strong>Hériter :</strong> garder la phrase proposée {% if classe %}par l'école ou le référentiel{% else %}dans le référentiel{% endif %}, et suivre ses changements.</p>
+  <p><strong>Remplacer :</strong> écrire votre propre version. <strong>Masquer :</strong> ne plus proposer cette phrase, sans la supprimer.</p>
+  <p>Chaque phrase se choisit séparément. Vous pouvez aussi en ajouter une. Écrivez &lt;prenom&gt; ou &lt;prénom&gt; à l'endroit où le prénom de l'élève doit apparaître.</p>
+</details>
+{% for proposition in propositions %}
+<article class="encadre">
+  <p>{{ proposition.provenance }}{% if proposition.masquee %} · masquée{% endif %}</p>
+  <p>{{ proposition.texte }}</p>
+  <form method="post" data-formulaire-modifie data-presentation="formulation">
+    {% csrf_token %}<input type="hidden" name="action" value="formulation"><input type="hidden" name="cle" value="{{ proposition.cle }}">
+    <label title="Garder la phrase proposée, écrire votre version ou masquer cette proposition.">Quelle phrase proposer ? <select name="mode">
+      {% if not proposition.ajoutee_ici %}<option value="heriter" {% if proposition.mode == 'heriter' %}selected{% endif %}>Hériter</option>{% endif %}
+      <option value="remplacer" {% if proposition.mode == 'remplacer' %}selected{% endif %}>{% if proposition.ajoutee_ici %}Conserver / modifier{% else %}Remplacer{% endif %}</option>
+      <option value="desactiver" {% if proposition.mode == 'desactiver' %}selected{% endif %}>Masquer</option>
+    </select></label>
+    <label>Texte <textarea name="texte">{{ proposition.texte_local|default:proposition.texte }}</textarea></label>
+    <button class="bouton discret" type="submit" data-enregistrer>Enregistrer cette proposition</button>
+    {% include "suivi/partiels/annuler_modifications.html" %}
+  </form>
+</article>
+{% empty %}<p>Aucune formulation fournie pour cette compétence. Vous pouvez en ajouter une.</p>{% endfor %}
+<form method="post" data-formulaire-modifie class="encadre">
+  {% csrf_token %}<input type="hidden" name="action" value="ajouter_formulation">
+  <label>Ajouter une proposition locale <textarea name="texte" required></textarea></label>
+  <button class="bouton" type="submit" data-enregistrer>Ajouter la proposition</button>
+  {% include "suivi/partiels/annuler_modifications.html" %}
+</form>

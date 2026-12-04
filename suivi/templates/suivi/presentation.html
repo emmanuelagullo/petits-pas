@@ -5,14 +5,16 @@
 <div class="page-referentiel">
 {% include "suivi/partiels/ariane.html" %}
 <h1>{{ page }}</h1>
-<p>{% if competence %}Choisissez l’illustration de cette compétence et adaptez les phrases proposées pour rédiger les prochaines traces.{% else %}Choisissez la photo de couverture, puis ouvrez une compétence pour adapter son illustration et ses phrases proposées.{% endif %} Les commentaires déjà enregistrés ne sont pas réécrits.</p>
-<details class="aide-presentation">
-  <summary>Que changent ces choix dans les carnets ?</summary>
-  <p>Les images choisies ici apparaîtront quand vous ouvrirez un carnet ou créerez un nouveau PDF. Les PDF déjà téléchargés ne changeront pas.</p>
-  <p>Les phrases proposées servent à vous aider à écrire de nouvelles traces. Modifier une phrase ici ne modifie pas les commentaires déjà enregistrés pour les élèves.</p>
-</details>
+{% if competence %}
+<p class="aide">{% if classe %}Ce réglage concerne cette classe.{% else %}Ce réglage est proposé à toutes les classes de l’école.{% endif %}</p>
+{% elif adaptations_ecole %}
+<p>Choisissez une compétence pour proposer une illustration ou des phrases aux classes de l’école.</p>
+{% else %}
+<p>Choisissez la couverture et l’affichage des illustrations dans les carnets.</p>
+{% endif %}
+{% if retour_presentation %}<p><a class="bouton discret" href="{{ retour_presentation }}">{{ libelle_retour }}</a></p>{% endif %}
 {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
-{% if not competence %}
+{% if not competence and not adaptations_ecole %}
 <section class="encadre">
   <h2>Images proposées et photos</h2>
   <p>Les photos collectives et personnelles des traces affichées restent toutes dans le carnet. Ce choix concerne seulement l'image qui illustre la compétence.</p>
@@ -26,54 +28,26 @@
   </form>
 </section>
 {% endif %}
-{% include "suivi/partiels/reglage_illustration.html" %}
-{% if competence %}
-<h2>Formulations proposées</h2>
-<details class="aide-presentation">
-  <summary>À quoi servent les phrases proposées ?</summary>
-  <p>Ce sont des exemples de commentaires pour cette compétence. Ils vous donnent un point de départ lorsque vous ajoutez une trace pour un élève ou plusieurs élèves de la classe.</p>
-  <p>Dans le formulaire de la trace, vous pouvez choisir une phrase, puis la modifier pour décrire ce que vous avez observé. Vous pouvez aussi écrire votre commentaire sans utiliser de proposition.</p>
-  <p>Par exemple, « &lt;prenom&gt; prend la parole pendant un échange » devient « Lou prend la parole pendant un échange » pour Lou. Cela ne valide pas la compétence et ne crée aucune trace tant que vous n'enregistrez pas votre saisie.</p>
-</details>
-<details class="aide-presentation">
-  <summary>Comment utiliser les phrases proposées ?</summary>
-  <p><strong>Hériter :</strong> garder la phrase proposée {% if classe %}par l'école ou le référentiel{% else %}dans le référentiel{% endif %}, et suivre ses changements.</p>
-  <p><strong>Remplacer :</strong> écrire votre propre version. <strong>Masquer :</strong> ne plus proposer cette phrase, sans la supprimer.</p>
-  <p>Chaque phrase se choisit séparément. Vous pouvez aussi en ajouter une. Écrivez &lt;prenom&gt; ou &lt;prénom&gt; à l'endroit où le prénom de l'élève doit apparaître.</p>
-</details>
-{% for proposition in propositions %}
-<article class="encadre">
-  <p>{{ proposition.provenance }}{% if proposition.masquee %} · masquée{% endif %}</p>
-  <p>{{ proposition.texte }}</p>
-  <form method="post" data-formulaire-modifie data-presentation="formulation">
-    {% csrf_token %}<input type="hidden" name="action" value="formulation"><input type="hidden" name="cle" value="{{ proposition.cle }}">
-    <label title="Garder la phrase proposée, écrire votre version ou masquer cette proposition.">Quelle phrase proposer ? <select name="mode">
-      {% if not proposition.ajoutee_ici %}<option value="heriter" {% if proposition.mode == 'heriter' %}selected{% endif %}>Hériter</option>{% endif %}
-      <option value="remplacer" {% if proposition.mode == 'remplacer' %}selected{% endif %}>{% if proposition.ajoutee_ici %}Conserver / modifier{% else %}Remplacer{% endif %}</option>
-      <option value="desactiver" {% if proposition.mode == 'desactiver' %}selected{% endif %}>Masquer</option>
-    </select></label>
-    <label>Texte <textarea name="texte">{{ proposition.texte_local|default:proposition.texte }}</textarea></label>
-    <button class="bouton discret" type="submit" data-enregistrer>Enregistrer cette proposition</button>
-    {% include "suivi/partiels/annuler_modifications.html" %}
-  </form>
-</article>
-{% empty %}<p>Aucune formulation fournie pour cette compétence. Vous pouvez en ajouter une.</p>{% endfor %}
-<form method="post" data-formulaire-modifie class="encadre">
-  {% csrf_token %}<input type="hidden" name="action" value="ajouter_formulation">
-  <label>Ajouter une proposition locale <textarea name="texte" required></textarea></label>
-  <button class="bouton" type="submit" data-enregistrer>Ajouter la proposition</button>
-  {% include "suivi/partiels/annuler_modifications.html" %}
-</form>
-{% else %}
-<h2>Images et formulations par compétence</h2>
+{% if volet_phrases %}
+  {% include "suivi/partiels/reglage_formulations.html" %}
+{% elif not adaptations_ecole %}
+  {% include "suivi/partiels/reglage_illustration.html" %}
+{% endif %}
+{% if adaptations_ecole %}
+<h2>Compétences</h2>
 {% for domaine, lignes in domaines %}
 <section class="domaine">
   <h3>{{ domaine.nom }}</h3>
-  <ul class="liste">{% for ligne in lignes %}<li><a class="entree" href="{{ ligne.url }}">
+  <ul class="liste">{% for ligne in lignes %}<li><div class="identite-competence-catalogue">
     <span class="pastille">{{ ligne.competence.niveau }}</span>
     <span class="emplacement-icone" aria-hidden="true">{% icone_liste ligne.competence classe %}</span>
     <span>{{ ligne.competence.libelle }}{% if afficher_sous_domaines and ligne.competence.sous_domaine %}<small class="secondaire">{{ ligne.competence.sous_domaine.nom }}</small>{% endif %}</span>
-  </a></li>{% endfor %}</ul>
+  </div>
+  <div class="actions">
+    <a class="bouton discret" href="{{ ligne.url }}">Régler l’illustration</a>
+    <a class="bouton discret" href="{{ ligne.url }}?volet=phrases">Modifier les phrases proposées</a>
+  </div>
+  </li>{% endfor %}</ul>
 </section>
 {% empty %}<p>Aucune compétence active dans le référentiel.</p>{% endfor %}
 {% endif %}
