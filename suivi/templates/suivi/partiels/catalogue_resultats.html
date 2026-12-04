@@ -23,6 +23,8 @@
   {% if disponibles %}
   <h2>{{ nom_source }}</h2>
   {% include "suivi/partiels/rubriques_competences.html" with lignes=disponibles entree="suivi/partiels/catalogue_entree_source.html" niveau_domaine=3 niveau_sous_domaine=4 %}
+  {% elif url_organisation %}
+  <div class="rubriques-competences">{% include "suivi/partiels/commandes_rubriques.html" %}</div>
   {% endif %}
 {% else %}
   {% include "suivi/partiels/rubriques_competences.html" with entree="suivi/partiels/catalogue_entree.html" %}

@@ -1,0 +1,10 @@
+<div class="actions commandes-rubriques" role="group" aria-label="Rubriques des compétences" data-commandes-rubriques{% if not url_organisation and not organisation_rubriques %} hidden{% endif %}>
+  <button class="bouton discret" type="button" data-replier-rubriques="ouvrir" hidden>Tout déplier</button>
+  <button class="bouton discret" type="button" data-replier-rubriques="fermer" hidden>Tout replier</button>
+  {% if partage_depuis_catalogue %}{% include "suivi/partiels/cocher_resultats_partage.html" %}{% endif %}
+  {% if organisation_rubriques %}
+  <a class="bouton commande-organisation" href="{{ terminer_organisation }}">Terminer l’organisation</a>
+  {% elif url_organisation %}
+  <a class="bouton discret commande-organisation" data-organiser-rubriques href="{{ url_organisation }}">Organiser les rubriques</a>
+  {% endif %}
+</div>

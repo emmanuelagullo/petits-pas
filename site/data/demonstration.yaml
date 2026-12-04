@@ -608,9 +608,7 @@ scenarios:
     etapes:
       - { action: classe, classe: mesanges }
       - { action: lien, nom: "Compétences" }
-      - { action: lien, nom: "Réglages du référentiel" }
-      - { action: lien, nom: "Rubriques et ordre d’affichage" }
-      - { action: lien, nom: "Réordonner" }
+      - { action: lien, nom: "Organiser les rubriques" }
       - { action: visible, selecteur: ".ordre-rubrique" }
     capture: guide/classes/ordre-rubriques.png
     titre: Changer l’ordre des rubriques

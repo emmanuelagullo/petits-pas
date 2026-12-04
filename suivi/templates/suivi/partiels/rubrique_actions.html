@@ -16,13 +16,13 @@
 {% elif ouvert %}
 <details class="menu-competence-catalogue">
   {% include "suivi/partiels/bouton_autres_actions.html" with libelle="Actions pour "|add:rubrique.nom only %}
-  <details><summary>Renommer</summary>
+  <details>{% include "suivi/partiels/bouton_depliant.html" with libelle="Renommer" only %}
   {% include "suivi/partiels/form_rubrique.html" %}
   </details>
   {% if rubrique.masquee %}
   {% include "suivi/partiels/form_rubrique.html" with operation="visibilite" %}
   {% else %}
-  <details><summary>Masquer…</summary>
+  <details>{% include "suivi/partiels/bouton_depliant.html" with libelle="Masquer…" only %}
   {% include "suivi/partiels/form_rubrique.html" with operation="visibilite" %}
   </details>
   {% endif %}

@@ -9,17 +9,15 @@
 <p>Adaptez les compétences à votre classe tout en conservant leur suivi. Les réglages courants ci-dessous complètent la base actuelle ; changer toute la base et relier des compétences sont deux démarches distinctes, accessibles dans les blocs Avancé.</p>
 <p><a href="{% url 'consulter_referentiels_classe' classe.pk %}">Consulter les référentiels sans modifier les choix →</a></p>
 {% if not peut_voir_catalogue %}<p><a class="bouton discret" href="{% url 'suivis_referentiels_classe' classe.pk %}">Catalogues et partage</a></p>{% endif %}
-<section class="encadre adaptations-courantes" aria-labelledby="adaptations-courantes">
+{% if not peut_voir_catalogue %}<section class="encadre adaptations-courantes" aria-labelledby="adaptations-courantes">
 <h2 id="adaptations-courantes">Adapter au quotidien</h2>
 <p>Ces réglages conservent les compétences et les observations. Ils ne demandent pas de confirmation par mot de passe.</p>
 <div class="menus-referentiel">
-{% if actuelle %}<a href="{% url 'gerer_rubriques' classe.pk %}" aria-labelledby="menu-rubriques" aria-describedby="aide-rubriques"><strong id="menu-rubriques">Rubriques et ordre d’affichage</strong><span id="aide-rubriques">Organiser et masquer les rubriques des prochaines saisies. Les observations sont conservées.</span></a>{% endif %}
-{% if not peut_voir_catalogue %}
+{% if actuelle %}<a href="{% url 'gerer_rubriques' classe.pk %}"><strong>Organiser les rubriques</strong></a>{% endif %}
 <a href="{% url 'adaptations_classe' classe.pk %}"><strong>Libellés et compétences masquées</strong><span>Adapter les compétences de cette classe.</span></a>
 <a href="{% url 'ajouts_classe' classe.pk %}"><strong>Compétences ajoutées</strong><span>Gérer les ajouts de cette classe.</span></a>
-{% endif %}
 </div>
-</section>
+</section>{% endif %}
 <details class="operations-avancees"><summary>Avancé — correspondances entre compétences</summary>
 <p>Pour expliquer à l’équipe comment deux compétences se rapprochent. Ces repères facultatifs ne changent pas la liste de saisie et ne transfèrent aucune réussite. Vous pouvez utiliser les autres réglages sans en créer.</p>
 <p><a class="bouton discret" href="{% url 'correspondances_classe' classe.pk %}">Correspondances entre compétences</a></p>

@@ -1,21 +1,49 @@
 {% load rubriques_catalogue %}
-{% if not vue_suivi %}{% rubriques_catalogue lignes as rubriques %}{% endif %}
+{% if not vue_suivi and not organisation_rubriques %}{% rubriques_catalogue lignes as rubriques %}{% endif %}
 <div class="rubriques-competences">
-<div class="actions" role="group" aria-label="Rubriques des compétences" data-commandes-rubriques hidden>
-  <button class="bouton discret" type="button" data-replier-rubriques="ouvrir">Tout déplier</button>
-  <button class="bouton discret" type="button" data-replier-rubriques="fermer">Tout replier</button>
-  {% if partage_depuis_catalogue %}{% include "suivi/partiels/cocher_resultats_partage.html" %}{% endif %}
+{% include "suivi/partiels/commandes_rubriques.html" %}
+{% if organisation_rubriques and ouvert %}
+<div class="actions">
+  <details>
+    {% include "suivi/partiels/bouton_depliant.html" with libelle="Ajouter une rubrique" only %}
+    {% include "suivi/partiels/form_rubrique.html" with genre="domaine" rubrique=None parent=None %}
+  </details>
 </div>
+{% endif %}
+{% if organisation_rubriques %}<div class="arbre-organisation-rubriques">{% endif %}
 {% for rubrique in rubriques %}
+  {% if organisation_rubriques %}
+  <div class="branche-organisation" data-rubrique="{{ rubrique.id }}" id="domaine-{{ rubrique.id }}" tabindex="-1">
+    {% include "suivi/partiels/rubrique_actions.html" with mode_ordre=True genre="domaine" parent=None ordre_initial=ordre_domaines premier=forloop.first dernier=forloop.last %}
+  {% endif %}
   {% if partage_depuis_catalogue %}<div class="ligne-selection-rubrique" data-portee-partage><div class="choix-partage-rubrique">{% include "suivi/partiels/cocher_resultats_partage.html" %}</div>{% endif %}
   <details class="domaine" data-rubrique-cle="d-{{ rubrique.id }}"{% if rubrique.ancre %} data-zone-sommaire="{{ rubrique.ancre }}"{% endif %}{% if rubriques|length == 1 or domaine or q or afficher_rubriques_ouvertes %} open{% endif %}>
-    {% include "suivi/partiels/bouton_depliant.html" with libelle=rubrique.nom niveau_titre=niveau_domaine|default:2 ancre_titre=rubrique.ancre parent_sommaire="competences-eleve" only %}
+    {% include "suivi/partiels/bouton_depliant.html" with libelle=rubrique.nom_affiche|default:rubrique.nom niveau_titre=niveau_domaine|default:2 ancre_titre=rubrique.ancre parent_sommaire="competences-eleve" only %}
+    {% if organisation_rubriques %}
+      {% if rubrique.masquee %}<p class="aide">Masquée</p>{% endif %}
+      {% include "suivi/partiels/rubrique_actions.html" with mode_ordre=False genre="domaine" parent=None %}
+      {% if ouvert %}
+      <details>
+        {% include "suivi/partiels/bouton_depliant.html" with libelle="Ajouter une sous-rubrique" only %}
+        {% include "suivi/partiels/form_rubrique.html" with genre="sous_domaine" rubrique=None parent=rubrique %}
+      </details>
+      {% endif %}
+    {% endif %}
     {% if rubrique.ajout_url %}<div class="actions action-classement">{% include "suivi/partiels/action_ajout_competence.html" with ajout_url=rubrique.ajout_url %}</div>{% endif %}
+    {% if organisation_rubriques %}<div class="arbre-organisation-rubriques">{% endif %}
     {% for groupe in rubrique.groupes %}
+      {% if organisation_rubriques %}
+      <div class="branche-organisation" data-rubrique="{{ groupe.id }}" id="sous_domaine-{{ groupe.id }}" tabindex="-1">
+        {% include "suivi/partiels/rubrique_actions.html" with mode_ordre=True genre="sous_domaine" rubrique=groupe parent=rubrique ordre_initial=rubrique.ordre_groupes premier=forloop.first dernier=forloop.last %}
+      {% endif %}
       {% if groupe.nom %}
         {% if partage_depuis_catalogue %}<div class="ligne-selection-rubrique" data-portee-partage><div class="choix-partage-rubrique">{% include "suivi/partiels/cocher_resultats_partage.html" %}</div>{% endif %}
         <details class="sous-domaine" data-rubrique-cle="s-{{ rubrique.id }}-{{ groupe.id }}"{% if groupe.ancre %} data-zone-sommaire="{{ groupe.ancre }}"{% endif %}{% if rubrique.groupes|length == 1 or sous_domaine or q or afficher_rubriques_ouvertes %} open{% endif %}>
           {% include "suivi/partiels/bouton_depliant.html" with libelle=groupe.nom niveau_titre=niveau_sous_domaine|default:3 ancre_titre=groupe.ancre parent_sommaire=rubrique.ancre only %}
+      {% endif %}
+      {% if organisation_rubriques %}
+        {% if groupe.masquee %}<p class="aide">Masquée</p>{% elif rubrique.masquee %}<p class="aide">Masquée par la rubrique parente</p>{% endif %}
+        {% include "suivi/partiels/rubrique_actions.html" with mode_ordre=False genre="sous_domaine" rubrique=groupe parent=rubrique %}
       {% endif %}
       {% if groupe.ajout_url %}<div class="actions action-classement">{% include "suivi/partiels/action_ajout_competence.html" with ajout_url=groupe.ajout_url %}</div>{% endif %}
       {% if affichage_eleve %}
@@ -36,7 +64,11 @@
         {% for ligne in groupe.lignes %}{% include entree %}{% endfor %}
       </ul>{% endif %}
       {% if groupe.nom %}</details>{% if partage_depuis_catalogue %}</div>{% endif %}{% endif %}
+      {% if organisation_rubriques %}</div>{% endif %}
     {% endfor %}
+    {% if organisation_rubriques %}</div>{% endif %}
   </details>{% if partage_depuis_catalogue %}</div>{% endif %}
+  {% if organisation_rubriques %}</div>{% endif %}
 {% endfor %}
+{% if organisation_rubriques %}</div>{% endif %}
 </div>

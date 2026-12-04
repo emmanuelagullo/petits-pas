@@ -174,10 +174,23 @@ class AdoptionBases(Base):
         from .models import CompetenceLocale, Domaine, RubriqueClasse, SousDomaine
         from .referentiels import contenu_adoption
         adoption = self.adopter()
-        url = reverse("gerer_rubriques", args=[self.classe.pk])
+        from .navigation import lien
+
+        catalogue = reverse("catalogue_competences", args=[self.classe.pk])
+        retour = catalogue + "?q=introuvable&niveau=GS"
+        page = self.client.get(retour)
+        self.assertContains(page, "Organiser les rubriques")
+        url = page.context["url_organisation"]
+        self.assertRedirects(self.client.get(reverse("gerer_rubriques", args=[self.classe.pk])),
+                             lien("catalogue_competences", self.classe.pk, organiser=1, retour=catalogue))
+        mode = self.client.get(url)
+        self.assertNotContains(mode, 'type="search"')
+        self.assertContains(mode, "Terminer l’organisation")
+        self.assertIn("q=introuvable", mode.context["terminer_organisation"])
         base = {"adoption_id": adoption.pk, "ordre": 2}
         self.assertRedirects(self.client.post(url, {**base, "genre": "domaine", "nom": "Projets"}), url)
         domaine = Domaine.objects.get(nom="Projets")
+        self.assertContains(self.client.get(url), "Projets")
         self.assertRedirects(self.client.post(url, {**base, "genre": "sous_domaine", "domaine_id": domaine.pk,
             "nom": "Jardin"}), url)
         sous = SousDomaine.objects.get(domaine=domaine)
@@ -219,7 +232,7 @@ class AdoptionBases(Base):
         self.assertEqual(ajout.competence.sous_domaine_id, sous.pk)
         modifier_etat(utilisateur=self.enseignant, eleve=self.eleve, competence=ajout.competence, statut="reussi")
         self.assertRedirects(self.client.post(url, {**base, "genre": "domaine", "rubrique_id": domaine.pk,
-            "nom": "Projets collectifs", "ordre": 1, "masquee": "on"}), url)
+            "nom": "Projets collectifs", "ordre": 1, "masquee": "on"}), url + f"#domaine-{domaine.pk}")
         collectif = reverse("choisir_competence", args=[self.classe.pk])
         self.assertNotContains(self.client.get(collectif), "Je plante une graine")
         self.assertContains(self.client.get(collectif, {"inclure_masquees": 1}), "Je plante une graine")

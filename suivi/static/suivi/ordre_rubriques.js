@@ -1,4 +1,10 @@
 (() => {
+  window.addEventListener('load', () => requestAnimationFrame(() => {
+    const branche = document.getElementById(location.hash.slice(1));
+    if (!branche?.matches('[data-rubrique]')) return;
+    const bouton = branche.querySelector(':scope > [data-form-ordre] button:not([disabled]):not([hidden])');
+    (bouton || branche).focus();
+  }), { once: true });
   let origine, survol;
   const effacerSurvol = () => {
     survol?.removeAttribute('data-depot');
@@ -26,7 +32,7 @@
     evenement.dataTransfer.dropEffect = 'move';
     if (cible !== survol) effacerSurvol();
     survol = cible;
-    const boite = cible.firstElementChild.getBoundingClientRect();
+    const boite = (cible.querySelector(":scope > details > summary") || cible.firstElementChild).getBoundingClientRect();
     cible.dataset.depot = evenement.clientY < boite.top + boite.height / 2 ? 'avant' : 'apres';
   });
   document.addEventListener('drop', evenement => {

@@ -131,7 +131,7 @@ function activerCommandesRubriques(racine) {
   racine.querySelectorAll('[data-commandes-rubriques]').forEach(commandes => {
     const liste = commandes.parentElement;
     const deplier = rubriquesDeListe(liste).length >= 2;
-    commandes.hidden = !deplier && !commandes.querySelector('[data-cocher-resultats]');
+    commandes.hidden = !deplier && !commandes.querySelector('[data-cocher-resultats], .commande-organisation');
     commandes.querySelectorAll('[data-replier-rubriques]').forEach(bouton => {
       bouton.hidden = !deplier;
     });

@@ -192,6 +192,10 @@ def choix_portee(request, classe, source, reference):
 @acces_requis
 @require_http_methods(["GET", "HEAD", "POST"])
 def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echange_export=None):
+    if not saisie_collective and request.GET.get("organiser") == "1":
+        from .views_rubriques import gerer_rubriques
+
+        return gerer_rubriques(request, pk, integre=True)
     classe = charger_classe_autorisee(request.user, pk, VOIR_SUIVI, ecole=ecole_courante(request))
     route = "choisir_competence" if saisie_collective else "catalogue_competences"
     source = request.GET.get("source", "")[:40]
@@ -683,6 +687,8 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
         "eleve": eleve, "collectif": collectif,
         "url_catalogue": reverse(route, args=[classe.pk]),
         "url_resultats": url_resultats,
+        "url_organisation": lien("catalogue_competences", classe.pk, organiser=1, retour=url_resultats)
+            if gerer and not saisie_collective and not depuis_ajout and not request.GET.get("source") else "",
         "recherche_initiale": recherche_initiale,
         "url_effacer": lien(route, classe.pk, **{**parametres, "q": ""}),
         "filtres_actifs": filtres_actifs, "url_reinitialiser": lien(route, classe.pk, **reinitialiser),

@@ -1482,3 +1482,20 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
   vertical-align: -.125em;
   margin-inline-end: .25em;
 }
+
+.commandes-rubriques:not([hidden]) .commande-organisation { margin-inline-start: auto; }
+.branche-organisation { position: relative; }
+.branche-organisation > .ordre-rubrique { margin: 0 0 .25rem; }
+.branche-organisation > .ordre-rubrique [data-poignee] { cursor: grab; padding-inline: .5rem; }
+.branche-organisation > details > .menu-competence-catalogue { margin-block: .35rem; }
+@media (min-width: 42rem) {
+  .branche-organisation > .ordre-rubrique {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: .3rem;
+    pointer-events: none;
+  }
+  .branche-organisation > .ordre-rubrique :is(button, [data-poignee]) { pointer-events: auto; }
+  .branche-organisation > .ordre-rubrique button[value="monter"] { margin-inline-start: auto; }
+  .branche-organisation > details[data-rubrique-cle] > summary { padding-inline: 2.3rem 15rem; }
+}

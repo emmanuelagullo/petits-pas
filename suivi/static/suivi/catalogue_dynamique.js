@@ -25,6 +25,28 @@
       catch { /* Le dépliable reste utilisable sans stockage de session. */ }
     });
   }
+  const cleRubriques = `rubriques-avant-organisation:${location.pathname}`;
+  resultats.addEventListener('click', evenement => {
+    const lien = evenement.target.closest('[data-organiser-rubriques]');
+    if (!lien || evenement.button !== 0 || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.altKey) return;
+    const ouvertures = Array.from(resultats.querySelectorAll('[data-rubrique-cle]'),
+      rubrique => [rubrique.dataset.rubriqueCle, rubrique.open]);
+    try { sessionStorage.setItem(cleRubriques, JSON.stringify(ouvertures)); }
+    catch { /* La navigation reste disponible sans mémoire d’onglet. */ }
+  });
+  const retourOrganisation = new URL(location.href);
+  if (retourOrganisation.searchParams.has('organisation_terminee')) {
+    try {
+      const ouvertures = new Map(JSON.parse(sessionStorage.getItem(cleRubriques) || '[]'));
+      for (const rubrique of resultats.querySelectorAll('[data-rubrique-cle]')) {
+        if (ouvertures.has(rubrique.dataset.rubriqueCle)) rubrique.open = ouvertures.get(rubrique.dataset.rubriqueCle);
+      }
+      sessionStorage.removeItem(cleRubriques);
+    } catch { /* À défaut, conserver l’ouverture habituelle des rubriques. */ }
+    retourOrganisation.searchParams.delete('organisation_terminee');
+    history.replaceState(history.state, '', retourOrganisation);
+    resultats.querySelector('[data-organiser-rubriques]')?.focus({preventScroll: true});
+  }
   let minuterie, requete, sequence = 0;
   let sectionAMemoriser = false;
   let mutationEnCours;

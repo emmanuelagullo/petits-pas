@@ -6,18 +6,20 @@ categorie = "eleves-classes"
 publics = ["responsable", "direction"]
 intentions = ["rubrique", "sous-rubrique", "domaine", "classement", "ordre", "masquer"]
 prerequis = "Une base a été choisie pour la classe et ses choix sont ouverts."
-depart = "Compétences → Réglages du référentiel → Rubriques et ordre d’affichage"
+depart = "Compétences → Organiser les rubriques"
 statut = "disponible"
 +++
+
+Depuis la liste des compétences de la classe, choisir **Organiser les rubriques**.
+Les rubriques vides et masquées apparaissent aussi dans ce mode.
 
 1. Cliquer sur **Ajouter une rubrique**, ou sur **Ajouter une sous-rubrique**
    dans la rubrique voulue. Saisir son nom et enregistrer.
 2. Pour changer un nom, ouvrir le menu **⋯** de la rubrique ou de la
    sous-rubrique puis choisir **Renommer**.
-3. Cliquer sur **Réordonner**. Glisser une rubrique par sa poignée ou utiliser
+3. Glisser une rubrique par sa poignée ou utiliser
    les boutons **Monter** et **Descendre**. Une sous-rubrique se réordonne
-   dans sa rubrique. Chaque déplacement est enregistré. Cliquer sur **Terminer**
-   pour revenir aux actions ordinaires.
+   dans sa rubrique. Chaque déplacement est enregistré. **Terminer l’organisation** ramène à la recherche et aux filtres précédents.
 4. Pour retirer une rubrique des prochaines saisies, ouvrir **⋯ → Masquer…**.
    Vérifier le nombre de compétences concernées, puis confirmer. Le menu permet
    ensuite de **Réafficher** la rubrique.

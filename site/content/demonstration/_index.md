@@ -85,7 +85,7 @@ Revenir dans **Compétences** et essayer ces trois exemples :
 
 Pour essayer le classement, ouvrir **Réglages du référentiel → Rubriques
 et ordre d’affichage**. Créer une sous-rubrique fictive, puis essayer
-**Réordonner** avec les boutons **Monter** et **Descendre** ou la poignée.
+**Organiser les rubriques** avec les boutons **Monter** et **Descendre** ou la poignée.
 
 Avec Diane, consulter les référentiels de l’école pour **2026-2027** : une
 compétence de la base possède un libellé proposé par l’école. Avec Rémi,

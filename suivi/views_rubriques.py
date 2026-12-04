@@ -1,3 +1,4 @@
+from urllib.parse import parse_qsl, urlencode, urlsplit
 from collections import Counter, defaultdict
 
 from django import forms
@@ -8,7 +9,7 @@ from django.views.decorators.http import require_http_methods
 
 from .autorisations import GERER_REFERENTIEL_CLASSE, VOIR_SUIVI, autorise, charger_classe_autorisee
 from .contexte_ecole import ecole_courante
-from .navigation import chemin_reglages_referentiel, lien
+from .navigation import chemin_classe, lien, retour_competences
 from .referentiels import adoption_courante, arbre_version, contenu_adoption
 from .rubriques import rattachements_rubriques, rubriques_masquees
 from .services.rubriques import deplacer_rubrique, enregistrer_rubrique
@@ -56,8 +57,19 @@ class OrdreRubriqueForm(forms.Form):
 
 @acces_requis
 @require_http_methods(["GET", "POST"])
-def gerer_rubriques(request, pk):
+def gerer_rubriques(request, pk, *, integre=False):
     classe = charger_classe_autorisee(request.user, pk, GERER_REFERENTIEL_CLASSE, ecole=ecole_courante(request))
+    peut_voir_catalogue = autorise(request.user, VOIR_SUIVI, classe)
+    destination = lien("catalogue_competences" if peut_voir_catalogue else "referentiel_classe", classe.pk)
+    retour = retour_competences(request, classe) or destination
+    route = (lien("catalogue_competences", classe.pk, organiser=1, retour=retour)
+             if peut_voir_catalogue else lien("gerer_rubriques", classe.pk))
+    if not integre and request.method != "POST" and peut_voir_catalogue:
+        return redirect(route)
+    url_retour = urlsplit(retour)
+    terminer = url_retour._replace(query=urlencode([
+        *parse_qsl(url_retour.query, keep_blank_values=True), ("organisation_terminee", 1),
+    ])).geturl() if peut_voir_catalogue else destination
     adoption = adoption_courante(classe)
     ouvert = bool(adoption and not adoption.clos)
     contenu = contenu_adoption(adoption) if adoption else {}
@@ -74,12 +86,12 @@ def gerer_rubriques(request, pk):
             except ValidationError as cause:
                 erreur = " ".join(cause.messages)
             else:
-                if reordonner:
-                    messages.success(request, "Ordre mis à jour.")
-                    return redirect(lien("gerer_rubriques", classe.pk, ordre=1,
-                                         ancre=f'{formulaire.cleaned_data["genre"]}-{formulaire.cleaned_data["rubrique_id"]}'))
-                messages.success(request, "Rubrique enregistrée.")
-                return redirect("gerer_rubriques", pk=classe.pk)
+                messages.success(request, "Ordre mis à jour." if reordonner else "Rubrique enregistrée.")
+                identifiant = formulaire.cleaned_data.get("rubrique_id") or ""
+                if identifiant:
+                    genre = formulaire.cleaned_data["genre"]
+                    return redirect(f"{route}#{genre}-{identifiant}")
+                return redirect(route)
         else:
             erreur = "Vérifiez la rubrique et les paramètres de la classe."
     groupes = defaultdict(list)
@@ -104,9 +116,9 @@ def gerer_rubriques(request, pk):
     ordre_domaines = ",".join(str(d["id"]) for d in domaines)
     for domaine in domaines:
         domaine["ordre_groupes"] = ",".join(str(s["id"]) for s in domaine["groupes"])
-    ariane = chemin_reglages_referentiel(classe, catalogue=autorise(request.user, VOIR_SUIVI, classe))
     return render(request, "suivi/gerer_rubriques.html", {
-        "classe": classe, "adoption": adoption, "ouvert": ouvert, "domaines": domaines, "ariane": ariane,
-        "erreur": erreur, "formulaire": formulaire, "ordre_domaines": ordre_domaines,
-        "mode_ordre": ouvert and request.GET.get("ordre") == "1",
+        "classe": classe, "adoption": adoption, "ouvert": ouvert, "rubriques": domaines,
+        "ariane": chemin_classe(classe), "erreur": erreur, "formulaire": formulaire,
+        "ordre_domaines": ordre_domaines, "organisation_rubriques": True,
+        "terminer_organisation": terminer,
     }, status=400 if erreur else 200)
