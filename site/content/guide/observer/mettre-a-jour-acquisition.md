@@ -26,7 +26,8 @@ rangées par domaine. Pour documenter une situation précise, vous pouvez
 4. La sélectionner une deuxième fois pour la marquer **en cours**.
 5. La sélectionner une troisième fois pour revenir à **pas encore observée**.
 
-Ouvrez **Rechercher une compétence** pour retrouver son libellé. Si la
+Ouvrez **Rechercher une compétence**, replié à la première ouverture après
+la connexion, puis tapez quelques mots du libellé. Si la
 compétence existe déjà pour d’autres élèves, la recherche permet
 d’**Activer le suivi pour cet élève** dans la rubrique concernée. Si la classe
 ne dispose d’aucune correspondance, elle peut proposer une compétence d’un

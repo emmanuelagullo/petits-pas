@@ -38,13 +38,22 @@ une compétence distincte. Si vous avez déjà
 choisi de créer une compétence distincte dans les résultats, ce choix vaut tant
 que le libellé et les correspondances déjà présentées restent les mêmes.
 
+Si le formulaire connaît la section (celle de l’élève, du filtre ou de la
+classe lorsqu’elle est unique), **Repère de section** est déjà renseigné.
+Si la classe est vide ou réunit plusieurs sections sans choix plus précis,
+sélectionnez celle de la nouvelle compétence.
+
+Dans **Compétences**, **Compétences mises à disposition par l’école** présente
+séparément les propositions de l’école. Pour qu’une proposition entre dans
+le suivi de votre classe, utilisez **Ajouter cette compétence à la classe**.
+
 {{< capture-guide src="captures/presentation/resultats.png" alt="Résultats de la recherche de compétences sur le mot crayon" caption="La recherche garde les rubriques des compétences retrouvées." >}}
 
 {{< capture-guide src="captures/presentation/recherche.png" alt="Recherche d’une compétence et proposition de création quand elle n’existe pas" caption="Rémi peut créer la compétence recherchée et choisir à qui elle sera proposée." >}}
 
 ### Chercher dans un autre référentiel
 
-Dans **Filtres → Parcourir**, choisissez un référentiel disponible. Pour en découvrir d’autres, ouvrez [Catalogues et partage]({{< relref "/referentiels/partage-entre-ecoles" >}}#reprendre-des-compétences-depuis-un-catalogue).
+Dans **Filtres → Parcourir**, choisissez un référentiel disponible. Pour en découvrir d’autres, ouvrez [Catalogues et partage]({{< relref "/referentiels/partage-entre-ecoles" >}}#verifier-le-partage).
 
 {{< capture-guide src="captures/presentation/sources.png" alt="Filtres de la page Compétences avec le choix du référentiel" caption="Les filtres permettent de chercher dans le référentiel de la classe ou de parcourir un autre référentiel." >}}
 

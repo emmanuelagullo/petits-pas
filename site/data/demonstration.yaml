@@ -300,6 +300,18 @@ scenarios:
     capture: guide/classes/composition.png
     titre: Gérer la composition d'une classe
     legende: La direction retrouve les niveaux, déplacements, retraits et parcours des seuls élèves fictifs.
+  - id: guide-renommer-classe
+    profil: diane
+    parcours: guide
+    etapes:
+      - { action: classe, classe: coccinelles }
+      - { action: lien, nom: "Gérer les élèves" }
+      - { action: lien, nom: "Renommer la classe" }
+      - { action: visible, selecteur: '#nom-classe' }
+    cible: "#titre-composition-classe"
+    capture: guide/classes/renommer-classe.png
+    titre: Renommer la classe
+    legende: Diane modifie le titre sans changer la composition de la classe.
   - id: guide-trace
     profil: remi
     parcours: guide

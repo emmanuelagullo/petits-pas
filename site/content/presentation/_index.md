@@ -155,11 +155,11 @@ comme référentiel séparé dans ses catalogues, pour y piocher plus tard.
 
 {{< capture-guide src="captures/guide/classes/zip-catalogue.png" alt="Formulaire pour ajouter un référentiel depuis un ZIP dans les catalogues de la classe" caption="Le fichier est examiné sur place avant l’ajout au catalogue." >}}
 
-Deux classes peuvent également [rejoindre le même espace de partage]({{< relref "/referentiels/partage-entre-ecoles" >}}#collaborer-dans-un-espace-de-partage)
+Deux classes peuvent également [rejoindre le même espace à partir d’un lien reçu]({{< relref "/referentiels/partage-entre-ecoles" >}}#utiliser-un-lien-recu)
 avec un document Grist. Elles peuvent y retrouver les référentiels mis à
 disposition par les collègues.
 
-{{< capture-guide src="captures/referentiels/partage-espace.png" alt="Rubrique de connexion à un espace de partage dans la classe des Coccinelles" caption="La classe choisit de partager son référentiel lorsqu’elle rejoint l’espace." >}}
+{{< capture-guide src="captures/referentiels/partage-espace.png" compacte=true alt="Rubrique de connexion à un espace de partage dans la classe des Coccinelles" caption="La classe choisit de partager son référentiel lorsqu’elle rejoint l’espace." >}}
 
 [Essayer avec l’école fictive]({{< relref "/demonstration/" >}}) ·
 [Démarrer avec votre école]({{< relref "/demarrer/" >}}) ·

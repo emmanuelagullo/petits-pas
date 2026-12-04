@@ -1,4 +1,4 @@
-<figure class="guide-capture">
+<figure class="guide-capture{{ if .Get "compacte" }} guide-capture-compacte{{ end }}">
   <a href="{{ (.Get "src") | relURL }}">
     <img src="{{ (.Get "src") | relURL }}" alt="{{ .Get "alt" }}" loading="lazy">
   </a>

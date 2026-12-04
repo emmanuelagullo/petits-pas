@@ -48,7 +48,9 @@ essai. Gardez tout ZIP de récupération dans un emplacement protégé.
 ## Sauvegarder et transférer
 
 Avec un compte de direction, ouvrez **Outils de l’application → Ouvrir les sauvegardes locales** ou **Gérer l’école → Sauvegardes locales**,
-puis **Télécharger une sauvegarde**. Le ZIP contient l’école, les comptes,
+puis **Télécharger une sauvegarde**. Si vous êtes déconnecté, Petits Pas ouvre
+l’écran de connexion, puis revient aux sauvegardes. Voir [quand le rappel
+s’affiche]({{< relref "/guide/local/sauvegarder-paquet" >}}). Le ZIP contient l’école, les comptes,
 les carnets, les photos et la clé locale. Conservez-le dans un lieu protégé.
 Il peut être restauré dans le programme installé avec une version compatible.
 
@@ -113,7 +115,8 @@ avec des personnes qui ne doivent pas accéder aux données de l’école.
 
 ## Retrouver les nouveautés de votre version
 
-Dans **Outils de l’application → Version et installation**, ouvrez **Voir les nouveautés**. Ces notes accompagnent la
+Dans **Outils de l’application → Version et installation**, retrouvez votre
+numéro de version et ouvrez **Voir les nouveautés**. Ces notes accompagnent la
 version chargée ; elles ne changent pas seulement parce qu’une nouvelle
 version du code a été préparée. La publication dans le navigateur et celle
 des programmes à télécharger peuvent avoir lieu à des dates différentes.

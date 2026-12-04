@@ -34,3 +34,8 @@
   color: var(--accent-dark);
   text-underline-offset: .2em;
 }
+
+.prose > .guide-capture.guide-capture-compacte {
+  max-width: 46rem;
+  margin-inline: auto;
+}

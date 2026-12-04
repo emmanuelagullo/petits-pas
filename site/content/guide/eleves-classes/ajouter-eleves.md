@@ -23,6 +23,15 @@ sont acceptées comme séparateurs à la place des points-virgules.
 
 {{< capture-guide src="captures/guide/classes/composition.png" alt="Composition d’une classe avec ses élèves fictifs et les actions de gestion" caption="La composition permet de corriger un niveau, déplacer, retirer ou ouvrir le parcours d’un élève fictif." >}}
 
+### Renommer la classe
+
+Dans **Gérer les élèves**, une personne titulaire de la classe ou la
+direction peut choisir **Renommer la classe**, même si la classe est encore
+vide. Modifiez le titre sur place et choisissez **Enregistrer**.
+Les élèves, leurs suivis et le raccordement à l’espace de partage sont conservés.
+
+{{< capture-guide src="captures/guide/classes/renommer-classe.png" compacte=true alt="Champ d’édition du titre de la classe des Coccinelles" caption="Diane modifie le nom de la classe directement dans son titre." >}}
+
 ## Résultat attendu
 
 Le message final distingue les dossiers créés des rapprochements à faire

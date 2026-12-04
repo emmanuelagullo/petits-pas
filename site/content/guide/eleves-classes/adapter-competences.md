@@ -27,6 +27,14 @@ statut = "disponible"
    ou **Masquer cette compétence**. Ce choix est séparé du libellé.
 5. Cliquer sur **Enregistrer les choix**.
 
+Pour adapter l’image d’une compétence, utilisez **Illustration** sur sa ligne.
+Pour modifier les suggestions de rédaction, ouvrez **Autres actions →
+Phrases proposées**. La fiche [Personnaliser la présentation du carnet]({{< relref "/guide/carnets/personnaliser-presentation" >}})
+explique comment ces éléments apparaissent dans le carnet.
+
+Pour changer le classement des rubriques, ouvrez [Organiser les rubriques]({{< relref "/guide/eleves-classes/organiser-rubriques" >}})
+depuis **Compétences**.
+
 ## Résultat attendu
 
 Le libellé adapté apparaît dans les saisies et dans les parcours de cette année,

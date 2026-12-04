@@ -23,7 +23,7 @@ base ou de présentation source/classe demande de valider le choix.
 Ces réglages conservent les observations et l’identité des compétences.
 
 - [[{{< relref "/guide/eleves-classes/adapter-competences" >}}][Adapter les libellés et masquer des compétences]] : reformuler une compétence ou la retirer des prochaines saisies. Il reste possible de revenir au libellé proposé ou de la démasquer.
-- [[{{< relref "/guide/carnets/personnaliser-presentation" >}}][Choisir les illustrations et les phrases proposées]] : préparer les images et les suggestions de rédaction, sans réécrire les commentaires existants.
+- [[{{< relref "/guide/carnets/personnaliser-presentation" >}}][Personnaliser la présentation du carnet]] : préparer les images et les suggestions de rédaction, sans réécrire les commentaires existants.
 - [[{{< relref "/guide/eleves-classes/ajouter-competences" >}}][Ajouter des compétences]] : compléter la base avec des compétences propres à l’école ou à la classe.
 
 * Recevoir un ZIP de compétences
@@ -33,7 +33,9 @@ ajouter un référentiel distinct dans *Catalogues et partage*.
 
 * Partager entre classes ou entre écoles
 
-[[{{< relref "/referentiels/partage-entre-ecoles" >}}][Parcourir un catalogue, collaborer dans un espace de partage ou transmettre un ZIP]].
+- [[{{< relref "/referentiels/partage-entre-ecoles" >}}#utiliser-un-lien-recu][Utiliser un lien reçu]] pour collaborer ou suivre un catalogue.
+- [[{{< relref "/referentiels/partage-entre-ecoles" >}}#creer-un-espace-grist][Créer un espace d’échange dans Grist]] pour l’équipe.
+- [[{{< relref "/referentiels/partage-entre-ecoles" >}}#echanger-un-fichier-zip][Échanger un fichier ZIP]].
 
 * Préparer les propositions de l’école
 
