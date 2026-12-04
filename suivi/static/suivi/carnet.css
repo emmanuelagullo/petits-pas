@@ -1442,13 +1442,13 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
 @media (min-width: 62rem) {
   .connexion-disposition {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+    grid-template-columns: minmax(0, 34rem) minmax(17.5rem, 20rem);
     align-items: start;
     gap: 2rem;
   }
   .connexion-disposition > .demo-card {
     display: block;
-    padding: 1.5rem;
+    padding: 1rem;
     border: 1px solid #cdd8d2;
     border-radius: 1.25rem;
     background: white;

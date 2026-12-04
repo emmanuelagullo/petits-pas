@@ -5,7 +5,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 from zipfile import ZipFile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from pas_communs import paquets as moteur
 from pas_communs.paquets import (
@@ -86,26 +86,90 @@ def iterer_restauration(source, parent, nom_paquet="paquet-autonome", *,
         ouvrir_destination=ouvrir_destination)
 
 
+DELAI_RAPPEL_SAUVEGARDE = timedelta(days=7)
+
+
+def _etat_sauvegarde(paquet):
+    try:
+        etat = json.loads((paquet / SUIVI_SAUVEGARDE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return etat if isinstance(etat, dict) else {}
+
+
+def _ecrire_etat_sauvegarde(paquet, etat):
+    temporaire = paquet / (SUIVI_SAUVEGARDE + ".tmp")
+    temporaire.write_text(json.dumps(etat), encoding="utf-8")
+    temporaire.replace(paquet / SUIVI_SAUVEGARDE)
+
+
 def noter_export(paquet):
     """Un ZIP préparé n'est pas la preuve d'une copie conservée hors appareil."""
-    instant = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    temporaire = paquet / (SUIVI_SAUVEGARDE + ".tmp")
-    temporaire.write_text(json.dumps({"prepare_le": instant}), encoding="utf-8")
-    temporaire.replace(paquet / SUIVI_SAUVEGARDE)
+    _ecrire_etat_sauvegarde(paquet, {"prepare_le": datetime.now(timezone.utc).isoformat()})
+
+
+def reporter_rappel_sauvegarde(paquet, maintenant=None):
+    maintenant = maintenant or datetime.now(timezone.utc)
+    etat = _etat_sauvegarde(paquet)
+    etat["rappel_apres"] = (maintenant + DELAI_RAPPEL_SAUVEGARDE).isoformat()
+    _ecrire_etat_sauvegarde(paquet, etat)
+
+
+def _date_etat(etat, cle):
+    try:
+        instant = datetime.fromisoformat(etat[cle])
+    except (ValueError, KeyError, TypeError):
+        return None
+    return instant if instant.tzinfo is not None else None
 
 
 def suivi_export(paquet, maintenant=None):
     """Information propre à cet appareil, absente des ZIP de transfert."""
     maintenant = maintenant or datetime.now(timezone.utc)
-    try:
-        valeur = json.loads((paquet / SUIVI_SAUVEGARDE).read_text(encoding="utf-8"))["prepare_le"]
-        instant = datetime.fromisoformat(valeur)
-        if instant.tzinfo is None or instant > maintenant:
-            raise ValueError("Date invalide")
-    except (OSError, ValueError, KeyError, TypeError):
-        return {"dernier_export_local": None, "rappel_sauvegarde_local": True}
+    instant = _date_etat(_etat_sauvegarde(paquet), "prepare_le")
+    if instant and instant > maintenant:
+        instant = None
     return {"dernier_export_local": instant,
-            "rappel_sauvegarde_local": (maintenant - instant).total_seconds() >= 7 * 86400}
+            "rappel_sauvegarde_local": instant is None
+            or maintenant - instant >= DELAI_RAPPEL_SAUVEGARDE}
+
+
+def rappel_sauvegarde_accueil(paquet, ecole, maintenant=None):
+    from django.db.models import Q
+
+    from .models import Bilan, EvenementAudit, Observation, Scolarite, Trace, TraceCommune
+
+    maintenant = maintenant or datetime.now(timezone.utc)
+    suivi = suivi_export(paquet, maintenant)
+    if not suivi["rappel_sauvegarde_local"]:
+        return False
+
+    report = _date_etat(_etat_sauvegarde(paquet), "rappel_apres")
+    if report and maintenant < report <= maintenant + DELAI_RAPPEL_SAUVEGARDE:
+        return False
+
+    modifications = EvenementAudit.objects.filter(ecole=ecole).filter(
+        Q(action__startswith="eleve.") | Q(action__startswith="scolarite.")
+        | Q(action__startswith="observation.") | Q(action__startswith="trace.")
+        | Q(action__startswith="trace_commune.") | Q(action__startswith="bilan.")
+        | Q(action__in=("referentiel.ajout_cree", "referentiel.competence_reprise",
+                        "referentiel.competence_adaptee", "referentiel.rubrique_enregistree",
+                        "referentiel.rubriques_reordonnees", "referentiel.sous_rubrique_deplacee"))
+    )
+    dernier_export = suivi["dernier_export_local"]
+    if dernier_export is None:
+        return ecole.eleves.exists() or modifications.exists()
+
+    return modifications.filter(cree_le__gt=dernier_export).exists() or any(
+        objets.filter(modifie_le__gt=dernier_export).exists()
+        for objets in (
+            Scolarite.objects.filter(eleve__ecole=ecole),
+            Observation.objects.filter(eleve__ecole=ecole),
+            Trace.objects.filter(scolarite__eleve__ecole=ecole),
+            TraceCommune.objects.filter(classe__ecole=ecole),
+            Bilan.objects.filter(scolarite__eleve__ecole=ecole),
+        )
+    )
 
 
 def retenir_preparation(preparation):

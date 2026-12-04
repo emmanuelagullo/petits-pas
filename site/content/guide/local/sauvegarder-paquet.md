@@ -37,6 +37,12 @@ de télécharger une nouvelle copie si aucun export n’a été enregistré ou a
 Cette date ne prouve pas que le fichier a été conservé : gardez une copie hors
 de l’appareil, selon l’organisation choisie par l’école.
 
+Dans le navigateur, l’accueil **Les classes** rappelle à la direction de préparer
+un premier ZIP dès que l’école contient des données à sauvegarder. Ensuite,
+le rappel revient si des données ont changé et si le dernier ZIP date d’au moins
+sept jours. **Me le rappeler dans 7 jours** masque ce rappel sur cet appareil.
+**Sauvegarder avant la mise à jour** reste accessible pendant ce délai.
+
 Le ZIP permet aussi un transfert entre programme installé et Petits Pas dans le navigateur,
 avec une version compatible. Continuez ensuite les saisies sur une seule copie :
 les saisies faites sur une copie ne se reportent pas sur l’autre. Voir l’[application dans le navigateur]({{< relref "/guide/local/essayer-navigateur.md" >}})

@@ -34,6 +34,7 @@ from django.http import (
     Http404,
     HttpResponse,
     HttpResponseForbidden,
+    HttpResponseNotAllowed,
     JsonResponse,
 )
 from django.shortcuts import get_object_or_404, redirect, render
@@ -1052,7 +1053,9 @@ def _grouper_classes_par_annee(classes, toutes):
 
 
 @acces_requis
+@require_http_methods(["GET", "HEAD", "POST"])
 def accueil(request):
+    from .paquet_local import rappel_sauvegarde_accueil, reporter_rappel_sauvegarde
     from .services.garde_fous_referentiels import demarrage_ecole
     ecole = ecole_courante(request)
     if (settings.MODE_LOCAL and est_direction(request.user, ecole)
@@ -1060,6 +1063,19 @@ def accueil(request):
         return redirect("sauvegardes_locales")
     if acces_local.mise_a_niveau_a_proposer(request.user, ecole, request.session):
         return redirect("mise_a_niveau_acces")
+    rappel_sauvegarde = False
+    if (getattr(settings, "MODE_PWA", False) and settings.MODE_LOCAL
+            and not (settings.ESPACE_ESSAI or settings.ESPACE_APERCU)
+            and est_direction(request.user, ecole)):
+        paquet = Path(settings.DATABASES["default"]["NAME"]).parent
+        rappel_sauvegarde = rappel_sauvegarde_accueil(paquet, ecole)
+        if (request.method == "POST" and rappel_sauvegarde
+                and request.POST.get("action") == "reporter_rappel_sauvegarde"):
+            reporter_rappel_sauvegarde(paquet)
+            cible = reverse("accueil")
+            return redirect(cible + "?toutes=1" if request.GET.get("toutes") == "1" else cible)
+    if request.method == "POST":
+        return HttpResponseNotAllowed(["GET", "HEAD"])
     classes = classes_accessibles(request.user, VOIR_CLASSE, ecole).annotate(
         nb_eleves=Count(
             "scolarites__eleve",
@@ -1075,6 +1091,7 @@ def accueil(request):
         "suivi/accueil.html",
         {
             "demarrage_ecole": est_direction(request.user, ecole) and demarrage_ecole(ecole),
+            "rappel_sauvegarde": rappel_sauvegarde,
             "groupes": groupes,
             "toutes": toutes,
             "a_des_annees_passees": a_des_annees_passees,

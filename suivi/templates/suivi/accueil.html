@@ -10,6 +10,17 @@
 <li><a href="{% url 'equipe_ecole' %}">Inviter l’équipe</a>, attribuer les fonctions, puis activer les classes.</li></ol>
 </aside>{% endif %}
 <p class="sous-titre">Choisissez la vôtre pour voir les élèves et saisir leurs réussites.</p>
+{% if rappel_sauvegarde %}
+<aside class="avertissement-referentiel sans-impression" aria-labelledby="titre-rappel-sauvegarde">
+  <h2 id="titre-rappel-sauvegarde">Sauvegarder l’école</h2>
+  <p>Téléchargez une copie à jour et conservez-la hors de cet appareil.</p>
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <a class="bouton" href="{% url 'sauvegardes_locales' %}">Ouvrir les sauvegardes locales</a>
+    <button class="bouton discret" type="submit" name="action" value="reporter_rappel_sauvegarde">Me le rappeler dans 7 jours</button>
+  </form>
+</aside>
+{% endif %}
 {% if groupes %}
   {% include "suivi/partiels/groupes_classes.html" with url_nom="classe_detail" %}
 {% else %}

@@ -4,7 +4,7 @@ import re
 import smtplib
 from importlib.util import find_spec
 from copy import deepcopy
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from unittest import skipUnless
 from zipfile import ZipFile
 from io import BytesIO, StringIO
@@ -351,6 +351,43 @@ class SauvegardesLocalesAccesTests(TestCase):
             appartenance=appartenance, type=ResponsabiliteEcole.DIRECTION
         )
         self.client.force_login(self.utilisateur)
+
+    @override_settings(MODE_LOCAL=True, MODE_PWA=True)
+    def test_rappel_accueil_report_et_modifications_depuis_le_zip(self):
+        from .paquet_local import noter_export
+
+        accueil = reverse("accueil")
+        bouton = "Me le rappeler dans 7 jours"
+        maintenant = timezone.now()
+        with (
+            TemporaryDirectory() as dossier,
+            patch("suivi.paquet_local.SUIVI_SAUVEGARDE", str(Path(dossier) / "suivi.json")),
+            patch("suivi.views.acces_local.mise_a_niveau_a_proposer", return_value=False),
+            patch("suivi.paquet_local.datetime", wraps=datetime) as horloge,
+        ):
+            horloge.now.return_value = maintenant
+            horloge.fromisoformat.side_effect = datetime.fromisoformat
+            self.assertNotContains(self.client.get(accueil), bouton)
+            eleve = Eleve.objects.create(ecole=self.ecole, prenom="Ana")
+            self.assertContains(self.client.get(accueil), bouton)
+            self.assertRedirects(
+                self.client.post(accueil + "?toutes=1", {"action": "reporter_rappel_sauvegarde"}),
+                accueil + "?toutes=1",
+            )
+            self.assertNotContains(self.client.get(accueil), bouton)
+            horloge.now.return_value = maintenant + timedelta(days=7)
+            self.assertContains(self.client.get(accueil), bouton)
+
+            noter_export(Path(dossier))
+            self.assertNotContains(self.client.get(accueil), bouton)
+            horloge.now.return_value = maintenant + timedelta(days=15)
+            self.assertNotContains(self.client.get(accueil), bouton)
+            EvenementAudit.objects.create(ecole=self.ecole, acteur=self.utilisateur,
+                                          action="eleve.identite_modifiee", objet_id=str(eleve.pk))
+            self.ecole.audit.update(cree_le=maintenant + timedelta(days=8))
+            self.assertContains(self.client.get(accueil), bouton)
+            with self.settings(ESPACE_ESSAI=True):
+                self.assertNotContains(self.client.get(accueil), bouton)
 
     @override_settings(MODE_LOCAL=True)
     def test_page_disponible_pour_la_direction_locale(self):
