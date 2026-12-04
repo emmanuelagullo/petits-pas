@@ -73,7 +73,7 @@ def raccourcis_catalogue(route, classe, parametres, correspondances, q, filtres,
             if filtres[critere] and filtres[critere] != ligne[critere]:
                 changements[critere] = ligne[critere]
                 indications.append(ligne[critere] or "toutes les sous-rubriques")
-        gestion = ligne if not origine or origine == "propositions-ecole" else (ligne.get("gestion") or {})
+        gestion = ligne if not origine or origine in ("propositions-ecole", "ajouts-autres-classes") else (ligne.get("gestion") or {})
         for cle_masque, filtre, texte in (
             ("rubrique_masquee", "inclure_masquees", "rubrique masquée"),
             ("competence_masquee", "inclure_competences_masquees", "compétence masquée"),
@@ -250,7 +250,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             messages.success(request, "Compétence ajoutée au suivi de la classe.")
             criteres = criteres_catalogue(request)
             if action == "ajouter_proposition" and filtre_ajouts:
-                criteres.update(source="" if filtre_ajouts == "propositions-ecole" else "ajouts-classe",
+                criteres.update(source="" if filtre_ajouts in ("propositions-ecole", "ajouts-autres-classes") else "ajouts-classe",
                                 domaine="", sous_domaine="")
             retour = lien(route, classe.pk, ancre=f"c{competence_id}", **criteres)
             if saisie_collective:
@@ -354,6 +354,11 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             continue
         ligne["proposee_ecole"] = locale.pk in proposes
         ligne["ajout_proposition"] = gerer and not saisie_collective and not depuis_ajout
+        if ligne["ajout_proposition"]:
+            if ligne["proposee_ecole"]:
+                ligne["source_ajout"] = "propositions-ecole"
+            elif locale.classe_origine_id and locale.classe_origine_id != classe.pk:
+                ligne["source_ajout"] = "ajouts-autres-classes"
     if filtre_ajouts == "ajouts-classe":
         lignes = [l for l in lignes if l["competence"].pk in ajoutes and l["portee"] != "cible"]
     elif filtre_ajouts:
@@ -363,7 +368,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     catalogue_avant_masquage = lignes
     classer_propositions = not (saisie_collective or depuis_ajout or filtre_ajouts)
     if classer_propositions:
-        lignes = [ligne for ligne in lignes if not ligne.get("proposee_ecole")]
+        lignes = [ligne for ligne in lignes if not ligne["disponible"]]
     if not inclure_competences_masquees:
         lignes = [l for l in lignes if not l["competence_masquee"] or l["locale"] and not l["locale"].suivi_libre]
     if not inclure_masquees:
@@ -371,8 +376,8 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
     cle = cle_recherche_libelle(q)
     locales_trouvees = recherche_catalogue(catalogue_avant_masquage, q) if cle else []
     correspondances = [
-        (l, "propositions-ecole", l["competence"].libelle, l["competence"].niveau,
-         filtres_ajouts["propositions-ecole"]) if classer_propositions and l.get("proposee_ecole")
+        (l, l["source_ajout"], l["competence"].libelle, l["competence"].niveau,
+         filtres_ajouts[l["source_ajout"]]) if classer_propositions and l.get("source_ajout")
         else (l, "", l["competence"].libelle, l["competence"].niveau, "Catalogue de la classe")
         for l in locales_trouvees
     ]
@@ -477,7 +482,7 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
                 ligne["modifier"] = lien("ajout_classe", classe.pk, locale.pk, origine="catalogue", retour=retour_modification)
             else:
                 ligne["modifier"] = lien("adaptation_competence_classe", classe.pk, competence.pk, retour=retour_modification)
-    for ligne in lignes:
+    for ligne in catalogue_avant_masquage:
         competence = ligne["competence"]
         if competence.pk in ids_ajoutables and not competence.active and not ligne["competence_masquee"]:
             ligne["ajout_au_suivi"] = True
@@ -513,11 +518,17 @@ def catalogue(request, pk, saisie_collective=False, *, echange_import=None, echa
             [("filtres", 1), ("origine", "saisie"), *(("niveaux", v) for v in niveaux)]), "sous_domaine": sous_domaine},
         visibles, exacte_visible, recherche_initiale or url_resultats,
     )
+    lignes_reprises = lignes if saisie_collective else [
+        ligne for ligne in locales_trouvees
+        if ligne["disponible"] and ligne["locale"] and ligne["locale"].suivi_libre
+        and classement_retenu(ligne) and (not niveaux or ligne["competence"].niveau in niveaux)
+        and (inclure_masquees or not ligne["rubrique_masquee"])
+    ] if classer_propositions else []
     reprises_locales = [
         {"libelle": ligne["competence"].libelle, "section": SECTIONS.get(ligne["competence"].niveau),
          "url": ligne["choix_portee"]}
-        for ligne in lignes if ligne.get("choix_portee") and (ligne["disponible"] or not ligne["competence"].active)
-    ] if saisie_collective and cle and not source else []
+        for ligne in lignes_reprises if ligne.get("choix_portee") and (ligne["disponible"] or not ligne["competence"].active)
+    ] if cle and not source else []
     reprise_externe = []
     if saisie_collective and gerer and cibler and cle and not source:
         reprise_externe = suggestions_externes(request, classe, adoption, q, niveaux=niveaux,

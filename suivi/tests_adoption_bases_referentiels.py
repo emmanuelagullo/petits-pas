@@ -463,7 +463,7 @@ class AdoptionBases(Base):
         url = reverse("catalogue_competences", args=[destination.pk])
         page = self.client.get(url, {"q": locale.competence.libelle, "niveau": "tous"})
         self.assertFalse(page.context["creation_proposee"])
-        choix = page.context["lignes"][0]["choix_portee"]
+        choix = page.context["reprises_locales"][0]["url"]
         self.assertContains(self.client.get(choix), "Reprendre une compétence pour des élèves")
         affectation.delete()
         page = self.client.get(url, {"q": locale.competence.libelle, "niveau": "tous"})

@@ -84,10 +84,11 @@ Quand un ajout est partagé, la direction voit les utilisations avant d’enregi
 Les carnets clôturés gardent le classement conservé à la clôture.
 
 Pour départager deux libellés identiques, vérifier la source, les élèves suivis
-et les observations de chaque entrée. **Masquer** retire l’entrée des prochaines
+et les observations de chaque entrée. **Retirer du suivi** retire l’entrée des prochaines
 saisies en conservant son historique. Pour la retrouver, ouvrir **Filtres**,
-cocher **Inclure les compétences masquées**, puis choisir **Réafficher** dans
-son menu.
+cocher **Inclure les compétences retirées du suivi**, puis choisir **Remettre dans le suivi** sur
+la compétence. **Inclure les rubriques masquées** sert à afficher les rubriques
+masquées dans leur ensemble.
 
 ## Changement de base et rentrée
 

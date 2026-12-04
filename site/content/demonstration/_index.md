@@ -77,7 +77,7 @@ Revenir dans **Compétences** et essayer ces trois exemples :
 - Rechercher **Je raconte une découverte au groupe**. Ouvrir son menu **⋯**
   pour modifier le libellé d’un ajout de classe ou le déplacer vers une
   autre rubrique.
-- Ouvrir **Filtres → Inclure les compétences masquées** et rechercher
+- Ouvrir **Filtres → Inclure les compétences retirées du suivi** et rechercher
   **Je présente un objet de notre boîte à histoires**. Choisir **Réafficher**
   dans son menu, puis vérifier sa présence dans les prochaines saisies.
 - Rechercher **Je prends soin du jardin de l’école**. L’ajout a déjà été

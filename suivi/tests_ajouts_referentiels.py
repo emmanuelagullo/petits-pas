@@ -322,6 +322,20 @@ class AjoutsLocaux(Base):
         self.assertTrue(locale.disponibilites.filter(classe=self.classe).exists())
         self.assertFalse(Observation.objects.exists())
 
+    def test_ajout_d_une_autre_classe_a_son_propre_filtre(self):
+        from .models import Classe
+
+        locale = self.creer()
+        autre = Classe.objects.create(ecole=self.ecole, nom="Autre classe", annee_scolaire=self.classe.annee_scolaire)
+        self.affecter_enseignant(autre)
+        autre.activer()
+        self.classe = autre
+        self.adopter()
+        url = reverse("catalogue_competences", args=[autre.pk])
+        self.assertNotContains(self.client.get(url), locale.competence.libelle)
+        self.assertContains(self.client.get(url, {"q": locale.competence.libelle}), "source=ajouts-autres-classes")
+        self.assertContains(self.client.get(url, {"source": "ajouts-autres-classes"}), locale.competence.libelle)
+
     def test_proposition_ne_pousse_pas_aux_classes_et_reprise_est_idempotente(self):
         locale = self.creer(classe=False)
         adoption = AdoptionReferentiel.objects.get(classe=self.classe, courante=True)
