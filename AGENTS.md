@@ -97,6 +97,12 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   `.envrc.example` et `.envrc.demo.example`. Les commandes et la
   procédure de remise à zéro Grist sont dans « Démonstration locale
   réutilisable » de `CONTRIBUTING.md`.
+- Quand un patch touche Petits Pas dans le navigateur, donner après le
+  `git am` les commandes de construction (cache Pyodide par version) et
+  de serveur statique sur `CARNET_PORT_PWA` (8006 par défaut), puis l’adresse
+  à ouvrir. Distinguer ce port de `CARNET_PORT` pour Django. Rappeler de
+  garder l’adresse habituelle si la recette a déjà créé des données. Reprendre
+  les commandes de « Construire et mettre à jour » dans `pwa/README.md`.
 - Quand une livraison touche la documentation, indiquer comment prévisualiser
   localement le support modifié après le `git am`. Pour le site et le Guide
   pratique, donner `sh scripts/visualiser-site.sh` et l’adresse de la page

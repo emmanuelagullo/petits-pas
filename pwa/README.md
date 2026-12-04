@@ -20,11 +20,17 @@ corrective exacte figure dans les logs, elle n'est pas supposée par la doc.
 Internet est nécessaire à la construction hors caches :
 
 ```sh
-python3 scripts/construire-pwa.py
-python3 -m http.server 8000 --directory dist/pwa
+python3 scripts/construire-pwa.py --runtime .cache/pwa/runtime-314.0.7
+python3 -m http.server --bind 127.0.0.1 --directory dist/pwa "${CARNET_PORT_PWA:-8006}"
 ```
 
-Ouvrir **http://localhost:8000/** dans Chromium récent, dans un profil dédié.
+Ouvrir **http://127.0.0.1:8006/** (avec le port par défaut) dans Chromium récent, dans un profil dédié.
+Garder la même adresse (y compris l’hôte et le port) pour retrouver les
+données après reconstruction. Si une recette existe déjà sur
+`http://localhost:8006/`, continuer à utiliser cette adresse.
+Le cache du moteur est propre à sa version. Si un cache incompatible a été
+réutilisé, choisir un dossier neuf pour `--runtime`.
+
 Le site peut occuper la racine ou un sous-chemin terminé par `/`. Hors localhost, HTTPS est
 obligatoire. Le dossier `dist/pwa` est un site statique ; aucun serveur Python
 n'est nécessaire à l'utilisation. Après le premier téléchargement, les

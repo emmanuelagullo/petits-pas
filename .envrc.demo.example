@@ -17,6 +17,7 @@ export CARNET_DEBUG=1 CARNET_HOSTS=127.0.0.1,localhost
 export CARNET_ENVIRONNEMENT_EPHEMERE=oui CARNET_MODE_LOCAL=oui
 export CARNET_FORCER_HTTPS=non CARNET_EMAIL_DESACTIVE=oui CARNET_ANTIBRUTEFORCE=non
 export CARNET_PORT=8005
+export CARNET_PORT_PWA=8006
 
 # Facultatif : documents Grist dédiés à la recette locale.
 # export CARNET_GRIST_DEMO_URL=""

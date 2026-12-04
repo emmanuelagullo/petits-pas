@@ -104,7 +104,8 @@ direnv allow
 Le profil Guix reste versionné dans `.envrc.guix`. Un environnement Python
 déjà prêt peut retirer l'appel à ce profil dans son `.envrc` local.
 Le profil `.envrc.demo` reprend les variables de la recette Render locale,
-avec un dossier stable et `CARNET_PORT`. Les deux fichiers locaux sont
+avec un dossier stable, `CARNET_PORT` (8005) pour Django et
+`CARNET_PORT_PWA` (8006) pour Petits Pas dans le navigateur. Les deux fichiers locaux sont
 ignorés par Git. Pour une installation ordinaire, laisser le profil de
 démo absent. Si Git suivait l'ancien `.envrc`, sauvegarder ses modifications
 locales avant d'appliquer le patch de transition, puis les reporter dans
@@ -226,6 +227,16 @@ Avec
 sources. Pour un essai local avec Gunicorn, lancer `collectstatic --noinput`
 avant Gunicorn. `start-render.sh` sert au démarrage sur une base jetable
 vide et lance toujours `preparer_demonstration`.
+
+### Recette locale de Petits Pas dans le navigateur
+
+Pour un patch qui touche cette variante, reconstruire et servir les fichiers
+comme indiqué dans le [contrat PWA](pwa/README.md#construire-et-mettre-à-jour).
+Le serveur statique utilise `CARNET_PORT_PWA` (8006 par défaut) et peut
+tourner en même temps que Django sur `CARNET_PORT` (8005 dans le profil de
+démo). Le port et le nom d’hôte doivent rester stables pour retrouver le
+stockage de la recette. Pour jouer deux installations indépendantes, ouvrir
+la même adresse dans deux profils de navigateur distincts.
 
 ## Troisième hébergement : Forge Éducation
 
