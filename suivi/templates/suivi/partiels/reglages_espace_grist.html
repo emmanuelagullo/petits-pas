@@ -39,6 +39,7 @@
 {% endif %}
 <form method="post" action="{{ action_espace }}" class="encadre" data-raccordement-grist{% if partage.actif and not erreur_licence %} data-document-actif="{{ partage.url }}"{% endif %}>
 {% csrf_token %}
+{% if request.GET.grist or erreur and request.POST.invitation_grist %}<input type="hidden" name="invitation_grist" value="1" data-invitation-grist-en-cours>{% endif %}
 <input type="hidden" name="espace_attendu" value="{{ espace_attendu }}">
 <input type="hidden" name="changement" value="{{ document_a_confirmer }}">
 {% if champ_erreur == "grist" %}

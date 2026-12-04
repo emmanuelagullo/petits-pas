@@ -380,6 +380,30 @@ try {
     document.querySelector('#apercu').disabled = false;
     const parametres = new URL(location.href).searchParams;
     const invitation = parametres.get('grist');
+    if (invitation !== null && !ESSAI && !APERCU) {
+      const verifierInvitation = () => {
+        let destination;
+        let documentApp;
+        try {
+          destination = new URL(frame.contentWindow.location.href);
+          documentApp = frame.contentDocument;
+        } catch { return; }
+        const racineApp = BASE + 'app/';
+        if (destination.origin !== location.origin || !destination.pathname.startsWith(racineApp)) return;
+        const chemin = destination.pathname.slice(racineApp.length);
+        if (chemin === 'installation/' || chemin === 'mon-compte/cle-de-secours/'
+            || chemin.startsWith('connexion/') || destination.searchParams.has('grist')
+            || destination.searchParams.has('catalogue_invite')
+            || documentApp?.querySelector('[data-invitation-grist-en-cours]')) return;
+
+        const adresse = new URL(location.href);
+        adresse.searchParams.delete('grist');
+        adresse.searchParams.delete('usage');
+        history.replaceState(history.state, '', adresse);
+        frame.removeEventListener('load', verifierInvitation);
+      };
+      frame.addEventListener('load', verifierInvitation);
+    }
     frame.src = BASE + (invitation !== null && !ESSAI && !APERCU
       ? 'app/pwa/invitation-grist/?' + new URLSearchParams({grist: invitation, usage: parametres.get('usage') || 'collaborer'})
       : 'app/');
