@@ -16,7 +16,7 @@ from .forms_presentation import AffichageIllustrationForm, IllustrationForm
 from .models import Competence, IconeRecueEcole, ParametresCarnet, ReglagePresentation
 from .navigation import chemin_classe, chemin_reglages_referentiel, lien, retour_competences, ancrer_competence
 from .referentiels import arbre_competences, competence_classe
-from .presentation import affichage_avec_photos, illustration_effective, images_du_choix_icone, propositions
+from .presentation import affichage_avec_photos, illustration_effective, images_du_choix_icone, propositions, reglages_du_perimetre
 from .services.presentation import enregistrer_affichage, enregistrer_formulation, enregistrer_reglage, verifier_droit
 from .services.medias_django import preparer_image
 from .views import acces_requis, _supprimer_media_apres_validation
@@ -77,11 +77,10 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
                 form = IllustrationForm(request.POST, request.FILES, instance=reglage)
                 if form.is_valid():
                     nouveau_reglage = form.save(commit=False)
-                    if nouveau_reglage.mode == ReglagePresentation.REMPLACER and request.FILES.get("photo"):
+                    fichier = request.FILES.get("photo")
+                    if fichier and form.cleaned_data.get("photo") is fichier:
                         famille = "trace" if competence else "couverture"
-                        nouveau_reglage.photo = preparer_image(
-                            request.FILES["photo"], famille=famille
-                        )
+                        nouveau_reglage.photo = preparer_image(fichier, famille=famille)
                     enregistrer_reglage(request.user, nouveau_reglage)
                     if ancien_nom and ancien_nom != (reglage.photo.name if reglage.photo else ""):
                         _supprimer_media_apres_validation(ancien_nom)
@@ -111,12 +110,19 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
         except (ValidationError, ValueError) as exc:
             erreur = " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
     illustration = illustration_effective(ecole, competence, classe)
+    reglages_herites = reglages_du_perimetre(ecole, classe)
+    reglages_herites.pop((classe.pk if classe else None, competence.pk if competence else None), None)
+    heritee = illustration_effective(ecole, competence, classe, reglages=reglages_herites)
+    apercu = {
+        "image_heritee": heritee, "image_heritee_url": url_illustration(heritee),
+        "image_locale_url": reverse("media_presentation", args=[reglage.pk]) if reglage.pk and ancien_nom else "",
+    }
     if en_ligne:
         return render(request, "suivi/partiels/reglage_illustration.html", {
             "classe": classe, "competence": competence, "form": form, "erreur": erreur,
             "illustration": illustration, "illustration_url": url_illustration(illustration),
             "images_fournies": images_du_choix_icone(form.fields["icone"].choices),
-            "illustration_en_ligne": True, "illustration_action": request.get_full_path(),
+            **apercu, "illustration_en_ligne": True, "illustration_action": request.get_full_path(),
         })
     if classe:
         index_url = reverse("presentation_classe", args=[classe.pk])
@@ -150,7 +156,7 @@ def regler_presentation(request, classe_pk=None, competence_pk=None):
         "affichage_form": affichage_form,
         "illustration_avec_photos": affichage_avec_photos(ecole, classe),
         "affichage_origine": "Classe" if classe and classe.illustration_avec_photos is not None else "École",
-        "illustration_url": url_illustration(illustration), "ariane": ariane, "page": page,
+        **apercu, "illustration_url": url_illustration(illustration), "ariane": ariane, "page": page,
         "domaines": domaines,
         "afficher_sous_domaines": parametres.afficher_sous_domaines,
         "images_fournies": images,

@@ -43,6 +43,24 @@ class HeritagePresentation(Base):
         self.assertContains(reponse, f'id="illustration-catalogue-{self.competence.pk}"')
         self.assertEqual(illustration_effective(self.ecole, self.competence, self.classe).icone, "parler")
         self.assertContains(self.client.get(retour), "Modifier l’illustration")
+        with TemporaryDirectory() as dossier, override_settings(MEDIA_ROOT=dossier):
+            reponse = self.client.post(url, {"mode": "remplacer", "type_image": "photo",
+                                             "photo": image_fictive()}, HTTP_HX_REQUEST="true")
+            self.assertContains(reponse, "Illustration enregistrée.")
+            local = ReglagePresentation.objects.get(classe=self.classe, competence=self.competence)
+            self.assertFalse(local.icone)
+            self.assertTrue(local.photo.storage.exists(local.photo.name))
+            photo = local.photo.path
+            with self.captureOnCommitCallbacks(execute=True):
+                reponse = self.client.post(url, {"mode": "remplacer", "type_image": "icone",
+                                                 "icone": "parler"}, HTTP_HX_REQUEST="true")
+            self.assertContains(reponse, "Illustration enregistrée.")
+            self.assertFalse(Path(photo).exists())
+        self.competence.icone = "livre"
+        self.competence.save()
+        panneau = self.client.get(url, HTTP_HX_REQUEST="true")
+        self.assertContains(panneau, "Image proposée · Référentiel importé")
+        self.assertContains(panneau, "livre")
         reponse = self.client.post(url, {"mode": "heriter"})
         self.assertRedirects(reponse, retour + f"#c{self.competence.pk}")
 

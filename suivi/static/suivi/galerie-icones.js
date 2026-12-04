@@ -30,6 +30,8 @@
       formulaire.addEventListener('change', actualiser);
       formulaire.addEventListener('reset', () => setTimeout(actualiser));
       galerie.hidden = false;
+      const select = formulaire.querySelector("[data-select-icone]");
+      if (select && boutons.length) select.hidden = true;
       actualiser();
     }
   }

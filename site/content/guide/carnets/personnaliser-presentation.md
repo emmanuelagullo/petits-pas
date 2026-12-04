@@ -46,7 +46,10 @@ La liste des compétences suit les mêmes domaines et le même ordre que le carn
 | **Remplacer** | Choisir une icône fournie ou importer sa propre image. Ce choix est conservé même si l’image proposée change. |
 | **Désactiver** | Ne pas afficher d’image. Si l’école fait ce choix, une classe peut encore choisir sa propre image. |
 
-Avec **Remplacer**, l’image choisie apparaît à côté du menu. Pour passer d’une photo importée à une icône fournie, cocher aussi **Effacer**. Les champs d’image sont grisés avec les autres choix. On peut revenir à l’image proposée en sélectionnant **Hériter**.
+Avec **Remplacer**, choisir **Choisir une icône** ou **Importer une image
+privée**. L’aperçu montre le choix en cours. Enregistrer applique le remplacement,
+y compris pour passer d’une image importée à une icône. Avec **Hériter**,
+l’aperçu montre l’image proposée et sa provenance, si elle existe.
 
 Pour choisir en regardant les dessins, ouvrir **Voir les 22 images fournies**.
 Cliquer sur une image met à jour le menu et l’aperçu ; cliquer ensuite sur

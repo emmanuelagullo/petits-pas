@@ -20,6 +20,9 @@ class ImagePriveeInput(forms.ClearableFileInput):
 
 class IllustrationForm(forms.ModelForm):
     icone = forms.ChoiceField(label="Icône pédagogique", required=False)
+    type_image = forms.ChoiceField(label="Image de remplacement", required=False, choices=[
+        ("icone", "Choisir une icône"), ("photo", "Importer une image privée"),
+    ])
 
     class Meta:
         model = ReglagePresentation
@@ -43,6 +46,9 @@ class IllustrationForm(forms.ModelForm):
             ]
         if self.instance.competence_id is None:
             self.fields.pop("icone")
+            self.fields.pop("type_image")
+        else:
+            self.initial["type_image"] = "photo" if self.instance.photo else "icone"
         self.fields["mode"].widget.attrs["title"] = "Utiliser l'image proposée, choisir votre image ou ne pas afficher d'image."
         self.fields["photo"].widget.attrs.update({
             "accept": "image/jpeg,image/png,image/webp",
@@ -51,9 +57,18 @@ class IllustrationForm(forms.ModelForm):
         # Les contrôles sont pilotés en JavaScript ; côté serveur, ignorer
         # également les modifications d'image hors du mode Remplacer.
         if self.is_bound and self.data.get("mode") != ReglagePresentation.REMPLACER:
-            for nom in ("icone", "photo"):
+            for nom in ("icone", "photo", "type_image"):
                 if nom in self.fields:
                     self.fields[nom].disabled = True
+
+    def clean(self):
+        donnees = super().clean()
+        if donnees.get("mode") == ReglagePresentation.REMPLACER:
+            if donnees.get("type_image") == "icone":
+                donnees["photo"] = False
+            elif donnees.get("type_image") == "photo":
+                donnees["icone"] = ""
+        return donnees
 
     def clean_photo(self):
         photo = self.cleaned_data.get("photo")
