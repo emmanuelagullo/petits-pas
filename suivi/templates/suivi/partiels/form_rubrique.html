@@ -4,7 +4,19 @@
   <input type="hidden" name="genre" value="{{ genre }}">
   <input type="hidden" name="domaine_id" value="{{ parent.id }}">
   <input type="hidden" name="rubrique_id" value="{{ rubrique.id }}">
-  {% if operation == "visibilite" %}
+  {% if operation == "rattachement" %}
+    <input type="hidden" name="action" value="rattacher">
+    <p>Compétences déplacées avec la sous-rubrique&nbsp;: {{ rubrique.total }}.</p>
+    <label>Rubrique de destination
+      <select name="destination_id" required>
+        <option value="">Choisir une rubrique</option>
+        {% for cible in rubriques %}{% if cible.id != parent.id %}
+        <option value="{{ cible.id }}">{{ cible.nom_affiche|default:cible.nom }}{% if cible.masquee %} (masquée){% endif %}</option>
+        {% endif %}{% endfor %}
+      </select>
+    </label>
+    <button class="bouton" type="submit">Déplacer la sous-rubrique</button>
+  {% elif operation == "visibilite" %}
     <input type="hidden" name="operation" value="visibilite">
     {% if not rubrique.masquee %}
     <input type="hidden" name="masquee" value="1">

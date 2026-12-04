@@ -26,13 +26,14 @@ def contenu_adoption(adoption, *, avec_heritage=True):
     selection = {c["id"] for c in contenu.get("competences", [])} if adoption.selection_manuelle else ()
     contenu = contenu_avec_ajouts(contenu, adoption.classe)
     contenu = contenu_avec_emprunts(contenu, adoption.classe)
-    from .rubriques import personnaliser_rubriques
+    from .rubriques import appliquer_deplacements_rubriques, personnaliser_rubriques
     contenu = personnaliser_rubriques(contenu, adoption.classe)
     from .services.heritage_sources import appliquer_heritage
     if avec_heritage:
         appliquer_heritage(adoption.classe, contenu, {c["id"] for c in contenu_origine(adoption).get("competences", [])})
-    return contenu_adapte(adoption.classe.ecole, adoption.classe.annee_scolaire,
-                          contenu, adoption.classe, selection_manuelle=selection)
+    contenu = contenu_adapte(adoption.classe.ecole, adoption.classe.annee_scolaire,
+                             contenu, adoption.classe, selection_manuelle=selection)
+    return appliquer_deplacements_rubriques(contenu, adoption)
 
 
 def definition_classe(classe, competence):

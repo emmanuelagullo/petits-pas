@@ -12,7 +12,7 @@ from .contexte_ecole import ecole_courante
 from .navigation import chemin_classe, lien, retour_competences
 from .referentiels import adoption_courante, arbre_version, contenu_adoption
 from .rubriques import rattachements_rubriques, rubriques_masquees
-from .services.rubriques import deplacer_rubrique, enregistrer_rubrique
+from .services.rubriques import deplacer_rubrique, enregistrer_rubrique, rattacher_sous_rubrique
 from .views import acces_requis
 
 
@@ -55,6 +55,13 @@ class OrdreRubriqueForm(forms.Form):
             raise ValidationError("L’ordre reçu est invalide.") from cause
 
 
+class RattachementRubriqueForm(forms.Form):
+    adoption_id = forms.IntegerField(min_value=1)
+    rubrique_id = forms.IntegerField(min_value=1)
+    domaine_id = forms.IntegerField(min_value=1)
+    destination_id = forms.IntegerField(min_value=1)
+
+
 @acces_requis
 @require_http_methods(["GET", "POST"])
 def gerer_rubriques(request, pk, *, integre=False):
@@ -78,18 +85,21 @@ def gerer_rubriques(request, pk, *, integre=False):
     formulaire = None
     if request.method == "POST":
         reordonner = request.POST.get("action") in ("monter", "descendre", "glisser")
-        formulaire = (OrdreRubriqueForm if reordonner else RubriqueForm)(request.POST)
+        rattacher = request.POST.get("action") == "rattacher"
+        type_formulaire = RattachementRubriqueForm if rattacher else OrdreRubriqueForm if reordonner else RubriqueForm
+        formulaire = type_formulaire(request.POST)
         if ouvert and formulaire.is_valid():
             try:
-                action = deplacer_rubrique if reordonner else enregistrer_rubrique
+                action = rattacher_sous_rubrique if rattacher else deplacer_rubrique if reordonner else enregistrer_rubrique
                 action(request.user, classe, **formulaire.cleaned_data)
             except ValidationError as cause:
                 erreur = " ".join(cause.messages)
             else:
-                messages.success(request, "Ordre mis à jour." if reordonner else "Rubrique enregistrée.")
+                messages.success(request, "Sous-rubrique déplacée." if rattacher else
+                                 "Ordre mis à jour." if reordonner else "Rubrique enregistrée.")
                 identifiant = formulaire.cleaned_data.get("rubrique_id") or ""
-                if identifiant:
-                    genre = formulaire.cleaned_data["genre"]
+                if identifiant and request.POST.get("conserver_affichage") != "1":
+                    genre = "sous_domaine" if rattacher else formulaire.cleaned_data["genre"]
                     return redirect(f"{route}#{genre}-{identifiant}")
                 return redirect(route)
         else:
@@ -107,9 +117,10 @@ def gerer_rubriques(request, pk, *, integre=False):
         if competence["active"] and not (domaines_vises & domaines_masques or groupes_vises & sous_domaines_masques):
             compte_domaine.update(domaines_vises)
             compte_groupe.update(groupes_vises)
+    totaux = Counter(c["sous_domaine_id"] for c in contenu.get("competences", []))
     for sous in contenu.get("sous_domaines", []):
         groupes[sous["domaine_id"]].append({**sous, "masquee": sous["id"] in sous_domaines_masques,
-                                            "nombre": compte_groupe[sous["id"]]})
+                                            "nombre": compte_groupe[sous["id"]], "total": totaux[sous["id"]]})
     domaines = [{**d, "nom_affiche": d["nom"].removeprefix("Ajouts — ") if d["code"].startswith("ajout-") else d["nom"],
                  "groupes": groupes[d["id"]], "masquee": d["id"] in domaines_masques,
                  "nombre": compte_domaine[d["id"]]} for d in contenu.get("domaines", [])]

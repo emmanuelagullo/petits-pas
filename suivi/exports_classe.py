@@ -90,6 +90,8 @@ def selection_classe(classe, utilisateur):
     # clôturés peuvent encore référencer l’ancien domaine ou sous-domaine.
     rubriques = m.RubriqueClasse.objects.filter(classe=classe)
     domaines_historiques = set(rubriques.values_list("domaine_id", flat=True))
+    domaines_historiques.update(rubriques.exclude(rubrique_destination__isnull=True)
+                               .values_list("rubrique_destination_id", flat=True))
     sous_domaines_historiques = set(rubriques.exclude(sous_domaine__isnull=True).values_list("sous_domaine_id", flat=True))
     destinations = m.AdaptationCompetence.objects.filter(classe=classe, domaine_destination__isnull=False,
         competence_id__in=competences)

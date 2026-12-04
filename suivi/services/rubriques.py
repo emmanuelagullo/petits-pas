@@ -43,7 +43,7 @@ def enregistrer_rubrique(utilisateur, classe, *, adoption_id, genre, domaine_id,
     if masquee is not None:
         valeurs["masquee"] = masquee
     regle, _ = RubriqueClasse.objects.update_or_create(
-        classe=classe, domaine_id=domaine_id if sous else rubrique_id,
+        classe=classe, domaine_id=SousDomaine.objects.get(pk=rubrique_id).domaine_id if sous else rubrique_id,
         sous_domaine_id=rubrique_id if sous else None,
         defaults=valeurs,
         create_defaults={**valeurs, "creee": existante is None},
@@ -79,10 +79,35 @@ def deplacer_rubrique(utilisateur, classe, *, adoption_id, genre, domaine_id, ru
         ligne = par_id[identifiant]
         if ligne["ordre"] != position:
             RubriqueClasse.objects.update_or_create(
-                classe=classe, domaine_id=domaine_id if sous else identifiant,
+                classe=classe, domaine_id=SousDomaine.objects.get(pk=identifiant).domaine_id if sous else identifiant,
                 sous_domaine_id=identifiant if sous else None,
                 defaults={"ordre": position},
                 create_defaults={"ordre": position, "nom": ligne["nom"]},
             )
     journaliser(utilisateur, "referentiel.rubriques_reordonnees", classe,
                 anciennes={"ordre": ordre_initial}, nouvelles={"ordre": ordre, "domaine": domaine_id})
+
+@transaction.atomic
+def rattacher_sous_rubrique(utilisateur, classe, *, adoption_id, rubrique_id, domaine_id, destination_id):
+    adoption = _verrouiller(utilisateur, classe.ecole, classe.annee_scolaire, classe, adoption_id)
+    contenu = contenu_adoption(adoption)
+    if destination_id == domaine_id or not any(d["id"] == destination_id for d in contenu["domaines"]):
+        raise ValidationError("Choisissez une autre rubrique de cette classe.")
+    groupes = contenu["sous_domaines"]
+    origine = next((s for s in groupes if s["id"] == rubrique_id and s["domaine_id"] == domaine_id), None)
+    if origine is None:
+        raise ValidationError("Cette sous-rubrique a changé de rubrique. Vérifiez son emplacement.")
+    voisins = [s for s in groupes if s["domaine_id"] == destination_id]
+    if any(s["nom"].casefold() == origine["nom"].casefold() for s in voisins):
+        raise ValidationError("Une sous-rubrique porte déjà ce nom dans la rubrique de destination.")
+    rubrique = SousDomaine.objects.get(pk=rubrique_id)
+    ordre = min(32767, 1 + max((s["ordre"] for s in voisins), default=-1))
+    regle, _ = RubriqueClasse.objects.update_or_create(
+        classe=classe, domaine_id=rubrique.domaine_id, sous_domaine=rubrique,
+        defaults={"rubrique_destination_id": destination_id,
+                  "ordre": ordre},
+        create_defaults={"rubrique_destination_id": destination_id, "nom": origine["nom"],
+                         "ordre": ordre},
+    )
+    journaliser(utilisateur, "referentiel.sous_rubrique_deplacee", regle,
+                anciennes={"domaine": domaine_id}, nouvelles={"domaine": destination_id})

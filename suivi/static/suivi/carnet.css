@@ -1485,17 +1485,22 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
 
 .commandes-rubriques:not([hidden]) .commande-organisation { margin-inline-start: auto; }
 .branche-organisation { position: relative; }
-.branche-organisation > .ordre-rubrique { margin: 0 0 .25rem; }
-.branche-organisation > .ordre-rubrique [data-poignee] { cursor: grab; padding-inline: .5rem; }
-.branche-organisation > details > .menu-competence-catalogue { margin-block: .35rem; }
+.outils-organisation { justify-content: flex-end; }
+.outils-organisation > .ordre-rubrique { margin: 0; }
+.outils-organisation .panneau-actions-rubrique { margin: 2.85rem 0 .4rem; }
 @media (min-width: 42rem) {
-  .branche-organisation > .ordre-rubrique {
+  .branche-organisation > .outils-organisation { margin-block-end: -2.75rem; }
+  .branche-organisation > .outils-organisation:has(details[open]) { margin-block-end: 0; }
+  .outils-organisation > .ordre-rubrique { position: relative; z-index: 1; }
+  .outils-organisation .bouton-autres-actions { z-index: 1; }
+  .branche-organisation > details[data-rubrique-cle] > summary { padding-inline-end: 20rem; }
+}
+@media (min-width: 42rem) {
+  .branche-organisation > .outils-organisation { pointer-events: none; }
+  .outils-organisation :is(form, summary, .panneau-actions-rubrique) { pointer-events: auto; }
+  .branche-organisation:has(> .outils-organisation > details[open]) > details[data-rubrique-cle] > summary {
     position: absolute;
     inset-block-start: 0;
-    inset-inline: .3rem;
-    pointer-events: none;
+    inset-inline: 0;
   }
-  .branche-organisation > .ordre-rubrique :is(button, [data-poignee]) { pointer-events: auto; }
-  .branche-organisation > .ordre-rubrique button[value="monter"] { margin-inline-start: auto; }
-  .branche-organisation > details[data-rubrique-cle] > summary { padding-inline: 2.3rem 15rem; }
 }

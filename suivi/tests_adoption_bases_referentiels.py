@@ -248,6 +248,38 @@ class AdoptionBases(Base):
         self.assertTrue(any(d["nom"] == "Projets collectifs" for d in finale.etat_final["contenu"]["domaines"]))
         self.assertEqual(self.client.post(url, {**base, "genre": "domaine", "nom": "Trop tard"}).status_code, 400)
 
+    def test_deplacer_sous_rubrique_preserve_son_identite(self):
+        from .models import Domaine, SousDomaine
+        from .referentiels import contenu_adoption
+        from .services.ajouts_referentiels import classement_local, creer_ajout
+
+        adoption = self.adopter()
+        url = reverse("catalogue_competences", args=[self.classe.pk]) + "?organiser=1"
+        base = {"adoption_id": adoption.pk}
+        for nom in ("Projets", "Jardinage"):
+            self.assertEqual(self.client.post(url, {**base, "genre": "domaine", "nom": nom}).status_code, 302)
+        origine = Domaine.objects.get(nom="Projets")
+        destination = Domaine.objects.get(nom="Jardinage")
+        self.assertEqual(self.client.post(url, {**base, "genre": "sous_domaine", "nom": "Semis",
+                                              "domaine_id": origine.pk}).status_code, 302)
+        sous = SousDomaine.objects.get(domaine=origine, nom="Semis")
+        locale = creer_ajout(utilisateur=self.enseignant, ecole=self.classe.ecole, annee=self.classe.annee_scolaire,
+                            classe=self.classe, adoption_attendue=adoption.pk, domaine_id=origine.pk,
+                            sous_domaine_id=sous.pk, libelle="Je sème des radis", niveau="PS")
+        modifier_etat(utilisateur=self.enseignant, eleve=self.eleve, competence=locale.competence, statut="reussi")
+        mouvement = {**base, "action": "rattacher", "domaine_id": origine.pk, "rubrique_id": sous.pk,
+                     "destination_id": destination.pk}
+        self.assertEqual(self.client.post(url, mouvement).status_code, 302)
+        self.assertEqual(self.client.post(url, mouvement).status_code, 400)
+        contenu = contenu_adoption(adoption)
+        self.assertIn(sous.pk, [s["id"] for s in contenu["sous_domaines"] if s["domaine_id"] == destination.pk])
+        self.assertEqual(SousDomaine.objects.get(pk=sous.pk).domaine_id, origine.pk)
+        competence = next(c for c in contenu["competences"] if c["id"] == locale.competence_id)
+        self.assertEqual((competence["domaine_id"], competence["sous_domaine_id"]), (destination.pk, sous.pk))
+        self.assertTrue(Observation.objects.filter(competence=locale.competence, statut="reussi").exists())
+        self.assertEqual(classement_local(self.classe.ecole, [contenu], destination.pk, sous.pk, True, self.classe),
+                         (origine, sous))
+
     def test_ajout_local_est_affiche_dans_la_rubrique_de_la_base(self):
         from .services.ajouts_referentiels import creer_ajout
 

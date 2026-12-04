@@ -1,5 +1,5 @@
 """Composition des rubriques de classe et visibilité pour la saisie."""
-from .models import RubriqueClasse
+from .models import Domaine, RubriqueClasse, SousDomaine
 
 
 def personnaliser_rubriques(contenu, classe):
@@ -18,6 +18,27 @@ def personnaliser_rubriques(contenu, classe):
             ligne.update(nom=regle.nom, ordre=regle.ordre)
     contenu["domaines"] = sorted(domaines.values(), key=lambda d: (d["ordre"], d["id"]))
     contenu["sous_domaines"] = sorted(groupes.values(), key=lambda s: (s["ordre"], s["id"]))
+    return contenu
+
+
+def appliquer_deplacements_rubriques(contenu, adoption):
+    domaines = {d["id"] for d in contenu["domaines"]}
+    groupes = {s["id"]: s for s in contenu["sous_domaines"]}
+    deplacements = dict(RubriqueClasse.objects.filter(
+        classe=adoption.classe, rubrique_destination_id__in=domaines,
+    ).values_list("sous_domaine_id", "rubrique_destination_id"))
+    if not deplacements:
+        return contenu
+    _, alias = rattachements_rubriques(adoption, [Domaine(**d) for d in contenu["domaines"]],
+                                      [SousDomaine(**s) for s in groupes.values()])
+    for identifiant, destination in deplacements.items():
+        if identifiant in groupes:
+            groupes[identifiant]["domaine_id"] = destination
+    for competence in contenu["competences"]:
+        groupe = competence["sous_domaine_id"]
+        identifiant = groupe if groupe in deplacements else alias.get(groupe)
+        if identifiant in deplacements:
+            competence.update(domaine_id=deplacements[identifiant], sous_domaine_id=identifiant)
     return contenu
 
 

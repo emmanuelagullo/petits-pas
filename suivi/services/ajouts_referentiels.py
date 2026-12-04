@@ -58,6 +58,10 @@ def classement_local(ecole, contenus, domaine_id, sous_domaine_id, suivi_libre, 
                  if s["id"] == sous_domaine_id and s["domaine_id"] == domaine_id), None)
     if sous_domaine_id is not None and sous is None:
         raise ValidationError("Choisissez un sous-domaine de ce domaine.")
+    if sous:
+        rubrique = SousDomaine.objects.select_related("domaine").get(pk=sous["id"], domaine__ecole=ecole)
+        if rubrique.domaine_id != domaine_id:
+            return rubrique.domaine, rubrique
     personnalise = classe and RubriqueClasse.objects.filter(classe=classe, creee=True).filter(
         Q(domaine_id=domaine_id, sous_domaine__isnull=True) | Q(sous_domaine_id=sous_domaine_id, sous_domaine__isnull=False)
     ).exists()

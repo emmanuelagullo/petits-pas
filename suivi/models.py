@@ -1344,6 +1344,8 @@ class RubriqueClasse(models.Model):
     classe = models.ForeignKey(Classe, on_delete=models.CASCADE)
     domaine = models.ForeignKey(Domaine, on_delete=models.PROTECT)
     sous_domaine = models.ForeignKey(SousDomaine, on_delete=models.PROTECT, null=True, blank=True)
+    rubrique_destination = models.ForeignKey(Domaine, on_delete=models.PROTECT, null=True, blank=True,
+                                             related_name="+")
     nom = models.CharField(max_length=200)
     ordre = models.PositiveSmallIntegerField(default=0)
     masquee = models.BooleanField(default=False)

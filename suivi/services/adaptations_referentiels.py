@@ -73,7 +73,10 @@ def enregistrer_adaptation(*, utilisateur, ecole, annee, competence, libelle, vi
                 sous_domaine is not None and not any(s["id"] == sous_domaine and s["domaine_id"] == domaine
                                                       for s in classement["sous_domaines"])):
             raise ValidationError("La rubrique de destination n’est plus disponible.")
-        regle.domaine_destination_id, regle.sous_domaine_destination_id = destination
+        if sous_domaine is not None:
+            from suivi.models import SousDomaine
+            domaine = SousDomaine.objects.values_list("domaine_id", flat=True).get(pk=sous_domaine)
+        regle.domaine_destination_id, regle.sous_domaine_destination_id = domaine, sous_domaine
     if classe:
         from .heritage_sources import consigner_heritage, relever_heritage
 

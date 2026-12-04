@@ -11,6 +11,8 @@ statut = "disponible"
 +++
 
 Depuis la liste des compétences de la classe, choisir **Organiser les rubriques**.
+Pour changer le nom d’une rubrique, ouvrir **Autres actions** à droite puis **Renommer**.
+Pour rattacher une sous-rubrique et ses compétences à une autre rubrique, choisir **Déplacer vers une autre rubrique…** dans le même menu. Les observations sont conservées.
 Les rubriques vides et masquées apparaissent aussi dans ce mode.
 
 1. Cliquer sur **Ajouter une rubrique**, ou sur **Ajouter une sous-rubrique**

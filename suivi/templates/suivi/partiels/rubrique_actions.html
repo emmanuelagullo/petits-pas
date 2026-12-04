@@ -1,4 +1,4 @@
-{% if ouvert and mode_ordre %}
+{% if ouvert %}
 <form method="post" class="actions ordre-rubrique" data-form-ordre>
   {% csrf_token %}
   <input type="hidden" name="adoption_id" value="{{ adoption.pk }}">
@@ -9,13 +9,14 @@
   <input type="hidden" name="cible_id">
   <input type="hidden" name="apres">
   <span data-poignee draggable="true" hidden aria-hidden="true">⠿</span>
-  <button class="bouton discret" type="submit" name="action" value="monter" aria-label="Monter {{ rubrique.nom }}"{% if premier %} disabled{% endif %}>Monter</button>
-  <button class="bouton discret" type="submit" name="action" value="descendre" aria-label="Descendre {{ rubrique.nom }}"{% if dernier %} disabled{% endif %}>Descendre</button>
+  <button class="bouton discret" type="submit" name="action" value="monter" aria-label="Monter {{ rubrique.nom }}"{% if premier %} disabled{% endif %}><span aria-hidden="true">↑</span> Monter</button>
+  <button class="bouton discret" type="submit" name="action" value="descendre" aria-label="Descendre {{ rubrique.nom }}"{% if dernier %} disabled{% endif %}><span aria-hidden="true">↓</span> Descendre</button>
   <button type="submit" name="action" value="glisser" hidden></button>
 </form>
-{% elif ouvert %}
-<details class="menu-competence-catalogue">
+
+<details class="menu-competence-catalogue actions-tertiaires-competence">
   {% include "suivi/partiels/bouton_autres_actions.html" with libelle="Actions pour "|add:rubrique.nom only %}
+  <div class="encadre panneau-actions-rubrique">
   <details>{% include "suivi/partiels/bouton_depliant.html" with libelle="Renommer" only %}
   {% include "suivi/partiels/form_rubrique.html" %}
   </details>
@@ -26,5 +27,12 @@
   {% include "suivi/partiels/form_rubrique.html" with operation="visibilite" %}
   </details>
   {% endif %}
+  {% if parent and rubriques|length > 1 %}
+  <details>
+    {% include "suivi/partiels/bouton_depliant.html" with libelle="Déplacer vers une autre rubrique…" only %}
+    {% include "suivi/partiels/form_rubrique.html" with operation="rattachement" %}
+  </details>
+  {% endif %}
+  </div>
 </details>
 {% endif %}
