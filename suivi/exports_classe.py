@@ -23,12 +23,16 @@ from .referentiels import arbre_competences, observations_classe
 from .sauvegardes_medias import _nom_valide
 
 
+def export_classe_disponible(ecole_id):
+    permis = settings.EXPORT_CLASSES
+    return settings.MODE_LOCAL or permis == "*" or ecole_id in permis
+
+
 def autorise_export_classe(utilisateur, classe):
     if not classe or not utilisateur or not utilisateur.is_authenticated:
         return False
-    permis = settings.EXPORT_CLASSES
-    return bool((settings.MODE_LOCAL or permis == "*" or classe.ecole_id in permis)
-                and affectation_active(utilisateur, classe, [AffectationClasse.RESPONSABLE]))
+    return (export_classe_disponible(classe.ecole_id)
+            and affectation_active(utilisateur, classe, [AffectationClasse.RESPONSABLE]))
 
 
 def _ids(queryset):

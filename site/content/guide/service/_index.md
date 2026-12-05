@@ -14,11 +14,21 @@ La démonstration publique n’est pas le service de votre école.
 
 La personne chargée du service assure les sauvegardes et la restauration.
 La direction ne remplace pas la base partagée depuis son navigateur.
+{{< guide-selon "export-ecole" >}}
+
 Si le service l’autorise et si la version installée le propose, la direction
 peut [exporter une copie complète de l’école]({{< relref "/guide/service/exporter-ecole/" >}})
 pour l’ouvrir dans un mode local. Il n’y a pas de synchronisation.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "export-classe" >}}
+
 Le responsable peut aussi [extraire sa classe]({{< relref "/guide/eleves-classes/exporter-classe/" >}})
 si le service l’autorise séparément.
+
+{{< /guide-selon >}}
+
 Pour rejoindre le service depuis une copie locale, convenir du
 [transfert avec l'exploitant]({{< relref "/guide/service/importer-zip/" >}}).
 Pour organiser l’équipe ou créer les classes, suivre les fiches du Guide selon
@@ -30,7 +40,11 @@ Pour démarrer :
 - [Préparer l’école avec le premier compte de direction]({{< relref "/guide/service/preparer-ecole" >}}).
 - [Vos premiers pas après une invitation]({{< relref "/guide/service/premiers-pas" >}}).
 
+{{< guide-selon "courriel" >}}
+
 Le Guide en ligne suit les évolutions du projet. Votre courriel indique la
 version qui vous invite et donne les étapes essentielles pour cette version.
 Vérifiez aussi la version affichée dans l’application : les publications
 antérieures peuvent proposer des écrans différents.
+
+{{< /guide-selon >}}

@@ -5,7 +5,7 @@ fiche = true
 categorie = "equipe"
 publics = ["responsable", "associe", "contributeur", "direction"]
 intentions = ["invitation", "accepter", "créer compte", "rejoindre école", "compte existant", "mot de passe"]
-prerequis = "Vous disposez du lien reçu par courriel ou transmis par la direction ; il n’a pas expiré ni déjà servi."
+prerequis = "Vous avez reçu un lien de la direction. Il est toujours valable et n’a pas encore servi."
 depart = "Courriel d’invitation → lien Rejoindre l’école"
 statut = "disponible"
 +++

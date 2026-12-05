@@ -30,9 +30,13 @@ from .paquet_local import creer_sauvegarde, preparer_restauration
 from .sauvegardes_medias import _nom_valide
 
 
+def export_ecole_disponible(ecole):
+    permis = settings.EXPORT_ECOLES
+    return bool(not settings.MODE_LOCAL and ecole and (permis == "*" or ecole.pk in permis))
+
+
 def autorise_export(utilisateur, ecole):
-    return bool(not settings.MODE_LOCAL and ecole and (settings.EXPORT_ECOLES == "*" or ecole.pk in settings.EXPORT_ECOLES)
-                and est_direction(utilisateur, ecole))
+    return export_ecole_disponible(ecole) and est_direction(utilisateur, ecole)
 
 
 def racine():

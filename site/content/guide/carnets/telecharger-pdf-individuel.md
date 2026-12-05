@@ -6,9 +6,11 @@ categorie = "carnets"
 publics = ["responsable"]
 intentions = ["carnet", "PDF", "télécharger", "imprimer", "élève", "fichier"]
 prerequis = "Vous êtes responsable de la classe et avez relu le carnet de l’élève."
-depart = "Prévisualisation du carnet → Télécharger le PDF"
+depart = "Prévisualisation du carnet"
 statut = "disponible"
 +++
+
+{{< guide-selon "navigateur" >}}
 
 ## Dans le navigateur de cet appareil
 
@@ -17,9 +19,11 @@ La fenêtre du navigateur permet de choisir l’imprimante ou d’enregistrer un
 si cette option est proposée. Contrôlez la pagination ; elle peut différer du
 PDF généré par le programme ou le service de l’école.
 
-## Avec le service de l’école ou le programme téléchargé
+{{< /guide-selon >}}
 
-## Étapes
+{{< guide-selon "pdf-direct" >}}
+
+## Avec le service de l’école ou le programme téléchargé
 
 1. Vérifier le contenu, le nombre de colonnes, le regroupement et les éléments
    complémentaires dans l’aperçu.
@@ -30,7 +34,11 @@ Le bouton **Imprimer depuis le navigateur** constitue une autre sortie : il
 ouvre la fonction d’impression du navigateur au lieu de générer le PDF côté
 serveur.
 
+{{< /guide-selon >}}
+
 {{< capture-guide src="captures/carnet.png" alt="Aperçu du carnet de suivi d’un élève fictif" caption="Relisez le carnet d’un élève avant de l’enregistrer en PDF." >}}
+
+{{< guide-selon "pdf-direct" >}}
 
 ## Résultat attendu
 
@@ -38,6 +46,8 @@ Le téléchargement porte un nom de la forme `carnet-prenom-nom.pdf`. La
 génération reprend les images et la couverture choisies pour la classe (ou
 celles de l’école si la classe les conserve), les options visibles et les traces
 autorisées. L’application journalise la génération et le téléchargement.
+
+{{< /guide-selon >}}
 
 ## Limites et précautions
 

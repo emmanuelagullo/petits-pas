@@ -414,6 +414,28 @@ class SauvegardesLocalesAccesTests(TestCase):
             with self.settings(GUIDE_LOCAL=racine, GUIDE_URL=""):
                 self.assertNotContains(self.client.get(reverse("accueil")), "Guide pratique")
 
+    def test_profil_du_guide_suit_le_deploiement_et_les_exports_de_l_ecole(self):
+        from django.test import RequestFactory
+        from suivi.views_guide import profil_guide
+
+        request = RequestFactory().get("/")
+        request.user = self.utilisateur
+        request.session = {"ecole_id": self.ecole.pk}
+        with self.settings(MODE_LOCAL=True, MODE_PWA=True, ACCES_LOCAL_AUTONOME=True,
+                           EMAIL_DISPONIBLE=False, DOUBLE_FACTEUR_DISPONIBLE=False):
+            self.assertEqual(set(profil_guide(request).split()), {
+                "navigateur", "local", "secours", "collaboration", "export-classe",
+            })
+        with self.settings(MODE_LOCAL=False, MODE_PWA=False, ACCES_LOCAL_AUTONOME=False,
+                           EMAIL_DISPONIBLE=True, DOUBLE_FACTEUR_DISPONIBLE=True,
+                           GRIST_PARTAGE_SERVEUR=False, EXPORT_CLASSES={self.ecole.pk},
+                           EXPORT_ECOLES=set()):
+            self.assertEqual(set(profil_guide(request).split()), {
+                "service", "pdf-direct", "courriel", "second-facteur", "export-classe",
+            })
+        with self.settings(MODE_LOCAL=False, MODE_PWA=False, EXPORT_ECOLES="*"):
+            self.assertIn("export-ecole", profil_guide(request).split())
+
     @override_settings(MODE_LOCAL=True)
     def test_page_disponible_pour_la_direction_locale(self):
         self.assertContains(

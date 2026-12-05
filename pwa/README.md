@@ -477,6 +477,15 @@ sur le même hébergement et sont chargées à la lecture. Leur cache peut être
 effacé indépendamment des données de l’école. La suppression des données du
 site par le navigateur concerne l’ensemble du stockage du site.
 
+Le guide intégré filtre ses fiches, sa recherche et leurs renvois selon
+les fonctions du déploiement et les règles d’export de l’école courante.
+Pour une nouvelle fiche conditionnelle, renseignez son chemin dans
+`site/static/guide-conditions.json`. Pour adapter seulement une partie du
+texte, utilisez le shortcode `guide-selon`. Le site public conserve les
+différents parcours dans les mêmes sources. Vérifiez les libellés, les droits
+et les chemins dans l’application, puis lancez
+`python3 scripts/verifier-guide-pratique.py`.
+
 Pour un paquet installé, fournissez le même dossier via
 `CARNET_GUIDE_PAQUET` lors de la construction. Le paquet sert sa copie.
 Pour un service Django, `CARNET_GUIDE_URL` sélectionne une adresse déjà

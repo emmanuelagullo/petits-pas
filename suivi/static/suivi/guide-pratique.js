@@ -32,25 +32,86 @@
     const lien = new URL(page);
     lien.hash = fiche.hash;
     lien.searchParams.delete('fiche');
-    if (fiche.pathname !== accueil.pathname) {
+    if (cheminGuide(fiche) !== cheminGuide(accueil)) {
       lien.searchParams.set('fiche', fiche.pathname.slice(dossier.pathname.length));
     }
     return lien;
   }
 
+  const profil = new Set(guide.dataset.guideProfil.split(' '));
+
+  function correspond(condition) {
+    return condition.split(' ').every(nom => nom.startsWith('!')
+      ? !profil.has(nom.slice(1)) : profil.has(nom));
+  }
+
+  function cheminGuide(url) {
+    return decodeURIComponent(url.pathname.slice(dossier.pathname.length)).replace(/(?:^|\/)index\.html$/, '/');
+  }
+
+  function ficheGuide(url) {
+    return adresseInterne(url) && /(?:\/|\.html)$/.test(url.pathname);
+  }
+
+  function afficherRecherche() {
+    recherche.querySelector('a').href = lienGuide(accueil).href;
+    recherche.hidden = false;
+  }
+
   async function ouvrir() {
     const fiche = new URL(page.searchParams.get('fiche') || accueil.pathname, dossier);
-    if (!adresseInterne(fiche)) throw new Error();
+    if (!ficheGuide(fiche)) throw new Error();
+    const manifeste = await fetch(new URL('guide-conditions.json', dossier), {redirect: 'error'});
+    if (!manifeste.ok) throw new Error();
+    const {fiches, variantes} = await manifeste.json();
+    const disponible = url => {
+      const cible = cheminGuide(url);
+      return Object.entries(fiches).every(([chemin, condition]) =>
+        !cible.startsWith(chemin) || correspond(condition));
+    };
+    const variante = url => Object.entries(variantes[cheminGuide(url)] || {})
+      .find(([condition]) => correspond(condition))?.[1];
+
+    if (!disponible(fiche)) {
+      zone.replaceChildren();
+      afficherRecherche();
+      guide.querySelector('[data-guide-inapplicable]').hidden = false;
+      return;
+    }
     const réponse = await fetch(fiche, {redirect: 'error'});
     if (!réponse.ok) throw new Error();
     const doc = new DOMParser().parseFromString(await réponse.text(), 'text/html');
     const contenu = doc.querySelector('main article.prose') || doc.querySelector('main#contenu');
     const heading = contenu?.querySelector('h1');
     if (!heading) throw new Error();
-    titre.textContent = heading.textContent;
+
+    const surAccueil = cheminGuide(fiche) === cheminGuide(accueil);
+    titre.textContent = surAccueil ? 'Guide pratique de votre Petits Pas'
+      : variante(fiche)?.titre || heading.textContent;
     document.title = titre.textContent + ' · Petits Pas';
     heading.remove();
     contenu.querySelectorAll('script').forEach(script => script.remove());
+    contenu.querySelectorAll('[data-guide-selon]').forEach(bloc => {
+      if (!correspond(bloc.dataset.guideSelon)) bloc.remove();
+    });
+    for (const ancre of contenu.querySelectorAll('a[href]')) {
+      if (!contenu.contains(ancre) || ancre.getAttribute('href').startsWith('#')) continue;
+      const url = new URL(ancre.getAttribute('href'), fiche);
+      if (!ficheGuide(url)) continue;
+      const carte = ancre.closest('[data-guide-entry]');
+      if (!disponible(url)) {
+        const ligne = ancre.closest('li');
+        if (carte) carte.remove();
+        else if (ligne?.textContent.trim() === ancre.textContent.trim()) ligne.remove();
+        else ancre.replaceWith(...ancre.childNodes);
+      } else {
+        const adaptation = variante(url);
+        if (!adaptation || !carte) continue;
+        ancre.textContent = adaptation.titre;
+        carte.querySelector('h2 + p').textContent = adaptation.description;
+        carte.dataset.guideText = adaptation.recherche;
+      }
+    }
     for (const élément of contenu.querySelectorAll('[href], [src]')) {
       for (const attribut of ['href', 'src']) {
         const valeur = élément.getAttribute(attribut);
@@ -61,13 +122,11 @@
           ? lienGuide(url).href : url.href);
       }
     }
-    const surAccueil = fiche.pathname === accueil.pathname;
     if (surAccueil) {
       const champRecherche = contenu.querySelector('[data-guide-search]');
       if (champRecherche) contenu.prepend(champRecherche);
     } else {
-      recherche.querySelector('a').href = lienGuide(accueil).href;
-      recherche.hidden = false;
+      afficherRecherche();
     }
     zone.replaceChildren(...contenu.childNodes);
     const champ = zone.querySelector('[data-guide-query]');
@@ -97,6 +156,7 @@
 
   ouvrir().catch(() => {
     zone.replaceChildren();
+    if (page.searchParams.has('fiche')) afficherRecherche();
     guide.querySelector('[data-guide-indisponible]').hidden = false;
   });
 })();

@@ -5,7 +5,7 @@ fiche = true
 categorie = "observer"
 publics = ["responsable", "associe"]
 intentions = ["grille", "suivi", "imprimer", "PDF", "classe", "compétence"]
-prerequis = "Vous pouvez consulter le suivi de la classe. Le téléchargement PDF est réservé au responsable."
+prerequis = "Vous pouvez consulter le suivi de la classe. La préparation du document est réservée au responsable."
 depart = "Classe → Saisir pour toute la classe → Grille de suivi"
 statut = "disponible"
 +++
@@ -23,8 +23,7 @@ statut = "disponible"
    sans changer le résultat de l’édition.
    La recherche déplie les résultats sans modifier les cases cochées.
 4. Choisir **Appliquer les filtres**.
-5. Le responsable peut **Télécharger le PDF** ou, dans l’application navigateur,
-   **Préparer l’impression / PDF**. **Préparer une édition** reprend la sélection
+5. **Préparer une édition** reprend la sélection
    pour produire des carnets ou des cartes à découper.
 
 {{< capture-guide src="captures/guide/observer/grille-classe.png" alt="Grille fictive avec les élèves en lignes et les compétences en colonnes" caption="Chaque ligne correspond à un élève et chaque colonne à une compétence. Les symboles et les couleurs montrent les états à leur croisement." >}}
@@ -34,6 +33,18 @@ sous-rubrique. En mode compact, leur numéro renvoie au libellé complet.
 Sur un écran étroit, choisir **Une compétence à la fois** dans **Mise en page**.
 Le nom d’un élève ouvre son suivi lorsqu’il est accessible. **Retour à la
 grille** retrouve sa ligne et les filtres utilisés.
+{{< guide-selon "navigateur" >}}
+
+Le responsable peut utiliser **Préparer l’impression / PDF**.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "pdf-direct" >}}
+
+Le responsable peut utiliser **Télécharger le PDF**.
+
+{{< /guide-selon >}}
+
 Le PDF répartit les grandes grilles sur plusieurs tableaux, avec les élèves
 et les en-têtes répétés. La grille d’une compétence garde une colonne pour
 les notes de séance sur papier.

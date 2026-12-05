@@ -40,13 +40,29 @@ Après plusieurs essais manqués avec le même identifiant depuis la même adres
 par défaut) depuis cette adresse. Les autres identifiants ne sont pas touchés.
 
 1. Attendre la fin du blocage plutôt que réessayer au hasard.
+{{< guide-selon "courriel" >}}
+
 2. Si le mot de passe est oublié, demander une réinitialisation : voir
    [Réinitialiser son mot de passe]({{< relref "/guide/equipe/reinitialiser-mot-de-passe.md" >}}).
-3. Si l’installation n’envoie pas de courriels, la page invite à contacter la
-   direction de l’école.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "!courriel !secours" >}}
+
+Si le mot de passe est oublié, contactez la direction de l’école.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "secours" >}}
+
+Si vous avez oublié votre mot de passe, utilisez [votre clé de secours]({{< relref "/guide/local/retrouver-acces" >}}).
+
+{{< /guide-selon >}}
 
 Plusieurs personnes derrière une même adresse (par exemple un établissement)
 n’en sont pas affectées tant qu’elles utilisent des identifiants différents.
+
+{{< guide-selon "second-facteur" >}}
 
 ## Le code de vérification est refusé
 
@@ -64,6 +80,8 @@ Cela concerne les personnes qui ont configuré un
 5. Sans générateur ni code de secours, demander à la direction de réinitialiser
    le second facteur. Pour la direction elle-même, s’adresser à l’hébergeur.
 
+{{< /guide-selon >}}
+
 ## « Cette invitation n’est plus utilisable »
 
 Le lien a expiré, a été révoqué, a déjà servi ou ne contient pas le bon jeton.
@@ -76,6 +94,8 @@ s’applique et ne révèle pas l’adresse invitée. Demander une nouvelle invi
 Le compte doit porter la même adresse électronique que l’invitation. Utiliser
 ses propres identifiants ; si le mot de passe est oublié, le réinitialiser puis
 rouvrir le lien d’invitation encore valable.
+
+{{< guide-selon "courriel" >}}
 
 ## Courriel absent
 
@@ -90,3 +110,5 @@ existe ou non pour l’adresse, afin de ne pas fournir un annuaire de comptes.
 
 Voir [Réinitialiser son mot de passe]({{< relref "/guide/equipe/reinitialiser-mot-de-passe.md" >}})
 et [Créer ou rattacher son compte invité]({{< relref "/guide/equipe/accepter-invitation.md" >}}).
+
+{{< /guide-selon >}}

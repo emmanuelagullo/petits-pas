@@ -27,13 +27,24 @@ statut = "disponible"
    L’action de préparation est disponible dès qu’au moins un élève est retenu
    et que la période demandée est complète et valide.
 
+{{< guide-selon "pdf-direct" >}}
+
 - **Carnets · un PDF par élève dans un ZIP** crée une archive avec un fichier
   par élève sur le service ou le programme. Un numéro distingue les noms de
   fichiers identiques.
+
+{{< /guide-selon >}}
+
 - **Carnets · un seul document** réunit les carnets avec un saut de page par
-  élève. Dans l’application navigateur, utiliser **Imprimer / enregistrer en PDF**.
+  élève.
 - **Carnets · un par un** permet de préparer un seul fichier à la fois sans
   refaire la sélection. Utiliser ce choix si le lot de photos est trop lourd.
+
+{{< guide-selon "navigateur" >}}
+
+Pour le document préparé, utilisez **Imprimer / enregistrer en PDF**.
+
+{{< /guide-selon >}}
 
 {{< capture-guide src="captures/guide/carnets/preparer-classe.png" alt="Formulaire de préparation des carnets d’une classe fictive" caption="Sélectionnez les élèves et le résultat voulu avant de préparer l’édition." >}}
 

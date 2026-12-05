@@ -9,6 +9,11 @@ from django.urls import Resolver404, get_script_prefix, resolve, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_safe
 
+from .contexte_ecole import ecole_courante
+from .exports_classe import export_classe_disponible
+from .exports_ecole import export_ecole_disponible
+from .services import acces_local
+from .services.catalogues_externes import partage_grist_disponible
 from .views import acces_requis
 
 
@@ -57,6 +62,25 @@ def libelle_retour_guide(retour):
     return RETOURS_GUIDE.get(route.url_name, "Revenir à la page précédente")
 
 
+def profil_guide(request):
+    ecole = ecole_courante(request)
+    navigateur = getattr(settings, "MODE_PWA", False)
+    conditions = {
+        "navigateur": navigateur,
+        "programme": settings.MODE_LOCAL and not navigateur,
+        "local": settings.MODE_LOCAL,
+        "service": not settings.MODE_LOCAL,
+        "pdf-direct": not navigateur,
+        "courriel": settings.EMAIL_DISPONIBLE,
+        "second-facteur": settings.DOUBLE_FACTEUR_DISPONIBLE,
+        "secours": acces_local.disponible(),
+        "collaboration": partage_grist_disponible(),
+        "export-classe": export_classe_disponible(ecole.pk if ecole else None),
+        "export-ecole": export_ecole_disponible(ecole),
+    }
+    return " ".join(nom for nom, disponible in conditions.items() if disponible)
+
+
 @acces_requis
 @require_safe
 def guide_pratique(request):
@@ -70,6 +94,7 @@ def guide_pratique(request):
         retour = reverse("accueil")
     return render(request, "suivi/guide_pratique.html", {
         "adresse_guide": adresse,
+        "profil_guide": profil_guide(request),
         "styles_guide": urljoin(adresse, "../css/guide-pratique.css"),
         "retour_guide": retour,
         "libelle_retour_guide": libelle_retour_guide(retour),

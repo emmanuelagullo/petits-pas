@@ -41,8 +41,7 @@ Voir [Choisir les images et les phrases proposées]({{< relref "/guide/carnets/p
 ## Limites et refus
 
 - Responsable et enseignant associé peuvent prévisualiser le carnet.
-- Seul le responsable voit les actions **Télécharger le PDF** et **Imprimer
-  depuis le navigateur**.
+- Seul le responsable peut [produire le carnet final]({{< relref "/guide/carnets/telecharger-pdf-individuel" >}}).
 - Un contributeur n’accède pas au carnet complet.
 - Seules les traces et les bilans marqués comme visibles dans le carnet sont
   repris. Les éléments retirés en sont exclus, même s’ils restent conservés

@@ -20,6 +20,7 @@ trap 'rm -rf "$temporaire"' EXIT
 HUGO_RELATIVEURLS=true hugo --source site --baseURL / \
     --destination "$temporaire" --minify --panicOnWarning
 test -s "$temporaire/guide/index.html"
+test -s "$temporaire/guide-conditions.json"
 printf '%s\n' "${CI_COMMIT_SHA:-$(git rev-parse HEAD)}" > "$temporaire/commit-guide.txt"
 mkdir -p "$(dirname "$destination")"
 rm -rf "$destination"

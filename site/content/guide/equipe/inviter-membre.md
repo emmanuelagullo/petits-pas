@@ -19,11 +19,18 @@ statut = "disponible"
    n’apparaissent que s’il existe une classe de l’année en cours ou d’une année à
    venir.
 3. Sélectionner **Créer l’invitation**.
-4. Vérifier le message : il indique si le courriel a été envoyé, si son envoi
-   a échoué ou si cette installation fonctionne sans courriel. Il rappelle la
-   fonction préparée, le cas échéant.
-5. Si nécessaire, copier le lien affiché à cet instant et le transmettre par
-   un canal approprié.
+
+{{< guide-selon "courriel" >}}
+
+Vérifier si le courriel est parti. Si nécessaire, copiez le lien affiché et transmettez-le.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "!courriel" >}}
+
+Copiez le lien affiché et transmettez-le à la personne invitée.
+
+{{< /guide-selon >}}
 
 {{< capture-guide src="captures/roles/diane/invitations.png" alt="Invitations de l’équipe fictive, avec leurs états" caption="Invitations fictives en attente et révoquées, issues du scénario automatique." >}}
 
@@ -31,9 +38,13 @@ statut = "disponible"
 
 L’invitation apparaît dans le volet **Invitations en attente ou récentes** avec son état, son expiration et, le cas
 échéant, la fonction préparée. Elle est valable sept jours et son lien n’est
-utilisable qu’une fois. Lorsque l’envoi est configuré, le courriel explique comment
-créer un compte ou rattacher un compte existant, et présente les fonctions
-préparées avec leur classe, leur année et leurs dates.
+utilisable qu’une fois.
+
+{{< guide-selon "courriel" >}}
+
+Le courriel explique comment créer ou rattacher un compte, et présente les fonctions préparées.
+
+{{< /guide-selon >}}
 
 Le lien de secours complet n’est affiché qu’après la création puis retiré de la
 session ; la liste ne permet pas de le retrouver ultérieurement.
@@ -70,8 +81,6 @@ acceptée : rien d’autre n’est à faire.
 
 - Une personne déjà membre actif de l’école ne peut pas être invitée à nouveau.
 - Une seconde invitation valable pour la même adresse est refusée.
-- Un échec ou une désactivation du courriel n’annule pas l’invitation : le lien
-  affiché reste utilisable.
 - Une invitation expirée, révoquée ou acceptée ne peut pas être réutilisée ; il
   faut en créer une nouvelle si nécessaire.
 - Sans fonction préparée, l’invitation crée uniquement une appartenance : la
@@ -81,7 +90,11 @@ acceptée : rien d’autre n’est à faire.
 - La fonction ne se prépare qu’à la création de l’invitation. Pour une invitation
   déjà créée, annuler la fonction préparée, ou révoquer l’invitation et en créer
   une nouvelle.
-- Le courriel présente les fonctions à l’envoi ; des changements ultérieurs ne le
-  réécrivent pas. L’état au moment de l’acceptation fait foi.
+
+{{< guide-selon "courriel" >}}
+
+Si le courriel échoue, transmettez le lien affiché. Pour les fonctions préparées, l’état au moment de l’acceptation fait foi.
+
+{{< /guide-selon >}}
 
 Voir [Créer ou rattacher son compte invité]({{< relref "accepter-invitation.md" >}}).

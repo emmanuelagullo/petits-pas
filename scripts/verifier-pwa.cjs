@@ -290,6 +290,15 @@ json.dumps({'id': trace.pk, 'photo': trace.photo.name, 'commentaire': trace.comm
     await lienGuide.click();
     await frame.getByRole('link', {name: 'Quitter', exact: true}).waitFor();
     const contenuGuide = frame.locator("[data-contenu-guide]");
+    await frame.getByRole('heading', {name: 'Guide pratique de votre Petits Pas', exact: true}).waitFor();
+    await contenuGuide.getByRole('link', {name: 'Installer ou mettre à jour Petits Pas dans le navigateur', exact: true}).waitFor();
+    assert.equal(await contenuGuide.locator('[data-guide-entry] a[href*="second-facteur"]').count(), 0);
+    assert.equal(await contenuGuide.locator('[data-guide-entry] a[href*="installer-programme"]').count(), 0);
+    const adresseGuide = new URL(await frame.locator('[data-retour-guide]').evaluate(lien => lien.ownerDocument.URL));
+    adresseGuide.searchParams.set('fiche', 'guide/equipe/second-facteur/');
+    await page.evaluate(cible => { document.querySelector('#app').src = cible; }, adresseGuide.href);
+    await frame.getByText('Cette fiche ne correspond pas à votre Petits Pas.', {exact: true}).waitFor();
+    await frame.getByRole('link', {name: 'Retour à la recherche du guide', exact: true}).click();
     await contenuGuide.locator('[data-guide-query]').fill('renommer');
     await contenuGuide.getByRole('link', {name: 'Ajouter des élèves et renommer la classe'}).click();
     await frame.getByRole('heading', {name: 'Ajouter des élèves et renommer la classe', exact: true}).waitFor();

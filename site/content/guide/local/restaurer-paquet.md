@@ -23,21 +23,21 @@ Après vérification, poursuivez les saisies sur une seule copie. Dans une versi
 qui propose ce parcours, vous pouvez d’abord [ouvrir une copie du ZIP sans
 remplacer votre école]({{< relref "/guide/local/verifier-zip" >}}).
 
+{{< guide-selon "navigateur" >}}
+
 ### Dans le navigateur
 
 Choisissez le ZIP dans **Restaurer une sauvegarde**, cliquez sur **Vérifier la
 sauvegarde**, puis lisez les détails. **Annuler** conserve l’école actuelle ;
 **Confirmer la restauration** la remplace. Reconnectez-vous avec un compte importé.
 L’état de récupération peut être ancien et reste sur le même appareil : il ne
-remplace pas votre copie externe. Voir la [récupération navigateur]({{< relref "/guide/local/essayer-navigateur" >}}).
+remplace pas votre copie externe. Voir la [récupération navigateur]({{< relref "/guide/local/mettre-a-jour-navigateur" >}}).
+
+{{< /guide-selon >}}
+
+{{< guide-selon "programme" >}}
 
 ## Avec le programme : vérifier, confirmer, redémarrer
-
-Les étapes ci-dessous concernent le programme installé. L’[application dans le navigateur]({{< relref "/guide/local/essayer-navigateur.md" >}})
-utilise le même ZIP avec une confirmation et une reconnexion, sans ce redémarrage.
-La direction ne
-peut pas remplacer depuis son navigateur la base d’une installation hébergée
-partagée. Voir la [comparaison des façons de travailler]({{< relref "/guide/local/" >}}).
 
 1. Sélectionnez l’archive ZIP et cliquez sur **Vérifier la sauvegarde**.
    L’application présente sa date et le nombre de médias après vérification.
@@ -58,3 +58,5 @@ et la clé précédents : c’est un dossier, **pas** un ZIP. L’archive choisi
 la restauration reste distincte du paquet restauré ; conservez-en votre copie
 dans un lieu sûr. Le retour à une ancienne version du **programme** est une
 opération différente, décrite dans la [fiche d’installation]({{< relref "/guide/local/installer-programme.md" >}}).
+
+{{< /guide-selon >}}

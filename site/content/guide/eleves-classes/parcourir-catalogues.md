@@ -5,6 +5,7 @@ fiche = true
 categorie = "eleves-classes"
 publics = ["responsable", "direction"]
 intentions = ["catalogue", "référentiel", "parcourir", "piocher", "écarter", "actualiser", "nouveautés", "édition"]
+prerequis = "Vous gérez les compétences de la classe."
 depart = "Compétences → Catalogues et partage"
 statut = "disponible"
 +++
@@ -15,9 +16,29 @@ Dans **Compétences → Catalogues et partage**, le **Référentiel utilisé
 par la classe** est indiqué en haut de page. Pour consulter une autre
 provenance, ouvrez le groupe qui vous intéresse. Le **Catalogue Petits Pas** contient les référentiels fournis
 avec l’application. Selon votre classe, vous pouvez aussi retrouver les
-référentiels ajoutés par la classe, le **Catalogue de l’école**, ceux des
-**Autres classes** ou des référentiels reçus dans un espace de partage.
+référentiels ajoutés par la classe et le **Catalogue de l’école**.
 Un catalogue ajouté à partir d’un lien figure sous son propre nom.
+
+{{< guide-selon "local" >}}
+
+Dans **Autres classes dans ce Petits Pas**, retrouvez les référentiels des collègues
+qui travaillent sur cet appareil.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "service" >}}
+
+Dans **Autres classes de l’école**, retrouvez les référentiels des collègues
+qui travaillent avec le même service.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "collaboration" >}}
+
+Un **Espace de partage** peut aussi présenter les référentiels des collègues
+qui travaillent sur un autre appareil.
+
+{{< /guide-selon >}}
 
 {{< capture-guide src="captures/guide/classes/catalogues.png" alt="Catalogues et partage chez Les Mésanges, avec le catalogue Petits Pas ouvert" caption="Rémi ouvre le Catalogue Petits Pas pour parcourir un référentiel déjà disponible." >}}
 

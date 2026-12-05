@@ -11,18 +11,35 @@ indique où commencer, qui peut agir et ce que l’application doit produire.
 Il décrit l’interface disponible aujourd’hui ; lorsqu’une fonction n’est pas
 encore proposée, cela est signalé explicitement.
 
+{{< guide-selon "public" >}}
+
 [Découvrir Petits Pas, de l’observation au carnet]({{< relref "/presentation/" >}}).
+
+{{< /guide-selon >}}
 
 ## Selon votre façon de travailler
 
+{{< guide-selon "service" >}}
+
 - [Avec le service de votre école]({{< relref "/guide/service/" >}}) :
   invitation, connexion et accès à votre classe depuis plusieurs appareils.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "local" >}}
+
 - [Sur cet appareil]({{< relref "/guide/local/" >}}) : navigateur ou programme
   téléchargé, démarrage, sauvegardes, transfert et récupération.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "public" >}}
 
 Les gestes pédagogiques sont communs. Les fiches précisent les différences
 lorsqu’elles concernent l’impression, les mises à jour ou les sauvegardes.
 Pour choisir, commencer par [Démarrer]({{< relref "/demarrer/" >}}).
+
+{{< /guide-selon >}}
 
 ## Parcourir par intention
 
@@ -40,7 +57,7 @@ Pour choisir, commencer par [Démarrer]({{< relref "/demarrer/" >}}).
 - prévisualiser le carnet d’un élève ;
 - choisir les compétences et leur regroupement ;
 - générer un PDF individuel ;
-- préparer une archive de carnets pour toute une classe ;
+- préparer les carnets de toute une classe ;
 - définir les paramètres habituels de l’école.
 
 ### [Gérer les élèves et les classes](eleves-classes/)
@@ -93,9 +110,13 @@ périodes, les cumuls et les refus significatifs.
 - [**Direction**](roles/direction/) : classes, élèves, équipe et paramètres durables, sans accès
   pédagogique automatique.
 
+{{< guide-selon "public" >}}
+
 L’[inventaire des tâches et de leur disponibilité](inventaire/) constitue la
 référence éditoriale du guide. Il évite de documenter comme accessible une
 fonction qui n’existe encore que dans le modèle ou dans un service interne.
+
+{{< /guide-selon >}}
 
 ## Deux façons de commencer
 

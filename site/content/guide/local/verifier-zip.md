@@ -10,9 +10,13 @@ depart = "Vérifier un ZIP sans remplacer mon école, depuis l’accueil ou les 
 statut = "disponible"
 +++
 
+{{< guide-selon "public" >}}
+
 Ce parcours concerne **Sur cet appareil**, dans une version qui propose le bouton.
 Les anciennes publications, dont le programme 0.7, ne le proposent pas.
 Le service de l’école ne permet pas d’ouvrir ou de remplacer sa base de cette façon.
+
+{{< /guide-selon >}}
 
 ## Ouvrir pour vérifier
 
@@ -44,15 +48,24 @@ Pour conserver les modifications, la direction de l’école peut télécharger 
 ZIP depuis **Sauvegardes / transfert**. Gardez une copie hors de cet appareil :
 le téléchargement préparé ne prouve pas que le fichier a été conservé.
 
+{{< guide-selon "navigateur" >}}
+
 Dans le navigateur, la copie reste dans un stockage distinct ; une nouvelle
 ouverture de ZIP remplacera cette copie de vérification, après l’avertissement.
 Les trois espaces partagent le profil et le quota : effacer les données du site
 peut effacer toutes leurs données. La limite reste **256 Mio avant compression**.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "programme" >}}
+
 Avec le programme, chaque ouverture prépare un dossier indépendant, conservé
 après fermeture ; son chemin est indiqué dans les sauvegardes. Vous pouvez
 supprimer ce dossier quand le programme est fermé et que vous avez conservé
 ce que vous souhaitez garder. Ces copies contiennent des données privées et
 demandent la même protection que votre école habituelle.
+
+{{< /guide-selon >}}
 
 ## Remplacer ensuite l’école habituelle
 

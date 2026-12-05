@@ -1,0 +1,46 @@
+{
+  "fiches": {
+    "guide/local/": "local",
+    "guide/local/essayer-navigateur/": "public",
+    "guide/local/telecharger-programme/": "public",
+    "guide/local/verifier-appareil/": "public",
+    "guide/local/installer-programme/": "programme",
+    "guide/local/mettre-a-jour-navigateur/": "navigateur",
+    "guide/local/retrouver-acces/": "secours",
+    "guide/service/": "service",
+    "guide/service/exporter-ecole/": "export-ecole",
+    "guide/service/preparer-ecole/": "public",
+    "guide/demarrage-aide/": "public",
+    "guide/inventaire/": "public",
+    "guide/equipe/reinitialiser-mot-de-passe/": "courriel",
+    "guide/equipe/second-facteur/": "second-facteur",
+    "guide/equipe/second-facteur-ecole/": "second-facteur",
+    "guide/eleves-classes/exporter-classe/": "export-classe",
+    "demarrer/": "public",
+    "demonstration/": "public",
+    "presentation/": "public"
+  },
+  "variantes": {
+    "guide/carnets/telecharger-pdf-individuel/": {
+      "navigateur": {
+        "titre": "Imprimer ou enregistrer le carnet d’un élève en PDF",
+        "description": "Préparer l’impression du carnet ou l’enregistrer en PDF.",
+        "recherche": "carnet PDF imprimer enregistrer élève"
+      }
+    },
+    "guide/carnets/generer-carnets-classe/": {
+      "navigateur": {
+        "titre": "Préparer les carnets d’une classe",
+        "description": "Imprimer les carnets ensemble ou un par un, ou préparer des cartes à découper.",
+        "recherche": "carnets classe PDF imprimer enregistrer cartes élèves"
+      }
+    },
+    "referentiels/partage-entre-ecoles/": {
+      "!collaboration": {
+        "titre": "Consulter ou publier des référentiels avec Grist",
+        "description": "Ouvrir un catalogue reçu ou publier une édition.",
+        "recherche": "catalogue Grist référentiel lien nouveautés publier édition"
+      }
+    }
+  }
+}

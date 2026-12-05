@@ -29,10 +29,20 @@ que si vous pouvez déjà le télécharger. Une ancienne année peut conserver u
 2. Choisissez et répétez un nouveau mot de passe pour la copie locale.
 3. Lisez la confirmation et cliquez sur **Créer la copie de cette classe**.
 
+{{< guide-selon "service" >}}
+
 Sur un service, la préparation continue en arrière-plan. Revenez sur la page,
 puis téléchargez le ZIP lorsqu’il est prêt. Il reste disponible pendant
-24 heures. Sur votre appareil, le téléchargement suit directement la
+24 heures.
+
+{{< /guide-selon >}}
+
+{{< guide-selon "local" >}}
+
+Sur votre appareil, le téléchargement suit directement la
 préparation : gardez l’application ouverte.
+
+{{< /guide-selon >}}
 
 Le ZIP contient des données privées. Conservez-le sur un appareil protégé,
 et gardez le nouveau mot de passe séparément.
@@ -57,8 +67,12 @@ vers une nouvelle école du service, contacter l'exploitant : voir le
 Pour un transfert définitif, convenez avec l’équipe du moment où les saisies cessent dans l’ancien
 emplacement.
 
+{{< guide-selon "local" >}}
+
 Pour conserver l’école entière, utilisez les [sauvegardes locales]({{< relref "/guide/local/sauvegarder-paquet" >}}).
 La copie d’une classe ne renouvelle pas le rappel de sauvegarde de l’école.
+
+{{< /guide-selon >}}
 
 ## Suivi libre dans la copie
 

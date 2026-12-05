@@ -50,6 +50,13 @@ supprimées.
 - Une affectation terminée ou arrivée à sa date de fin ne conserve pas les
   droits, même si ses contributions restent attribuées.
 
+{{< guide-selon "service" >}}
+
+Si **Créer une copie de cette classe** est absent alors que votre affectation est
+active, demandez à la direction si le service autorise cet export pour l’école.
+
+{{< /guide-selon >}}
+
 Voir la [présentation des rôles]({{< relref "/roles/" >}}), les
 [situations illustrées]({{< relref "/roles/situations/" >}}) et la
 [matrice normative]({{< relref "/conception/documents/matrice-autorisations.org" >}}).

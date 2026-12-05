@@ -35,9 +35,7 @@ Ouvrir **Mise en page**.
 
 ## Résultat attendu
 
-L’aperçu est recalculé avec la combinaison choisie. Lorsqu’un responsable
-télécharge ensuite le PDF, le lien transmet exactement ces options à la
-génération.
+L’aperçu est recalculé avec la combinaison choisie. Ces choix s’appliquent lorsque le responsable [produit le carnet final]({{< relref "telecharger-pdf-individuel.md" >}}).
 
 ## Limites et conséquences
 

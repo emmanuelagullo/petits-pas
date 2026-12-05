@@ -5,10 +5,12 @@ fiche = true
 categorie = "local"
 publics = ["direction"]
 intentions = ["installer", "mettre à jour", "Windows", "Mac", "macOS", "Ubuntu", "revenir à une version"]
-prerequis = "Disposer d’un ordinateur Windows, d’un Mac à puce Apple ou d’un ordinateur Ubuntu, et d’une version de test adaptée à son système."
-depart = "Fichier d’installation téléchargé sur l’ordinateur"
+prerequis = "Vous disposez du fichier d’installation adapté à votre ordinateur."
+depart = "Outils de l’application → Version et installation"
 statut = "disponible"
 +++
+
+{{< guide-selon "public" >}}
 
 ## Sur Windows : installer et ouvrir
 
@@ -50,6 +52,8 @@ qui accompagne votre essai.
 Si la fenêtre reste bloquée sans message, indiquez ce que vous faisiez au
 moment du blocage.
 
+{{< /guide-selon >}}
+
 ## Sur Windows : mettre à jour ou retirer le programme
 
 [Téléchargez une sauvegarde de l’école]({{< relref "/guide/local/sauvegarder-paquet.md" >}})
@@ -81,6 +85,8 @@ une modification du format des données peut empêcher celle-ci de rouvrir
 l’école. Il n’existe pas encore de bouton de retour à la version précédente
 dans l’installateur graphique.
 
+{{< guide-selon "public" >}}
+
 ## Sur Mac : installer et ouvrir
 
 Le programme pour Mac est une **version d’essai** : il est construit automatiquement,
@@ -110,6 +116,8 @@ Si Petits Pas ne s’ouvre pas, une alerte indique où trouver le diagnostic : l
 Notez ce message et transmettez-le à la personne qui accompagne votre essai, sans
 joindre de données d’élèves.
 
+{{< /guide-selon >}}
+
 ## Sur Mac : mettre à jour ou retirer le programme
 
 [Téléchargez une sauvegarde de l’école]({{< relref "/guide/local/sauvegarder-paquet.md" >}})
@@ -125,17 +133,23 @@ de réinstaller une version plus ancienne.
 
 ## Sur Ubuntu
 
+{{< guide-selon "public" >}}
+
 Après avoir [téléchargé l’archive Linux]({{< relref "/guide/local/telecharger-programme.md" >}}),
 extrayez-la entièrement. Dans un terminal ouvert dans le dossier `PetitsPas`
 extrait, exécutez `bash installer-paquet-linux.sh`, puis ouvrez **Petits Pas**
 depuis le menu des applications. GTK, WebKit2 et les bibliothèques nécessaires
 aux PDF doivent être disponibles sur l’ordinateur.
 
+{{< /guide-selon >}}
+
 Pour mettre à jour, [sauvegardez l’école]({{< relref "/guide/local/sauvegarder-paquet.md" >}}),
 fermez l’application, extrayez la nouvelle archive et relancez son
 installateur. En cas d’échec du démarrage, le diagnostic apparaît dans une
 fenêtre si Zenity est disponible, ou dans le terminal. Les outils Linux de gestion des versions sont décrits dans la
 [documentation technique du dépôt](https://gitlab.inria.fr/petits-pas/petits-pas/-/blob/main/README.md).
+
+{{< guide-selon "public" >}}
 
 ## Avant tout usage réel
 
@@ -149,3 +163,5 @@ ordinateurs.
 Les versions intégrant Suivi libre permettent aussi de démarrer avec des catégories seules. Ce choix concerne l’école et sa première classe ; il est indépendant du programme utilisé.
 
 Voir [le suivi libre et ses règles]({{< relref "/guide/observer/ajouter-reussite" >}}).
+
+{{< /guide-selon >}}

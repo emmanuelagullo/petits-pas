@@ -6,14 +6,12 @@ fiche = true
 categorie = "eleves-classes"
 publics = ["responsable", "direction"]
 intentions = ["Grist", "invitation", "lien", "partage", "collaborer", "catalogue"]
-prerequis = "Vous gérez une classe. Pour collaborer, utilisez un espace de partage accessible en écriture."
+prerequis = "Vous gérez une classe."
 depart = "Compétences → Catalogues et partage"
 statut = "disponible"
 +++
 
-Pour un échange régulier, utilisez un espace de partage Grist. Il peut réunir
-des collègues d’une même école, même si chacun utilise Petits Pas sur son propre
-appareil, ou des collègues de plusieurs écoles. Pour un envoi ponctuel,
+Un catalogue Grist permet de retrouver des compétences partagées par des collègues. Pour un envoi ponctuel,
 [échangez un fichier ZIP]({{< relref "/referentiels/partage-zip" >}}).
 
 ## Utiliser un lien reçu {#utiliser-un-lien-recu}
@@ -22,18 +20,23 @@ Si vous avez reçu une invitation, l’espace ou le catalogue existe déjà.
 Ouvrez le lien là où vous utilisez habituellement Petits Pas et connectez-vous
 si l’application vous le demande.
 
+{{< guide-selon "collaboration" >}}
+
 - **Invitation à collaborer.** Choisissez votre classe si plusieurs sont
   proposées. Dans **Rejoindre un espace de partage**, vérifiez que
   **Partager le référentiel de cette classe dans cet espace** est coché et
   confirmez. Votre classe partage son référentiel et peut parcourir ceux
   des collègues.
+
+{{< /guide-selon >}}
+
 - **Invitation à suivre un catalogue.** Confirmez l’ajout au catalogue
   proposé. Vous pourrez parcourir les compétences et en ajouter au suivi
   de la classe. Votre référentiel reste dans Petits Pas.
 - **Adresse du document Grist.** Depuis **Compétences → Catalogues et
-  partage**, ouvrez **Rejoindre un espace de partage** pour contribuer,
-  ou **Ajouter un catalogue Grist** pour le consulter. Collez l’adresse dans le
-  formulaire correspondant.
+  partage**, ouvrez **Ajouter un catalogue Grist** et collez l’adresse.
+
+{{< guide-selon "collaboration" >}}
 
 {{< capture-guide src="captures/referentiels/partage-espace.png" compacte=true alt="Rubrique Rejoindre un espace de partage dans la classe fictive des Coccinelles" caption="Dans Les Coccinelles, Rémi peut relier sa classe à un espace et choisir de partager son référentiel." >}}
 
@@ -47,6 +50,8 @@ peut créer une compétence fictive différente, puis synchroniser. Après
 l’envoi des deux classes, relancez la synchronisation des deux côtés et
 cherchez la compétence de l’autre classe.
 
+{{< /guide-selon >}}
+
 Ouvrez son référentiel puis **Parcourir les compétences**. Une compétence
 reçue reste disponible à l’ajout. Avec **Ajouter cette compétence à la
 classe**, vous l’intégrez au suivi. Si une mise à jour diverge d’une
@@ -57,6 +62,8 @@ changer de référentiel de base, passez par les réglages du référentiel.
 
 Pour retrouver les référentiels reçus, choisir dans lesquels piocher ou
 régler les nouveautés, voir [Parcourir les catalogues de la classe]({{< relref "/guide/eleves-classes/parcourir-catalogues" >}}).
+
+{{< guide-selon "collaboration" >}}
 
 ## Créer un espace d’échange dans Grist {#creer-un-espace-grist}
 
@@ -90,6 +97,8 @@ ceux réglés dans Grist.
 Utilisez un document réservé aux compétences, rubriques, formulations
 génériques et illustrations pédagogiques que vous pouvez partager. Les
 élèves, leurs observations et leurs traces restent dans Petits Pas.
+
+{{< /guide-selon >}}
 
 ## Publier une édition dans Grist
 

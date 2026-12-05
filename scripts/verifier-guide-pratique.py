@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Vérifie la structure, les liens et les captures du guide pratique."""
 
+import json
 import re
 import sys
 import tomllib
@@ -113,10 +114,16 @@ def verifier_guide():
                 captures_guide_declarees.add(capture)
 
     erreurs = []
+    profils = json.loads((RACINE / "site/static/guide-conditions.json").read_text(encoding="utf-8"))
+    for chemin in profils["fiches"].keys() | profils["variantes"].keys():
+        if not chemin.endswith("/") or resoudre_contenu(CONTENU / "_index.md", "/" + chemin) is None:
+            erreurs.append(f"Guide intégré : chemin de fiche ou de rubrique invalide : {chemin}")
     captures_utilisees = set()
     fiches = []
-    for page in sorted([*GUIDE.rglob("*.md"), *GUIDE.rglob("*.org")]):
+    for page in sorted([*CONTENU.rglob("*.md"), *CONTENU.rglob("*.org")]):
         entete, corps = lire_entete(page)
+        if not page.is_relative_to(GUIDE) and not entete.get("fiche"):
+            continue
         verifier_liens(page, corps, erreurs)
         for appel in re.findall(r"{{<\s*capture-guide\s+([^>]+)>}}", corps):
             attributs = attributs_capture(appel)
