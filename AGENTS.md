@@ -103,6 +103,10 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   à ouvrir. Distinguer ce port de `CARNET_PORT` pour Django. Rappeler de
   garder l’adresse habituelle si la recette a déjà créé des données. Reprendre
   les commandes de « Construire et mettre à jour » dans `pwa/README.md`.
+  Pour le Guide pratique intégré, construire d’abord le guide du même commit
+  et passer `--guide` au constructeur PWA. Reprendre les commandes de
+  « Guide pratique livré avec l’application » dans `pwa/README.md`. La CI
+  Inria exécute cette recette automatiquement.
 - Quand une livraison touche la documentation, indiquer comment prévisualiser
   localement le support modifié après le `git am`. Pour le site et le Guide
   pratique, donner `sh scripts/visualiser-site.sh` et l’adresse de la page
@@ -279,6 +283,10 @@ essais serveur/bureau/PWA pertinents. Préserver les anciens ZIP et plafonds OPF
   accessible, et lorsqu'un parcours, un droit ou une limite change. Vérifier
   aussi l'inventaire, les fiches liées, les rôles et, si nécessaire, la page DSI.
   Ne pas présenter une fonction seulement envisagée comme déjà disponible.
+- À l’ouverture du Guide pratique intégré et au retour à sa recherche,
+  placer le focus sur « Je voudrais faire… » dès que le champ est disponible.
+  Conserver la saisie au retour, respecter les liens vers une rubrique et
+  laisser le focus en place si la personne l’a déjà déplacé.
 - Pour modifier le site, lire `site/README.md` : les quatre documents de
   conception publiés sont copiés depuis la racine par `scripts/preparer-site.sh` ;
   ne pas éditer leurs copies générées. Les captures de démonstration sont
