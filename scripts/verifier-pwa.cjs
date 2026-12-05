@@ -291,6 +291,9 @@ json.dumps({'id': trace.pk, 'photo': trace.photo.name, 'commentaire': trace.comm
     await frame.getByRole('link', {name: 'Quitter', exact: true}).waitFor();
     const contenuGuide = frame.locator("[data-contenu-guide]");
     await frame.getByRole('heading', {name: 'Guide pratique de votre Petits Pas', exact: true}).waitFor();
+    const champGuide = contenuGuide.locator('[data-guide-query]');
+    await champGuide.waitFor();
+    assert(await champGuide.evaluate(champ => champ.ownerDocument.activeElement === champ));
     await contenuGuide.getByRole('link', {name: 'Installer ou mettre à jour Petits Pas dans le navigateur', exact: true}).waitFor();
     assert.equal(await contenuGuide.locator('[data-guide-entry] a[href*="second-facteur"]').count(), 0);
     assert.equal(await contenuGuide.locator('[data-guide-entry] a[href*="installer-programme"]').count(), 0);
@@ -307,8 +310,9 @@ json.dumps({'id': trace.pk, 'photo': trace.photo.name, 'commentaire': trace.comm
     assert.equal(await repères.evaluate(bloc => getComputedStyle(bloc).display), 'grid');
     assert.equal(await contenuGuide.locator(".site-header, iframe").count(), 0);
     await frame.getByRole("link", {name: "Retour à la recherche du guide", exact: true}).click();
-    await contenuGuide.locator("[data-guide-query]").waitFor();
-    assert.equal(await contenuGuide.locator("[data-guide-query]").inputValue(), "renommer");
+    await champGuide.waitFor();
+    assert.equal(await champGuide.inputValue(), "renommer");
+    assert(await champGuide.evaluate(champ => champ.ownerDocument.activeElement === champ));
     await frame.getByRole('link', {name: /^Revenir à/}).click();
     await page.waitForFunction(url => document.querySelector('#app').contentWindow.location.href === url, origine);
     const aide = await context.newPage();

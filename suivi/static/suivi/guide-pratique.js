@@ -132,6 +132,7 @@
     const champ = zone.querySelector('[data-guide-query]');
     if (champ) {
       champ.value = page.searchParams.get('q') || '';
+      if (!page.hash && document.activeElement === document.body) champ.focus();
       champ.addEventListener('input', () => {
         if (champ.value) page.searchParams.set('q', champ.value);
         else page.searchParams.delete('q');
