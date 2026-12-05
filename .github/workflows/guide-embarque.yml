@@ -22,13 +22,14 @@ jobs:
           python -m playwright install --with-deps chromium
           bash scripts/generer-captures-site.sh
           python scripts/construire-ecole-fictive.py --destination site/static/essais/ecole-fictive.zip
-          python scripts/verifier-guide-pratique.py
       - name: Construire le guide avec le même Hugo que sur Inria
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
             -e CI_COMMIT_SHA="$GITHUB_SHA" -v "$PWD:/src" -w /src --entrypoint sh \
             registry.gitlab.com/pages/hugo/hugo_extended@sha256:ff07c15f0ff5876c7a737d07b906d48802e7fcd1bba02f648fae63fda57ddb56 \
             scripts/preparer-guide.sh
+      - name: Vérifier les fiches et leurs renvois
+        run: python scripts/verifier-guide-pratique.py
       - uses: actions/upload-artifact@v6
         with:
           name: guide-embarque
