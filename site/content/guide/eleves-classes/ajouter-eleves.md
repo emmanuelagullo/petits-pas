@@ -1,10 +1,10 @@
 +++
-title = "Ajouter de nouveaux élèves à une classe"
-description = "Coller une liste d’élèves et créer leur scolarité sans fusionner automatiquement les dossiers ressemblants."
+title = "Ajouter des élèves et renommer la classe"
+description = "Coller une liste d’élèves et créer leur scolarité sans fusionner automatiquement les dossiers ressemblants. Renommer la classe depuis Gérer les élèves."
 fiche = true
 categorie = "eleves-classes"
 publics = ["responsable", "direction"]
-intentions = ["élève", "ajouter", "importer", "liste", "classe", "niveau", "naissance"]
+intentions = ["élève", "ajouter", "importer", "liste", "classe", "niveau", "naissance", "renommer", "changer le nom", "nom de classe", "gérer les élèves"]
 prerequis = "Vous êtes responsable de cette classe, ou membre de la direction."
 depart = "Classe → Gérer les élèves, ou Gérer l’école → classe · ajouter des élèves"
 statut = "disponible"

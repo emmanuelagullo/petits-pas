@@ -143,7 +143,7 @@ L’adoption d’un référentiel comme base reste un choix de la classe dans se
 ## Échanger des compétences
 
 En bas de **Compétences**, **Préparer un export** permet de
-[partager le référentiel de la classe ou une sélection]({{< relref "/referentiels/partage-entre-ecoles" >}})
+[partager le référentiel de la classe ou une sélection]({{< relref "/referentiels/partage-zip" >}})
 dans un fichier ZIP. Le fichier contient les compétences et leur classement.
 Les noms des élèves et leurs observations restent dans l’école.
 

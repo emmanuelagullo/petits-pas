@@ -160,4 +160,4 @@ et peut l’accepter ou la refuser. La classe retrouve la réponse dans
 
 Pour publier le référentiel d’une classe, suivre les nouveautés d’un catalogue ou
 rejoindre l’espace de l’équipe, consulter
-[[{{< relref "/referentiels/partage-entre-ecoles" >}}][Partager des référentiels entre écoles]].
+[[{{< relref "/referentiels/partage-zip" >}}][Partager par ZIP]] ou [[{{< relref "/referentiels/partage-entre-ecoles" >}}][Partager avec Grist]].

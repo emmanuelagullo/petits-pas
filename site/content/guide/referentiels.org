@@ -35,7 +35,7 @@ ajouter un référentiel distinct dans *Catalogues et partage*.
 
 - [[{{< relref "/referentiels/partage-entre-ecoles" >}}#utiliser-un-lien-recu][Utiliser un lien reçu]] pour collaborer ou suivre un catalogue.
 - [[{{< relref "/referentiels/partage-entre-ecoles" >}}#creer-un-espace-grist][Créer un espace d’échange dans Grist]] pour l’équipe.
-- [[{{< relref "/referentiels/partage-entre-ecoles" >}}#echanger-un-fichier-zip][Échanger un fichier ZIP]].
+- [[{{< relref "/referentiels/partage-zip" >}}][Partager des compétences par ZIP]].
 
 * Préparer les propositions de l’école
 
