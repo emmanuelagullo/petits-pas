@@ -5,16 +5,14 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.http import FileResponse, Http404
 from django.shortcuts import render
-from django.urls import get_script_prefix, reverse
+from django.urls import Resolver404, get_script_prefix, resolve, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_safe
-from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from .views import acces_requis
 
 
 @require_safe
-@xframe_options_sameorigin
 def guide_local(request, chemin):
     if any(segment in {".", ".."} for segment in PurePosixPath(chemin).parts):
         raise Http404
@@ -37,6 +35,28 @@ def adresse_guide():
     return "", False
 
 
+RETOURS_GUIDE = {
+    "accueil": "Revenir à l’accueil de Petits Pas",
+    "classe_detail": "Revenir à la classe",
+    "collaborateurs_classe": "Revenir aux collaborateurs",
+    "catalogue_competences": "Revenir aux compétences",
+    "suivis_referentiels_classe": "Revenir à Catalogues et partage",
+    "choisir_competence": "Revenir à la saisie collective",
+    "saisie_competence": "Revenir à la saisie de la compétence",
+    "saisie_eleve": "Revenir au suivi de l’élève",
+    "importer_eleves": "Revenir à la gestion des élèves",
+    "sauvegardes_locales": "Revenir aux sauvegardes locales",
+}
+
+
+def libelle_retour_guide(retour):
+    try:
+        route = resolve("/" + urlsplit(retour).path.removeprefix(get_script_prefix()))
+    except Resolver404:
+        return "Revenir à la page précédente"
+    return RETOURS_GUIDE.get(route.url_name, "Revenir à la page précédente")
+
+
 @acces_requis
 @require_safe
 def guide_pratique(request):
@@ -51,4 +71,5 @@ def guide_pratique(request):
     return render(request, "suivi/guide_pratique.html", {
         "adresse_guide": adresse,
         "retour_guide": retour,
+        "libelle_retour_guide": libelle_retour_guide(retour),
     })

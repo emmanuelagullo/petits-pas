@@ -400,15 +400,14 @@ class SauvegardesLocalesAccesTests(TestCase):
                 entree = reverse("guide_pratique")
                 self.assertContains(self.client.get(accueil), f'href="{entree}?retour=')
                 page = self.client.get(entree, {"retour": accueil + "?toutes=1"})
-                self.assertContains(page, f'src="{url}"')
-                self.assertContains(page, 'href="/?toutes=1">Revenir à l’écran de départ')
+                self.assertContains(page, f'data-guide-integre="{url}"')
+                self.assertContains(page, 'href="/?toutes=1" data-retour-guide>Revenir à l’accueil de Petits Pas')
                 self.assertContains(page, "Quitter")
                 refus = self.client.get(entree, {"retour": "//example.org/"})
-                self.assertContains(refus, f'href="{accueil}">Revenir à l’écran de départ')
+                self.assertContains(refus, f'href="{accueil}" data-retour-guide>Revenir à l’accueil de Petits Pas')
                 guide = self.client.get(url)
                 try:
                     self.assertContains(guide, "Guide pratique")
-                    self.assertEqual(guide.headers["X-Frame-Options"], "SAMEORIGIN")
                 finally:
                     if guide.file_to_stream is not None:
                         guide.file_to_stream.close()

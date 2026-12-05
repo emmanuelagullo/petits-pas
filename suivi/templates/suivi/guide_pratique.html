@@ -1,9 +1,16 @@
 {% extends "suivi/base.html" %}
 {% block titre %}Guide pratique{% endblock %}
 {% block contenu %}
-<div class="actions guide-pratique-navigation">
-  <a class="bouton discret" href="{{ retour_guide }}">Revenir à l’écran de départ</a>
-  <a href="{{ adresse_guide }}" target="contenu-guide">Rechercher dans le guide</a>
+<div class="guide-pratique" data-guide-integre="{{ adresse_guide }}">
+  <a class="bouton discret" href="{{ retour_guide }}" data-retour-guide>{{ libelle_retour_guide }}</a>
+  <h1 id="titre-guide" tabindex="-1">Guide pratique</h1>
+  <div class="guide-pratique-navigation" data-recherche-guide hidden>
+    <a class="bouton discret" href="?retour={{ retour_guide|urlencode }}">Retour à la recherche du guide</a>
+  </div>
+  <article data-contenu-guide aria-labelledby="titre-guide">
+    <p role="status">Ouverture du guide…</p>
+  </article>
+  <p data-guide-indisponible hidden>Cette page du guide est indisponible. <a href="{{ adresse_guide }}">Ouvrir le Guide pratique</a></p>
+  <noscript><p><a href="{{ adresse_guide }}">Lire le Guide pratique</a></p></noscript>
 </div>
-<iframe class="guide-pratique-contenu" name="contenu-guide" title="Guide pratique" src="{{ adresse_guide }}"></iframe>
 {% endblock %}

@@ -64,6 +64,7 @@ def session_ecole(request):
     return {
         "ecole": ecole,
         "url_guide": adresse,
+        "guide_integre": integre,
         "role": "direction" if direction else ("enseignant" if ecole else None),
         "est_direction": direction,
         "propositions_referentiel_en_attente": SimpleLazyObject(lambda: PropositionReferentiel.objects.filter(

@@ -1564,9 +1564,20 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
 [data-statut-copie] { min-width: 0; overflow-wrap: anywhere; }
 [data-statut-copie]:empty { margin: 0; }
 
-.guide-pratique-contenu {
-  display: block;
-  width: 100%;
-  height: max(24rem, 72dvh);
-  border: 0;
+
+.guide-pratique-navigation { margin-block: 0 .75rem; }
+.guide-pratique .guide-search { margin-block: .75rem 1.5rem; }
+.guide-pratique .guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem;
 }
+.guide-pratique .guide-card {
+  padding: .75rem;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+}
+.guide-pratique .guide-card :is(h2, p) { margin-block: .25rem; }
+.guide-pratique .guide-capture { margin: 1rem auto; }
+.guide-pratique .guide-capture-compacte { max-width: 46rem; }
+.guide-pratique img { max-width: 100%; height: auto; }
