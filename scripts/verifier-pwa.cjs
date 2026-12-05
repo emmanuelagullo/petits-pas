@@ -709,8 +709,9 @@ with zipfile.ZipFile(sys.argv[1]) as original, zipfile.ZipFile(sys.argv[2],'w',z
   // Chromium peut avoir déjà lancé la vérification en arrière-plan.
   await boutonMaj.evaluate(button => { if (!button.disabled) button.click(); });
   await reopened.locator('#update-progress').waitFor({state: 'visible'});
-  await reopened.waitForFunction(() => document.querySelector('#update-progress').value === 1);
-  assert.equal(await reopened.locator('#update-progress').getAttribute('max'), String(config.assets.filter(asset => !asset.facultatif).length));
+  await reopened.waitForFunction(() => document.querySelector('#update-progress').value > 0);
+  const nombreRessources = config.assets.filter(asset => !asset.facultatif).length;
+  assert.equal(await reopened.locator('#update-progress').getAttribute('max'), String(nombreRessources));
   await Promise.race([
     published.downloadStarted,
     new Promise((_, reject) => {
@@ -720,7 +721,13 @@ with zipfile.ZipFile(sys.argv[1]) as original, zipfile.ZipFile(sys.argv[2],'w',z
   ]);
   published.failDownload();
   await reopened.getByRole('button', {name: 'Reprendre le téléchargement', exact: true}).waitFor();
-  assert.match(await reopened.locator('#update-status').innerText(), /interrompue.*1 ressources vérifiées/);
+  const messageInterruption = await reopened.locator('#update-status').innerText();
+  // Le guide embarqué ajoute des fichiers vérifiés avant application.zip.
+  const progressionInterrompue = messageInterruption.match(/interrompue \((\d+) ressources vérifiées sur (\d+)\)/);
+  assert(progressionInterrompue, messageInterruption);
+  assert.equal(Number(progressionInterrompue[2]), nombreRessources);
+  assert(Number(progressionInterrompue[1]) > 0 && Number(progressionInterrompue[1]) < nombreRessources,
+    messageInterruption);
   assert(await reopened.locator('#update').isHidden());
   assert.equal(await python(reopened, "from suivi.models import Ecole; Ecole.objects.get().nom"), 'École fictive PWA');
   await reopened.getByRole('button', {name: 'Reprendre le téléchargement', exact: true}).click();
