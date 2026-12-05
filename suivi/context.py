@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import SimpleLazyObject
 from comptes.models import AffectationClasse
@@ -52,6 +53,10 @@ def session_ecole(request):
     from .exports_ecole import autorise_export
     return {
         "ecole": ecole,
+        "url_guide": settings.GUIDE_URL.strip() if settings.GUIDE_URL is not None else (
+            reverse("guide_local", kwargs={"chemin": "guide/"})
+            if (settings.GUIDE_LOCAL / "guide/index.html").is_file() else ""
+        ),
         "role": "direction" if direction else ("enseignant" if ecole else None),
         "est_direction": direction,
         "propositions_referentiel_en_attente": SimpleLazyObject(lambda: PropositionReferentiel.objects.filter(

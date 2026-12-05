@@ -278,6 +278,37 @@ json.dumps({'id': trace.pk, 'photo': trace.photo.name, 'commentaire': trace.comm
   const photoResponse = await page.evaluate(async route => {const r=await fetch(route);return {status:r.status,type:r.headers.get('content-type'),bytes:(await r.arrayBuffer()).byteLength};}, `${base}app/media/trace/${media.id}/`);
   assert.equal(photoResponse.status, 200); assert.equal(photoResponse.type, 'image/jpeg'); assert(photoResponse.bytes > 20);
   pass('Upload multipart, normalisation JPEG et média autorisé local');
+  if (visibleConfig.guide) {
+    await frame.getByRole('link', {name: 'Guide pratique', exact: true}).waitFor();
+    assert.equal(await frame.getByRole('link', {name: 'Guide pratique', exact: true}).getAttribute('href'),
+      base + 'aide-petits-pas/guide/');
+    const image = visibleConfig.assets.find(asset => asset.facultatif && asset.url.includes('/captures/'));
+    assert(image, 'Capture facultative du guide absente');
+    assert(!network.includes(base + image.url.slice(1)), 'Capture téléchargée à l’installation');
+    const aide = await context.newPage();
+    await context.setOffline(true);
+    await aide.goto(url + 'aide-petits-pas/guide/');
+    const recherche = aide.locator('[data-guide-query]');
+    await recherche.fill('renommer');
+    await aide.getByRole('link', {name: 'Ajouter des élèves et renommer la classe'}).click();
+    await aide.getByRole('heading', {name: 'Renommer la classe', exact: true}).waitFor();
+    await context.setOffline(false);
+    const imageUrl = url + image.url.slice(1);
+    const télécharger = () => aide.evaluate(async cible => (await fetch(cible)).status, imageUrl);
+    assert.equal(await télécharger(), 200);
+    await context.setOffline(true);
+    assert.equal(await télécharger(), 200);
+    assert(await aide.evaluate(async préfixe => {
+      const cachesGuide = (await caches.keys()).filter(nom => nom.startsWith(préfixe) && nom.endsWith('/guide'));
+      return cachesGuide.length > 0 && (await Promise.all(cachesGuide.map(nom => caches.delete(nom)))).every(Boolean);
+    }, 'petits-pas-pwa-' + base));
+    assert.equal(await télécharger(), 404);
+    assert.equal(await python(page, "from suivi.models import Trace; Trace.objects.get().photo.name"), media.photo);
+    assert.equal(await page.evaluate(async cible => (await fetch(cible)).status, base + 'app/media/trace/' + media.id + '/'), 200);
+    await aide.close();
+    await context.setOffline(false);
+    pass('Guide et recherche hors ligne, captures à la demande et cache supprimable sans perdre la photo');
+  }
   const pureRead = await page.evaluate(async route => window.pwaTest({kind:'http',
     request:{url:location.origin+route,method:'GET',headers:[],body:''}}), `${base}app/media/trace/${media.id}/`);
   assert.equal(pureRead.result.status, 200);
@@ -654,7 +685,7 @@ with zipfile.ZipFile(sys.argv[1]) as original, zipfile.ZipFile(sys.argv[2],'w',z
   await boutonMaj.evaluate(button => { if (!button.disabled) button.click(); });
   await reopened.locator('#update-progress').waitFor({state: 'visible'});
   await reopened.waitForFunction(() => document.querySelector('#update-progress').value === 1);
-  assert.equal(await reopened.locator('#update-progress').getAttribute('max'), String(config.assets.length));
+  assert.equal(await reopened.locator('#update-progress').getAttribute('max'), String(config.assets.filter(asset => !asset.facultatif).length));
   await Promise.race([
     published.downloadStarted,
     new Promise((_, reject) => {
@@ -698,6 +729,13 @@ with zipfile.ZipFile(sys.argv[1]) as original, zipfile.ZipFile(sys.argv[2],'w',z
   }));
   assert.equal(preserved, previousVersion);
   assert.equal(await python(reopened, "from django.db import connection; connection.cursor().execute('SELECT preuve FROM pwa_test_upgrade').fetchone()[0]"), 'migration fictive');
+  if (config.guide) {
+    await context.setOffline(true);
+    const réponse = await reopened.evaluate(async () =>
+      (await fetch('./aide-petits-pas/guide/')).status);
+    assert.equal(réponse, 200);
+    await context.setOffline(false);
+  }
   pass('Mise à jour explicite, ancien runtime arrêté, migration SQL appliquée, école conservée et checkpoint pré-version retenu');
   await python(reopened, "from django.db import connection; connection.cursor().execute(\"INSERT INTO django_migrations(app,name,applied) VALUES ('suivi','9999_inconnue','2026-10-02')\")");
   await assert.rejects(boot(reopened, url));

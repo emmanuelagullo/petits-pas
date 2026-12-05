@@ -177,6 +177,9 @@ TIME_ZONE = "Europe/Paris"
 USE_I18N = True
 USE_TZ = True
 
+GUIDE_URL = os.environ.get("CARNET_GUIDE_URL")
+GUIDE_LOCAL = BASE_DIR / "guide-petits-pas"
+
 STATIC_URL = os.environ.get("CARNET_STATIC_URL", "static/")
 STATIC_ROOT = Path(os.environ.get("CARNET_STATIC_ROOT", BASE_DIR / "staticfiles"))
 STATICFILES_DIRS = [BASE_DIR / "referentiel" / "static"]

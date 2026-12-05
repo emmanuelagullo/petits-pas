@@ -29,7 +29,7 @@ RESPONSE_BODY = b""
 PENDING_RESPONSE = None
 
 
-def initialize(origin, version, base="/", essai=False, apercu=False):
+def initialize(origin, version, base="/", essai=False, apercu=False, guide=False):
     global APPLICATION, SCRIPT_NAME
     SCRIPT_NAME = base.rstrip("/") + "/app"
     DATA.mkdir(exist_ok=True)
@@ -42,6 +42,7 @@ def initialize(origin, version, base="/", essai=False, apercu=False):
         # néanmoins exclusifs : worker unique et file JS sans réentrance.
         "DJANGO_ALLOW_ASYNC_UNSAFE": "true",
         "PWA_BASE_PATH": base,
+        "CARNET_GUIDE_URL": base + "aide-petits-pas/guide/" if guide else "",
         "DJANGO_SETTINGS_MODULE": "pwa.settings", "CARNET_DEBUG": "0",
         "CARNET_MODE_LOCAL": "oui", "CARNET_ACCES_LOCAL_AUTONOME": "oui", "CARNET_ESPACE_ESSAI": "oui" if essai else "non", "CARNET_EMAIL_DESACTIVE": "oui",
         "CARNET_ESPACE_APERCU": "oui" if apercu else "non",

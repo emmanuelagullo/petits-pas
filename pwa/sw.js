@@ -3,6 +3,7 @@ const assetURL = path => BASE + path.replace(/^\//, '');
 const CACHE_PREFIX = 'petits-pas-pwa-' + BASE;
 const VERSION = '__BUILD__';
 const CACHE = CACHE_PREFIX + VERSION;
+const CACHE_GUIDE = CACHE + '/guide';
 
 async function matchesAsset(response, asset) {
   if (!response?.ok) return false;
@@ -22,6 +23,7 @@ async function installVersion() {
     // Le préfixe comprend la portée. Le suffixe ne doit pas être un sous-chemin.
     name.startsWith(CACHE_PREFIX) && !name.slice(CACHE_PREFIX.length).includes('/') && name !== CACHE
   );
+  const requis = config.assets.filter(asset => !asset.facultatif);
   let checked = 0;
   const progress = async () => {
     try {
@@ -29,7 +31,7 @@ async function installVersion() {
       const windows = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
       for (const client of windows) {
         if ([BASE, BASE + 'index.html'].includes(new URL(client.url).pathname)) {
-          client.postMessage({kind: 'update-progress', checked, total: config.assets.length});
+          client.postMessage({kind: 'update-progress', checked, total: requis.length});
         }
       }
     } catch {
@@ -37,7 +39,7 @@ async function installVersion() {
     }
   };
   await progress();
-  for (const asset of config.assets) {
+  for (const asset of requis) {
     const url = assetURL(asset.url);
     const partial = await cache.match(url);
     if (!await matchesAsset(partial, asset)) {
@@ -66,7 +68,17 @@ self.addEventListener('install', event => event.waitUntil(installVersion().catch
   console.error('Installation de Petits Pas interrompue', error);
   throw error;
 })));
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  await self.clients.claim();
+  try {
+    const anciensGuides = (await caches.keys()).filter(nom =>
+      nom.startsWith(CACHE_PREFIX) && nom !== CACHE_GUIDE
+      && /^pwa\.[a-f0-9]{16}\/guide$/.test(nom.slice(CACHE_PREFIX.length)));
+    await Promise.all(anciensGuides.map(nom => caches.delete(nom)));
+  } catch {
+    // Les images d’une ancienne édition ne doivent pas empêcher l’activation.
+  }
+})()));
 async function local(request) {
   const clients = await self.clients.matchAll({type: 'window', includeUncontrolled: false});
   const owners = clients.filter(client => {
@@ -188,6 +200,33 @@ async function hasRuntime(client) {
     client.postMessage({kind: 'owner'}, [channel.port2]);
   });
 }
+let ressourcesGuide;
+
+async function ressourceGuide(request, pathname, cache) {
+  ressourcesGuide ??= (async () => {
+    const manifeste = await cache.match(assetURL('/config.json'));
+    const config = await manifeste?.json();
+    return new Map((config?.assets || []).filter(asset => asset.facultatif)
+      .map(asset => [assetURL(asset.url), asset]));
+  })();
+  const asset = (await ressourcesGuide).get(pathname);
+  if (!asset) return null;
+  try {
+    const deja = await caches.match(pathname, {cacheName: CACHE_GUIDE});
+    if (deja) return deja;
+    const réponse = await fetch(request, {cache: 'no-store'});
+    if (await matchesAsset(réponse, asset)) {
+      // Un quota saturé ne doit pas empêcher de lire l’image en ligne.
+      try {
+        const cacheGuide = await caches.open(CACHE_GUIDE);
+        await cacheGuide.put(pathname, réponse.clone());
+      } catch {}
+      return réponse;
+    }
+  } catch {}
+  return null;
+}
+
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
@@ -196,8 +235,13 @@ self.addEventListener('fetch', event => {
   } else {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const response = await cache.match(url.pathname === BASE ? BASE + 'index.html' : url.pathname);
-      return response || new Response('Ressource absente de Petits Pas hors ligne.', {status: 404});
+      const guide = url.pathname.startsWith(BASE + 'aide-petits-pas/');
+      const chemin = url.pathname === BASE || (guide && url.pathname.endsWith('/'))
+        ? url.pathname + 'index.html' : url.pathname;
+      const response = await cache.match(chemin);
+      const àLaDemande = !response && guide && event.request.method === 'GET'
+        ? await ressourceGuide(event.request, chemin, cache) : null;
+      return response || àLaDemande || new Response('Ressource absente de Petits Pas hors ligne.', {status: 404});
     })());
   }
 });

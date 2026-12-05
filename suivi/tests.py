@@ -389,6 +389,23 @@ class SauvegardesLocalesAccesTests(TestCase):
             with self.settings(ESPACE_ESSAI=True):
                 self.assertNotContains(self.client.get(accueil), bouton)
 
+    def test_guide_local_servi_et_desactivable_au_deploiement(self):
+        with TemporaryDirectory() as dossier:
+            racine = Path(dossier)
+            (racine / "guide").mkdir()
+            (racine / "guide/index.html").write_text("<h1>Guide pratique</h1>")
+            url = reverse("guide_local", kwargs={"chemin": "guide/"})
+            with self.settings(GUIDE_LOCAL=racine, GUIDE_URL=None):
+                self.assertContains(self.client.get(reverse("accueil")), f'href="{url}"')
+                guide = self.client.get(url)
+                try:
+                    self.assertContains(guide, "Guide pratique")
+                finally:
+                    if guide.file_to_stream is not None:
+                        guide.file_to_stream.close()
+            with self.settings(GUIDE_LOCAL=racine, GUIDE_URL=""):
+                self.assertNotContains(self.client.get(reverse("accueil")), "Guide pratique")
+
     @override_settings(MODE_LOCAL=True)
     def test_page_disponible_pour_la_direction_locale(self):
         self.assertContains(

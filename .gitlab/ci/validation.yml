@@ -412,12 +412,30 @@ pages:
 
 # Essais automatiques, exécutés en parallèle des autres vérifications.
 # L'artefact final désactive impérativement le protocole Python des tests.
+guide-version:
+  extends: .hugo
+  before_script: []
+  stage: construction
+  rules:
+    - if: '$CI_COMMIT_TAG || $CARNET_CONSTRUIRE_GUIDE == "oui"'
+  needs:
+    - job: captures-demonstration
+      artifacts: true
+  script:
+    - sh scripts/preparer-guide.sh
+  artifacts:
+    paths:
+      - dist/guide-petits-pas/
+
 pwa-prototype:
   interruptible: true
   # Trixie fournit Node >= 20, requis par Playwright 1.62.
   image: python:3.12-slim-trixie
   stage: construction
-  needs: []
+  needs:
+    - job: guide-version
+      artifacts: true
+      optional: true
   rules:
     - when: on_success
   allow_failure: false
@@ -439,7 +457,10 @@ pwa-prototype:
   script:
     - python3 -m unittest discover -s scripts -p test_construire_pwa.py
     - python3 -m unittest discover -s scripts -p test_ecole_fictive.py
-    - python3 scripts/construire-pwa.py --test --runtime .cache/pwa/runtime-314.0.7
+    - |
+      set --
+      if [ -f dist/guide-petits-pas/commit-guide.txt ]; then set -- --guide dist/guide-petits-pas; fi
+      python3 scripts/construire-pwa.py --test --runtime .cache/pwa/runtime-314.0.7 "$@"
     - node scripts/verifier-socle-pyodide.mjs
     - node --test scripts/test_transport_pwa.cjs scripts/test_classement_competence.cjs
     - python3 -m unittest discover -s scripts -p test_transferts_pwa.py
@@ -451,7 +472,10 @@ pwa-prototype:
     - python3 -m unittest discover -s scripts -p test_essai_local.py
     - python3 -m unittest discover -s scripts -p test_apercu_local.py
     - python3 -m unittest discover -s scripts -p test_publication_pwa.py
-    - python3 scripts/construire-pwa.py --runtime .cache/pwa/runtime-314.0.7 --wheels dist/pwa/wheels
+    - |
+      set --
+      if [ -f dist/guide-petits-pas/commit-guide.txt ]; then set -- --guide dist/guide-petits-pas; fi
+      python3 scripts/construire-pwa.py --runtime .cache/pwa/runtime-314.0.7 --wheels dist/pwa/wheels "$@"
     - node scripts/verifier-distribution-pwa.cjs
     - cp dist/pwa/config.json dist/pwa-config.json
     - python3 scripts/manifeste-publication.py --mode navigateur --target navigateur --destination dist/publication-pwa-candidat.json dist/pwa-config.json resultats-pwa.json resultats-pwa-sous-chemin.json dist/resultats-distribution-pwa.json

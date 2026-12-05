@@ -85,6 +85,7 @@ def main():
     parser.add_argument("--sortie", type=Path, default=ROOT / "dist/pwa")
     parser.add_argument("--runtime", type=Path, help="Cache Pyodide déjà téléchargé")
     parser.add_argument("--wheels", type=Path, help="Cache des wheels Python")
+    parser.add_argument("--guide", type=Path, help="Guide portable préparé pour ce commit")
     parser.add_argument("--test", action="store_true", help="Activer le protocole d'injection pour les tests fictifs")
     args = parser.parse_args()
     output = args.sortie.resolve()
@@ -92,6 +93,20 @@ def main():
         parser.error("La sortie ne doit pas contenir le dépôt")
     output.mkdir(parents=True, exist_ok=True)
     (output / "resultats-tests.json").unlink(missing_ok=True)
+    source = identity()
+    guide = output / "aide-petits-pas"
+    if args.guide:
+        dossier_guide = args.guide.resolve()
+        if dossier_guide.is_relative_to(guide) or output.is_relative_to(dossier_guide):
+            parser.error("Le guide source doit être extérieur au répertoire qu’il remplace.")
+        if ((dossier_guide / "commit-guide.txt").read_text().strip() != source["commit"]
+                or not (dossier_guide / "guide/index.html").is_file()):
+            parser.error("Le guide préparé ne correspond pas à ce commit.")
+    if guide.exists():
+        shutil.rmtree(guide)
+    if args.guide:
+        shutil.copytree(dossier_guide, guide)
+
     runtime = output / "runtime"
     runtime.mkdir(exist_ok=True)
     # Éventuels fragments laissés par un arrêt brutal du constructeur.
@@ -156,12 +171,12 @@ def main():
     for folder in [ROOT / "referentiel/static", ROOT / "suivi/static"]:
         shutil.copytree(folder, output / "static", dirs_exist_ok=True)
     copier_ressources(output / "socle")
-    source = identity()
     notes = release_notes(source['tag'])
     (output / "notes-version.md").write_bytes(notes.encode("utf-8"))
     (output / "nouveautes.html").write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nouveautés de Petits Pas</title><style>body{font:1rem system-ui;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#234}pre{white-space:pre-wrap;font:inherit;line-height:1.6}</style><h1>Nouveautés de Petits Pas</h1><p>Version ' + html.escape(source['application_version']) + '</p><pre>' + html.escape(notes) + '</pre></html>', encoding='utf-8')
     build = hashlib.sha256()
     build.update(json.dumps(source, sort_keys=True).encode())
+    build.update((ROOT / "pwa/sw.js").read_bytes())
     # Une version de test ne doit jamais partager le cache de la distribution.
     build.update(b"test=1" if args.test else b"test=0")
     for path in sorted(output.rglob("*")):
@@ -173,8 +188,15 @@ def main():
     assets = [{"url": "/" + path.relative_to(output).as_posix(),
                "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
               for path in sorted(output.rglob("*")) if path.is_file() and path.name != "config.json"]
+    # Le guide et sa recherche sont disponibles au premier usage hors ligne.
+    # Les images et documents téléchargeables sont vérifiés à la demande.
+    for asset in assets:
+        if (asset["url"].startswith("/aide-petits-pas/")
+                and Path(asset["url"]).suffix not in {".html", ".js", ".css", ".json"}):
+            asset["facultatif"] = True
     config = {**source, "version": version, "pyodide": PYODIDE, "testMode": args.test,
               "python": lock["info"]["python"],
+              "guide": bool(args.guide),
               "runtime_packages": {name: lock["packages"][name]["version"] for name in sorted(selected)},
               "wheels": sorted(path.name for path in wheels.glob("*.whl")), "assets": assets}
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")

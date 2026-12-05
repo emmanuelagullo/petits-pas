@@ -99,7 +99,7 @@ async function process(message) {
       catch (error) {await endTransfers(context); throw error;}
     }
     progress('Ouverture de l’école et vérification de la base…');
-    call('initialize', location.origin, config.application_version || config.version, BASE, ESSAI, APERCU);
+    call('initialize', location.origin, config.application_version || config.version, BASE, ESSAI, APERCU, Boolean(config.guide));
     progress('Enregistrement de l’état initial…');
     const durability = await persist('', renewed, true);
     initialized = true;

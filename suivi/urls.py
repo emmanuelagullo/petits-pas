@@ -3,12 +3,14 @@ from django.urls import path, reverse_lazy
 
 from pwa import partage_grist, referentiel_equipe
 
-from . import views_catalogue, views_rubriques, views_suivi_libre
+from . import views_guide, views_catalogue, views_rubriques, views_suivi_libre
 from . import views_licences
 from . import views_paquets_referentiels, views_propositions_referentiels, views_catalogues_referentiels
 from . import views, views_double_facteur_ecole, views_presentation, views_referentiels, views_ajouts_referentiels, views_correspondances_referentiels, views_exports, views_exports_classe
 
 urlpatterns = [
+    path("aide-petits-pas/", views_guide.guide_local, {"chemin": ""}),
+    path("aide-petits-pas/<path:chemin>", views_guide.guide_local, name="guide_local"),
     path("affichage/licences/", views_licences.affichage_licences, name="affichage_licences"),
     path("gestion/referentiels/politique-licence/", views_licences.politique_licence, name="politique_licence_ecole"),
     path("classe/<int:classe_pk>/referentiel/politique-licence/", views_licences.politique_licence, name="politique_licence_classe"),

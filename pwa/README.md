@@ -454,3 +454,31 @@ sont copiés depuis le wheel installé, puis inclus dans les empreintes du bundl
 Les noms historiques de stockage, anciens manifestes et formats publics restent
 compatibles. Les Workers, coques, mises à jour, transferts et confirmations métier
 restent dans Petits Pas. La publication et la recette de production ne changent pas.
+
+## Guide pratique livré avec l’application
+
+Le guide se construit séparément. Préparez les captures si le guide ou ses
+illustrations en ont besoin, puis construisez le guide depuis le même commit
+que l’application.
+
+```sh
+bash scripts/generer-captures-site.sh --guix
+sh scripts/preparer-guide.sh
+python3 scripts/construire-pwa.py --runtime .cache/pwa/runtime-314.0.7 \
+  --guide dist/guide-petits-pas --sortie dist/pwa-recette-314.0.7
+python3 -m http.server --bind 127.0.0.1 --directory dist/pwa-recette-314.0.7 "${CARNET_PORT_PWA:-8006}"
+```
+
+Repassez le même dossier `--guide` pour reconstruire les fichiers de la PWA
+sur ce commit. Sans cette option, le lien est absent. La CI Inria joint le
+guide sur tag, ou sur demande via `CARNET_CONSTRUIRE_GUIDE=oui`. Les fiches
+et leur recherche sont installées avec l’application. Les captures restent
+sur le même hébergement et sont chargées à la lecture. Leur cache peut être
+effacé indépendamment des données de l’école. La suppression des données du
+site par le navigateur concerne l’ensemble du stockage du site.
+
+Pour un paquet installé, fournissez le même dossier via
+`CARNET_GUIDE_PAQUET` lors de la construction. Le paquet sert sa copie.
+Pour un service Django, `CARNET_GUIDE_URL` sélectionne une adresse déjà
+publiée. Une valeur vide masque le lien, même si un guide local est présent.
+Render peut donc ouvrir un guide hébergé séparément sans le construire.
