@@ -470,9 +470,12 @@ python3 -m http.server --bind 127.0.0.1 --directory dist/pwa-recette-314.0.7 "${
 ```
 
 Repassez le même dossier `--guide` pour reconstruire les fichiers de la PWA
-sur ce commit. Sans cette option, le lien est absent. La CI Inria joint le
-guide sur tag, ou sur demande via `CARNET_CONSTRUIRE_GUIDE=oui`. Les fiches
-et leur recherche sont installées avec l’application. Les captures restent
+sur ce commit. Pour les constructions locales, cette option active le lien.
+Dans la CI Inria, `guide-version` réutilise les captures du site et fournit
+le même guide à la recette hors ligne et au paquet à distribuer, sur branche,
+en demande de fusion et sur tag. La qualification Linux qui vérifie les
+parcours pédagogiques démarre indépendamment du guide. Les fiches et leur
+recherche sont installées avec l’application. Les captures restent
 sur le même hébergement et sont chargées à la lecture. Leur cache peut être
 effacé indépendamment des données de l’école. La suppression des données du
 site par le navigateur concerne l’ensemble du stockage du site.

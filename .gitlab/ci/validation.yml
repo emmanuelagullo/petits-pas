@@ -410,14 +410,13 @@ pages:
         - "suivi/**/*"
         - trame-cycle1.yaml
 
-# Essais automatiques, exécutés en parallèle des autres vérifications.
-# L'artefact final désactive impérativement le protocole Python des tests.
 guide-version:
   extends: .hugo
+  interruptible: true
   before_script: []
   stage: construction
   rules:
-    - if: '$CI_COMMIT_TAG || $CARNET_CONSTRUIRE_GUIDE == "oui"'
+    - when: on_success
   needs:
     - job: captures-demonstration
       artifacts: true
@@ -427,18 +426,13 @@ guide-version:
     paths:
       - dist/guide-petits-pas/
 
-pwa-prototype:
+.pwa-linux:
   interruptible: true
   # Trixie fournit Node >= 20, requis par Playwright 1.62.
   image: python:3.12-slim-trixie
   stage: construction
-  needs:
-    - job: guide-version
-      artifacts: true
-      optional: true
   rules:
     - when: on_success
-  allow_failure: false
   cache:
     key: pwa-pyodide-314.0.7
     paths:
@@ -454,13 +448,19 @@ pwa-prototype:
     - python3 -m pip install --requirement requirements.lock
     - npm install --prefix pwa --ignore-scripts --fetch-retries=4
     - node pwa/node_modules/playwright/cli.js install --with-deps chromium
+
+# La recette et le paquet distribué utilisent le même guide du commit.
+pwa-prototype:
+  extends: .pwa-linux
+  needs:
+    - job: guide-version
+      artifacts: true
   script:
     - python3 -m unittest discover -s scripts -p test_construire_pwa.py
     - python3 -m unittest discover -s scripts -p test_ecole_fictive.py
-    - |
-      set --
-      if [ -f dist/guide-petits-pas/commit-guide.txt ]; then set -- --guide dist/guide-petits-pas; fi
-      python3 scripts/construire-pwa.py --test --runtime .cache/pwa/runtime-314.0.7 "$@"
+    - >-
+      python3 scripts/construire-pwa.py --test --runtime .cache/pwa/runtime-314.0.7
+      --guide dist/guide-petits-pas
     - node scripts/verifier-socle-pyodide.mjs
     - node --test scripts/test_transport_pwa.cjs scripts/test_classement_competence.cjs
     - python3 -m unittest discover -s scripts -p test_transferts_pwa.py
@@ -472,10 +472,9 @@ pwa-prototype:
     - python3 -m unittest discover -s scripts -p test_essai_local.py
     - python3 -m unittest discover -s scripts -p test_apercu_local.py
     - python3 -m unittest discover -s scripts -p test_publication_pwa.py
-    - |
-      set --
-      if [ -f dist/guide-petits-pas/commit-guide.txt ]; then set -- --guide dist/guide-petits-pas; fi
-      python3 scripts/construire-pwa.py --runtime .cache/pwa/runtime-314.0.7 --wheels dist/pwa/wheels "$@"
+    - >-
+      python3 scripts/construire-pwa.py --runtime .cache/pwa/runtime-314.0.7 --wheels dist/pwa/wheels
+      --guide dist/guide-petits-pas
     - node scripts/verifier-distribution-pwa.cjs
     - cp dist/pwa/config.json dist/pwa-config.json
     - python3 scripts/manifeste-publication.py --mode navigateur --target navigateur --destination dist/publication-pwa-candidat.json dist/pwa-config.json resultats-pwa.json resultats-pwa-sous-chemin.json dist/resultats-distribution-pwa.json
@@ -493,7 +492,8 @@ pwa-prototype:
 
 # Qualification Linux automatique : aucune école réelle ni bundle de test livré.
 pwa-qualification:
-  extends: pwa-prototype
+  extends: .pwa-linux
+  needs: []
   script:
     - python3 scripts/construire-pwa.py --test --runtime .cache/pwa/runtime-314.0.7
     - node scripts/qualifier-pwa.cjs
