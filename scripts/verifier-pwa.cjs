@@ -279,19 +279,25 @@ json.dumps({'id': trace.pk, 'photo': trace.photo.name, 'commentaire': trace.comm
   assert.equal(photoResponse.status, 200); assert.equal(photoResponse.type, 'image/jpeg'); assert(photoResponse.bytes > 20);
   pass('Upload multipart, normalisation JPEG et média autorisé local');
   if (visibleConfig.guide) {
-    await frame.getByRole('link', {name: 'Guide pratique', exact: true}).waitFor();
-    assert.equal(await frame.getByRole('link', {name: 'Guide pratique', exact: true}).getAttribute('href'),
-      base + 'aide-petits-pas/guide/');
+    const lienGuide = frame.getByRole('link', {name: 'Guide pratique', exact: true});
+    await lienGuide.waitFor();
+    assert((await lienGuide.getAttribute('href')).startsWith(base + 'app/guide-pratique/?retour='));
     const image = visibleConfig.assets.find(asset => asset.facultatif && asset.url.includes('/captures/'));
     assert(image, 'Capture facultative du guide absente');
     assert(!network.includes(base + image.url.slice(1)), 'Capture téléchargée à l’installation');
-    const aide = await context.newPage();
+    const origine = page.frames().find(cadre => cadre.parentFrame() === page.mainFrame()).url();
     await context.setOffline(true);
+    await lienGuide.click();
+    await frame.getByRole('link', {name: 'Quitter', exact: true}).waitFor();
+    const contenuGuide = frame.frameLocator('iframe[name="contenu-guide"]');
+    await contenuGuide.locator('[data-guide-query]').fill('renommer');
+    await contenuGuide.getByRole('link', {name: 'Ajouter des élèves et renommer la classe'}).click();
+    await contenuGuide.getByRole('heading', {name: 'Renommer la classe', exact: true}).waitFor();
+    assert(await contenuGuide.locator('.site-header').isHidden());
+    await frame.getByRole('link', {name: 'Revenir à l’écran de départ', exact: true}).click();
+    await page.waitForFunction(url => document.querySelector('#app').contentWindow.location.href === url, origine);
+    const aide = await context.newPage();
     await aide.goto(url + 'aide-petits-pas/guide/');
-    const recherche = aide.locator('[data-guide-query]');
-    await recherche.fill('renommer');
-    await aide.getByRole('link', {name: 'Ajouter des élèves et renommer la classe'}).click();
-    await aide.getByRole('heading', {name: 'Renommer la classe', exact: true}).waitFor();
     await context.setOffline(false);
     const imageUrl = url + image.url.slice(1);
     const télécharger = () => aide.evaluate(async cible => (await fetch(cible)).status, imageUrl);

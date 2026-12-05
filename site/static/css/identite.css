@@ -39,3 +39,5 @@
   max-width: 46rem;
   margin-inline: auto;
 }
+
+.prose > h1 + .guide-search, .prose > h1 + .lede + .guide-search { margin-block-start: 1rem; }

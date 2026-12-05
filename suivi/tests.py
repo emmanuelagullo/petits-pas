@@ -396,10 +396,19 @@ class SauvegardesLocalesAccesTests(TestCase):
             (racine / "guide/index.html").write_text("<h1>Guide pratique</h1>")
             url = reverse("guide_local", kwargs={"chemin": "guide/"})
             with self.settings(GUIDE_LOCAL=racine, GUIDE_URL=None):
-                self.assertContains(self.client.get(reverse("accueil")), f'href="{url}"')
+                accueil = reverse("accueil")
+                entree = reverse("guide_pratique")
+                self.assertContains(self.client.get(accueil), f'href="{entree}?retour=')
+                page = self.client.get(entree, {"retour": accueil + "?toutes=1"})
+                self.assertContains(page, f'src="{url}"')
+                self.assertContains(page, 'href="/?toutes=1">Revenir à l’écran de départ')
+                self.assertContains(page, "Quitter")
+                refus = self.client.get(entree, {"retour": "//example.org/"})
+                self.assertContains(refus, f'href="{accueil}">Revenir à l’écran de départ')
                 guide = self.client.get(url)
                 try:
                     self.assertContains(guide, "Guide pratique")
+                    self.assertEqual(guide.headers["X-Frame-Options"], "SAMEORIGIN")
                 finally:
                     if guide.file_to_stream is not None:
                         guide.file_to_stream.close()

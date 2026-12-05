@@ -19,6 +19,13 @@ temporaire=$(mktemp -d)
 trap 'rm -rf "$temporaire"' EXIT
 HUGO_RELATIVEURLS=true hugo --source site --baseURL / \
     --destination "$temporaire" --minify --panicOnWarning
+# La distribution conserve les contenus Hugo. Le bandeau d’application
+# entoure le guide, donc sa copie ne présente pas le menu du site public.
+cat >> "$temporaire/css/identite.css" <<'CSS'
+
+.site-header, .site-footer { display: none; }
+.guide-search { margin-block: 0 1.5rem; }
+CSS
 test -s "$temporaire/guide/index.html"
 printf '%s\n' "${CI_COMMIT_SHA:-$(git rev-parse HEAD)}" > "$temporaire/commit-guide.txt"
 mkdir -p "$(dirname "$destination")"

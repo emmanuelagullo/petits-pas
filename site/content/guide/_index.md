@@ -4,6 +4,8 @@ description = "Retrouver rapidement comment accomplir une tâche dans Petits Pas
 liste_auto = false
 +++
 
+{{< recherche-guide >}}
+
 Ce guide part d’une intention concrète — **« Je voudrais faire… »** — puis
 indique où commencer, qui peut agir et ce que l’application doit produire.
 Il décrit l’interface disponible aujourd’hui ; lorsqu’une fonction n’est pas
@@ -21,8 +23,6 @@ encore proposée, cela est signalé explicitement.
 Les gestes pédagogiques sont communs. Les fiches précisent les différences
 lorsqu’elles concernent l’impression, les mises à jour ou les sauvegardes.
 Pour choisir, commencer par [Démarrer]({{< relref "/demarrer/" >}}).
-
-{{< recherche-guide >}}
 
 ## Parcourir par intention
 

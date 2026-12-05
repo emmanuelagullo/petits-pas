@@ -1563,3 +1563,10 @@ body:not([data-licences-visibles="1"]) [data-reglage-licence] { display: none; }
 
 [data-statut-copie] { min-width: 0; overflow-wrap: anywhere; }
 [data-statut-copie]:empty { margin: 0; }
+
+.guide-pratique-contenu {
+  display: block;
+  width: 100%;
+  height: max(24rem, 72dvh);
+  border: 0;
+}

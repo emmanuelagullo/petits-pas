@@ -1,0 +1,9 @@
+{% extends "suivi/base.html" %}
+{% block titre %}Guide pratique{% endblock %}
+{% block contenu %}
+<div class="actions guide-pratique-navigation">
+  <a class="bouton discret" href="{{ retour_guide }}">Revenir à l’écran de départ</a>
+  <a href="{{ adresse_guide }}" target="contenu-guide">Rechercher dans le guide</a>
+</div>
+<iframe class="guide-pratique-contenu" name="contenu-guide" title="Guide pratique" src="{{ adresse_guide }}"></iframe>
+{% endblock %}

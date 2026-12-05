@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
@@ -50,13 +52,18 @@ def session_ecole(request):
                 affectations_recentes.append(affectation)
             else:
                 affectations_passees.append(affectation)
+    from .views_guide import adresse_guide
+
+    adresse, integre = adresse_guide()
+    if integre:
+        cible_retour = request.get_full_path()
+        if request.resolver_match and request.resolver_match.url_name == "guide_pratique":
+            cible_retour = request.GET.get("retour", reverse("accueil"))
+        adresse = reverse("guide_pratique") + "?" + urlencode({"retour": cible_retour})
     from .exports_ecole import autorise_export
     return {
         "ecole": ecole,
-        "url_guide": settings.GUIDE_URL.strip() if settings.GUIDE_URL is not None else (
-            reverse("guide_local", kwargs={"chemin": "guide/"})
-            if (settings.GUIDE_LOCAL / "guide/index.html").is_file() else ""
-        ),
+        "url_guide": adresse,
         "role": "direction" if direction else ("enseignant" if ecole else None),
         "est_direction": direction,
         "propositions_referentiel_en_attente": SimpleLazyObject(lambda: PropositionReferentiel.objects.filter(

@@ -9,6 +9,7 @@ from . import views_paquets_referentiels, views_propositions_referentiels, views
 from . import views, views_double_facteur_ecole, views_presentation, views_referentiels, views_ajouts_referentiels, views_correspondances_referentiels, views_exports, views_exports_classe
 
 urlpatterns = [
+    path("guide-pratique/", views_guide.guide_pratique, name="guide_pratique"),
     path("aide-petits-pas/", views_guide.guide_local, {"chemin": ""}),
     path("aide-petits-pas/<path:chemin>", views_guide.guide_local, name="guide_local"),
     path("affichage/licences/", views_licences.affichage_licences, name="affichage_licences"),
