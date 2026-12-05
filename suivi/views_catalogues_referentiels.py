@@ -409,6 +409,8 @@ def decouvrir_referentiels(request, *, examen_echange=None):
                             "personnalise": gestion_classe and cle in classe.catalogues_propres})
     contexte.update(groupes=groupes, nombre_resultats=sum(len(groupe["lignes"]) for groupe in groupes))
     contexte["examen_echange"] = examen_echange
+    contexte["titre_catalogues"] = "Catalogues de la classe" if gestion_classe else (
+        "Catalogues de l’école" if classe else "Catalogues et suivis")
     return render(request, "suivi/decouvrir_referentiels.html", contexte)
 
 

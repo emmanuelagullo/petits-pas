@@ -11,7 +11,7 @@ from .catalogue_competences import catalogue_classe, cle_libelle, doublons_class
 from .consultation_referentiels import rechercher_apprentissages
 from .distinction_competences import lire_distinction, signer_distinction
 from .models import CompetenceLocale
-from .navigation import ancrer_competence, filtre_competences, lien, ouvrir_competence_depuis_collectif, retour_catalogue_ajout
+from .navigation import chemin_retour_competences, ancrer_competence, filtre_competences, lien, ouvrir_competence_depuis_collectif, retour_catalogue_ajout
 from .forms_suivi_libre import CreationCompetenceForm, ReussiteLibreForm, SelectionElevesForm
 from .rubriques import contenu_classement
 from .referentiels import adoption_courante, classe_historique
@@ -243,7 +243,11 @@ def suivi_libre(request, pk, locale_pk=None):
             request, classe, adoption, str(form["libelle"].value() or "")[:300], eleve,
             retour_catalogue, retour_eleve,
         ) if creation else {})
+    titre = "Reprendre une compétence pour des élèves" if locale else (
+        "Créer une compétence" if creation else "Créer une compétence pour des élèves")
+    ariane_retour = chemin_retour_competences(classe, retour_catalogue) if retour_catalogue else []
     return render(request, "suivi/suivi_libre.html", {"classe": classe, "form": form,
+        "titre_suivi_libre": titre, "ariane_retour": ariane_retour,
         "locale": locale, "creation": creation, "images_fournies": images, "doublons": doublons, "eleve": eleve,
         **correspondances, "retour_catalogue": retour_catalogue, "retour_eleve": retour_eleve, "selection_initiale": bool(initial.get("eleves"))})
 

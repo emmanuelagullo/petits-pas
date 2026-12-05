@@ -2870,7 +2870,7 @@ class CompositionClasse(Base):
             r, f"<h1>Composition de {self.classe.libelle_avec_annee}</h1>"
         )
         self.assertContains(
-            r, f"<h2>Ajouter des élèves à {self.classe.libelle_avec_annee}</h2>"
+            r, f'<h2 id="titre-ajout-eleves">Ajouter des élèves à {self.classe.libelle_avec_annee}</h2>'
         )
         self.assertEqual(r.content.count(b"<h1>"), 1)
         self.assertContains(r, "Né(e) en 2021")

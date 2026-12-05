@@ -62,7 +62,7 @@
     <a class="marque" href="{% url 'accueil' %}">{{ ecole.nom }}</a>
     <nav>
       {% if utilisateur_courant %}
-      <details class="menu-utilisateur">
+      <details id="menu-utilisateur" class="menu-utilisateur">
         <summary>{{ utilisateur_courant.get_full_name|default:utilisateur_courant.username }}</summary>
         <div class="menu-utilisateur-contenu">
           {% if affectations_utilisateur_recentes %}

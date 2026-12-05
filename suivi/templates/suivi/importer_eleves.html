@@ -15,7 +15,7 @@
 
 <div class="entete-composition" id="titre-composition-classe" hx-boost="true" hx-target="#titre-composition-classe" hx-select="#titre-composition-classe" hx-swap="outerHTML show:none" hx-push-url="false">
 {% if renommer %}
-<form method="post" class="renommage-classe" aria-label="Renommer la classe">
+<form method="post" class="renommage-classe" hx-select-oob="#fil-ariane,#composition-classe,#titre-ajout-eleves,#menu-utilisateur" aria-label="Renommer la classe">
   {% csrf_token %}
   <input type="hidden" name="niveau_defaut" value="{{ niveau_defaut_page }}">
   <h1 class="titre-composition">
@@ -70,7 +70,7 @@
 </section>
 {% endif %}
 
-{% if composition %}<h2>Ajouter des élèves à {{ classe.libelle_avec_annee }}</h2>{% endif %}
+{% if composition %}<h2 id="titre-ajout-eleves">Ajouter des élèves à {{ classe.libelle_avec_annee }}</h2>{% endif %}
 <p class="sous-titre">Collez une liste de nouveaux élèves. Toute correspondance avec un dossier existant sera soumise à la direction, sans fusion automatique.</p>
 
 {% if demandes_rapprochement %}
