@@ -43,6 +43,9 @@ Voir [Recevoir un ZIP de compétences]({{< relref "/guide/eleves-classes/importe
 
 {{< capture-guide src="captures/guide/classes/zip-catalogue.png" compacte=true alt="Formulaire d’ajout d’un référentiel depuis un ZIP" caption="Depuis le catalogue de sa classe, Rémi peut ajouter le fichier comme référentiel distinct." >}}
 
+Si vous l’avez ajouté comme référentiel distinct, voyez où le retrouver
+dans [Parcourir les catalogues de la classe]({{< relref "/guide/eleves-classes/parcourir-catalogues" >}}).
+
 ## Échanger une édition du catalogue de l’école
 
 Dans **Référentiels de l’école**, utilisez **Exporter une édition**.

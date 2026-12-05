@@ -82,6 +82,10 @@ compétence** ouvre le formulaire depuis la rubrique. Après avoir créé ou ajo
 ouvre sa page de saisie. Dans le fil d’Ariane, **Saisir pour toute la classe**
 revient à sa ligne avec la recherche vide. Une compétence ciblée indique le nombre d’élèves suivis ; les autres restent **Hors du suivi**. Sa répartition porte seulement sur les élèves encore concernés.
 
+Voir [Ajouter ou reprendre une compétence]({{< relref "/guide/eleves-classes/ajouter-competences" >}})
+pour choisir entre créer une compétence, en reprendre une et la proposer à
+toute la classe ou à certains élèves.
+
 **Sélectionner toute la classe** coche toutes les cases proposées. Vérifiez le
 nombre d’élèves sélectionnés et l’option **Enregistrer une réussite** avant de
 valider.

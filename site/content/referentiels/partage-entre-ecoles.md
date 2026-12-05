@@ -53,6 +53,9 @@ changer de référentiel de base, passez par les réglages du référentiel.
 
 {{< capture-guide src="captures/presentation/sources.png" alt="Choix du référentiel à parcourir dans la page Compétences" caption="Après avoir ouvert un référentiel reçu, Rémi retrouve ses compétences dans la liste." >}}
 
+Pour retrouver les référentiels reçus, choisir dans lesquels piocher ou
+régler les nouveautés, voir [Parcourir les catalogues de la classe]({{< relref "/guide/eleves-classes/parcourir-catalogues" >}}).
+
 ## Créer un espace d’échange dans Grist {#creer-un-espace-grist}
 
 Cette étape concerne l’équipe qui souhaite ouvrir un espace et n’a encore

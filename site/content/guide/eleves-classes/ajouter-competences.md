@@ -10,10 +10,16 @@ depart = "Classe → Compétences, ou Référentiels de l’école → Compéten
 statut = "disponible"
 +++
 
+À l’ouverture de **Compétences**, la liste est centrée sur ce que la classe
+utilise déjà. Recherchez un libellé ou ouvrez le filtre **Parcourir** pour
+regarder un autre référentiel. Pour modifier ce que la classe utilise,
+voir [Adapter les compétences]({{< relref "/guide/eleves-classes/adapter-competences" >}})
+et [Organiser les rubriques]({{< relref "/guide/eleves-classes/organiser-rubriques" >}}).
+
 ## Étapes
 
 1. Ouvrir **Compétences** dans la classe et taper quelques mots du libellé.
-   Choisir la section sous la recherche. Ouvrir **Filtres** pour préciser le domaine ou le sous-domaine.
+   Choisir la section dans le bandeau. Ouvrir **Filtres** pour préciser le domaine ou le sous-domaine.
    Dans **Parcourir**, choisissez les ajouts déjà faits à votre référentiel,
    les propositions de l’école, les ajouts des autres classes que vous
    gérez ou un référentiel disponible.
@@ -53,7 +59,7 @@ le suivi de votre classe, utilisez **Ajouter cette compétence à la classe**.
 
 ### Chercher dans un autre référentiel
 
-Dans **Filtres → Parcourir**, choisissez un référentiel disponible. Pour en découvrir d’autres, ouvrez [Catalogues et partage]({{< relref "/referentiels/partage-entre-ecoles" >}}#verifier-le-partage).
+Dans **Filtres → Parcourir**, choisissez un référentiel disponible. Pour en découvrir d’autres, ouvrez [Parcourir les catalogues de la classe]({{< relref "/guide/eleves-classes/parcourir-catalogues" >}}).
 
 {{< capture-guide src="captures/presentation/sources.png" alt="Filtres de la page Compétences avec le choix du référentiel" caption="Les filtres permettent de chercher dans le référentiel de la classe ou de parcourir un autre référentiel." >}}
 
@@ -149,7 +155,7 @@ est ouvert à la modification.
 
 Dans **Compétences**, la recherche conserve l’ordre des domaines et sous-domaines.
 Les rubriques qui contiennent des résultats s’ouvrent pendant la recherche.
-Dans le filtre **Source**, les référentiels des autres classes actives de
+Dans le filtre **Parcourir**, les référentiels des autres classes actives de
 l’école montrent leurs compétences communes visibles. Leurs suivis d’élèves
 restent accessibles selon les autorisations habituelles.
 

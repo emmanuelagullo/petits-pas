@@ -520,6 +520,20 @@ scenarios:
     titre: Ajouter un référentiel au catalogue de la classe
     legende: Le ZIP est examiné dans la rubrique Référentiels ajoutés par la classe.
 
+  - id: guide-parcourir-catalogues
+    profil: remi
+    parcours: guide
+    etapes:
+      - { action: classe, classe: mesanges }
+      - { action: lien, nom: "Compétences" }
+      - { action: lien, nom: "Catalogues et partage" }
+      - { action: selecteur, selecteur: 'summary:visible:has-text("Catalogue Petits Pas"), button:visible:has-text("Catalogue Petits Pas")' }
+      - { action: visible, selecteur: '#decouvrir-referentiels .carte-catalogue:has-text("Catalogue Petits Pas") a:visible:has-text("Parcourir les compétences")' }
+    cible: "#decouvrir-referentiels"
+    capture: guide/classes/catalogues.png
+    titre: Parcourir le catalogue Petits Pas
+    legende: Rémi ouvre un catalogue déjà disponible pour sa classe.
+
   - id: partage-espace-pedagogique
     profil: remi
     parcours: guide

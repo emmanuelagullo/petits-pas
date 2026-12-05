@@ -134,7 +134,7 @@ les catalogues accessibles dans sa classe.
 
 Depuis un catalogue, **Parcourir les compétences** permet de voir le contenu
 et, selon les choix de la classe, de reprendre une compétence. On peut aussi
-[s’intéresser aux nouveautés ou partager un référentiel]({{< relref "/referentiels/partage-entre-ecoles" >}}).
+[choisir dans quels référentiels piocher et recevoir les nouveautés]({{< relref "/guide/eleves-classes/parcourir-catalogues" >}}).
 L’adoption d’un référentiel comme base reste un choix de la classe dans ses
 [réglages]({{< relref "/guide/eleves-classes/choisir-referentiel" >}}).
 
