@@ -76,6 +76,6 @@ pas une sauvegarde conservée ailleurs.
 
 Les sauvegardes et la reprise du service sont assurées par la personne chargée
  de son exploitation. La direction n’y dispose pas de restauration de la base partagée.
-{{< comparaison-modes >}}
-
 {{< /guide-selon >}}
+
+{{< comparaison-modes selon="public" >}}

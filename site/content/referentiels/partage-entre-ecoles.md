@@ -36,9 +36,9 @@ si l’application vous le demande.
 - **Adresse du document Grist.** Depuis **Compétences → Catalogues et
   partage**, ouvrez **Ajouter un catalogue Grist** et collez l’adresse.
 
-{{< guide-selon "collaboration" >}}
+{{< capture-guide selon="collaboration" src="captures/referentiels/partage-espace.png" compacte=true alt="Rubrique Rejoindre un espace de partage dans la classe fictive des Coccinelles" caption="Dans Les Coccinelles, Rémi peut relier sa classe à un espace et choisir de partager son référentiel." >}}
 
-{{< capture-guide src="captures/referentiels/partage-espace.png" compacte=true alt="Rubrique Rejoindre un espace de partage dans la classe fictive des Coccinelles" caption="Dans Les Coccinelles, Rémi peut relier sa classe à un espace et choisir de partager son référentiel." >}}
+{{< guide-selon "collaboration" >}}
 
 ### Vérifier le partage et parcourir les compétences {#verifier-le-partage}
 

@@ -1,4 +1,4 @@
-<div class="screenshot-gallery" aria-label="Comparaison des écrans de direction">
+<div class="screenshot-gallery" aria-label="Comparaison des écrans de direction"{{ with .Get "selon" }} data-guide-selon="{{ . }}"{{ end }}>
   <figure>
     <a class="screenshot-link" href="{{ "captures/direction.png" | relURL }}">
       <img src="{{ "captures/direction.png" | relURL }}" alt="Page Gérer l’école en mode hébergé, sans bouton Sauvegardes locales" loading="lazy">

@@ -125,6 +125,10 @@ def verifier_guide():
         if not page.is_relative_to(GUIDE) and not entete.get("fiche"):
             continue
         verifier_liens(page, corps, erreurs)
+        for bloc in re.findall(r'{{<\s*guide-selon\s+[^>]+>}}(.*?){{<\s*/guide-selon\s*>}}', corps, re.S):
+            for shortcode in re.findall(r"{{<\s*([\w-]+)", bloc):
+                if shortcode not in {"ref", "relref"}:
+                    erreurs.append(f"{page} : {shortcode} dans guide-selon ; placer le composant hors du bloc.")
         for appel in re.findall(r"{{<\s*capture-guide\s+([^>]+)>}}", corps):
             attributs = attributs_capture(appel)
             manquants = {"src", "alt", "caption"} - set(attributs)
