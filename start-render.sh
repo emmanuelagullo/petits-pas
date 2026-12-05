@@ -18,6 +18,8 @@ if [[ "${CARNET_ENVIRONNEMENT_ATELIER:-}" == "oui" ]]; then
 fi
 
 export CARNET_ENVIRONNEMENT_EPHEMERE=oui
+# La démo ne publie pas de guide lié au commit déployé.
+export CARNET_GUIDE_URL=""
 
 # Valeurs sûres par défaut pour une démonstration publique : pas de mode debug
 # et une clé secrète propre à chaque démarrage, sauf si l'environnement les
