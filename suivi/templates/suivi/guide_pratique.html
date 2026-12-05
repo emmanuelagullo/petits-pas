@@ -1,5 +1,8 @@
 {% extends "suivi/base.html" %}
 {% block titre %}Guide pratique{% endblock %}
+{% block styles_supplementaires %}
+<link rel="stylesheet" href="{{ styles_guide }}">
+{% endblock %}
 {% block contenu %}
 <div class="guide-pratique" data-guide-integre="{{ adresse_guide }}">
   <a class="bouton discret" href="{{ retour_guide }}" data-retour-guide>{{ libelle_retour_guide }}</a>

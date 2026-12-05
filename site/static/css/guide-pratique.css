@@ -1,0 +1,85 @@
+/* Composants des fiches, communs au site et à l’application. */
+:is(.prose, .guide-pratique) :is(.guide-facts, .guide-search, .guide-card, .guide-capture) {
+  --guide-trait: var(--trait, var(--line, #d2d9cf));
+  --guide-fond: var(--surface, #fff);
+  --guide-teinte: var(--papier, var(--tint, #f2f4f0));
+  --guide-secondaire: var(--ardoise-clair, var(--muted, #5b6b74));
+  --guide-rayon: var(--rayon, .875rem);
+}
+:is(.prose, .guide-pratique) .lede { color: var(--ardoise-clair, var(--muted, #5b6b74)); max-width: 72ch; }
+:is(.prose, .guide-pratique) .guide-search {
+  margin-block: 1rem 1.5rem;
+  padding: clamp(.875rem, 3vw, 1.5rem);
+  border: 1px solid var(--guide-trait);
+  border-radius: var(--guide-rayon);
+  background: var(--guide-teinte);
+}
+:is(.prose, .guide-pratique) .guide-search label {
+  margin: 0 0 .5rem;
+  font: inherit;
+  font-weight: 650;
+}
+:is(.prose, .guide-pratique) :is(.guide-search-count, .guide-card-meta, .guide-card-publics, .guide-empty) {
+  color: var(--ardoise-clair, var(--muted, #5b6b74));
+  font-size: .9rem;
+}
+:is(.prose, .guide-pratique) :is(.guide-grid, .guide-facts, .screenshot-gallery) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+:is(.prose, .guide-pratique) :is(.guide-grid, .guide-facts, .screenshot-gallery)[hidden] {
+  display: none;
+}
+:is(.prose, .guide-pratique) :is(.guide-facts, .guide-card, .guide-capture, .screenshot-gallery figure) {
+  border: 1px solid var(--guide-trait, var(--trait, var(--line, #d2d9cf)));
+  border-radius: var(--guide-rayon, var(--rayon, .875rem));
+  background: var(--guide-fond, var(--surface, #fff));
+}
+:is(.prose, .guide-pratique) .guide-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--guide-trait);
+  gap: 1px;
+  overflow: hidden;
+}
+:is(.prose, .guide-pratique) .guide-facts div { padding: .75rem 1rem; background: var(--guide-teinte); }
+:is(.prose, .guide-pratique) .guide-facts dt { font-size: .9rem; font-weight: 700; text-transform: none; letter-spacing: normal; }
+:is(.prose, .guide-pratique) .guide-facts dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
+:is(.prose, .guide-pratique) .guide-card { min-width: 0; padding: .75rem 1rem; }
+:is(.prose, .guide-pratique) .guide-card :is(h2, p) { margin-block: .25rem; }
+:is(.prose, .guide-pratique) .guide-card h2 { font-size: 1.1rem; }
+:is(.prose, .guide-pratique) .guide-card-meta span::before { content: " · "; }
+:is(.prose, .guide-pratique) .guide-capture { margin: 1rem auto; overflow: hidden; }
+:is(.prose, .guide-pratique) .guide-capture.guide-capture-compacte { max-width: 46rem; }
+:is(.prose, .guide-pratique) .screenshot-gallery figure { margin: 0; overflow: hidden; }
+:is(.prose, .guide-pratique) :is(.guide-capture, .screenshot-gallery) img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+:is(.prose, .guide-pratique) :is(.guide-capture, .screenshot-gallery) figcaption {
+  padding: .65rem .85rem;
+  color: var(--ardoise-clair, var(--muted, #5b6b74));
+  font-size: .9rem;
+}
+:is(.prose, .guide-pratique) .parcours {
+  padding: 1rem;
+  margin-block: 1rem;
+  border: 1px solid var(--trait, var(--line, #d2d9cf));
+  border-inline-start: .25rem solid var(--reussi, var(--accent-dark, #285242));
+  border-radius: var(--rayon, .6rem);
+  background: var(--surface, #fff);
+}
+:is(.prose, .guide-pratique) .parcours-appareil { border-inline-start-color: var(--lien, #405775); }
+:is(.prose, .guide-pratique) .parcours h2 { margin-top: 0; }
+:is(.prose, .guide-pratique) table { border-collapse: collapse; }
+:is(.prose, .guide-pratique) :is(th, td) {
+  padding: .5rem .75rem;
+  border: 1px solid var(--trait, var(--line, #d2d9cf));
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+:is(.prose, .guide-pratique) th { background: var(--papier, var(--tint, #f2f4f0)); }
+
+@media (max-width: 42rem) {
+  :is(.prose, .guide-pratique) .guide-facts { grid-template-columns: minmax(0, 1fr); }
+  :is(.prose, .guide-pratique) table { display: block; max-width: 100%; overflow-x: auto; }
+}

@@ -293,6 +293,9 @@ json.dumps({'id': trace.pk, 'photo': trace.photo.name, 'commentaire': trace.comm
     await contenuGuide.locator('[data-guide-query]').fill('renommer');
     await contenuGuide.getByRole('link', {name: 'Ajouter des élèves et renommer la classe'}).click();
     await frame.getByRole('heading', {name: 'Ajouter des élèves et renommer la classe', exact: true}).waitFor();
+    const repères = contenuGuide.locator('.guide-facts');
+    assert.match(await repères.innerText(), /Pour qui.*Point de départ/s);
+    assert.equal(await repères.evaluate(bloc => getComputedStyle(bloc).display), 'grid');
     assert.equal(await contenuGuide.locator(".site-header, iframe").count(), 0);
     await frame.getByRole("link", {name: "Retour à la recherche du guide", exact: true}).click();
     await contenuGuide.locator("[data-guide-query]").waitFor();

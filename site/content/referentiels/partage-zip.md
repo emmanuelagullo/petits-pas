@@ -1,10 +1,12 @@
 +++
 title = "Partager des compétences par ZIP"
 description = "Télécharger et transmettre un référentiel ou une sélection de compétences, puis l’ajouter dans Petits Pas."
+type = "guide"
 fiche = true
 categorie = "eleves-classes"
 publics = ["responsable", "direction"]
 intentions = ["ZIP", "partage", "échanger", "exporter", "importer", "sélection", "envoyer"]
+prerequis = "Vous gérez une classe ou le catalogue de l’école."
 depart = "Compétences → Préparer un export"
 statut = "disponible"
 +++

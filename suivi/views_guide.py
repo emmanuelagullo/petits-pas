@@ -1,6 +1,6 @@
 """Servir le guide statique livré avec un paquet local ou un déploiement."""
 from pathlib import PurePosixPath
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from django.conf import settings
 from django.http import FileResponse, Http404
@@ -70,6 +70,7 @@ def guide_pratique(request):
         retour = reverse("accueil")
     return render(request, "suivi/guide_pratique.html", {
         "adresse_guide": adresse,
+        "styles_guide": urljoin(adresse, "../css/guide-pratique.css"),
         "retour_guide": retour,
         "libelle_retour_guide": libelle_retour_guide(retour),
     })

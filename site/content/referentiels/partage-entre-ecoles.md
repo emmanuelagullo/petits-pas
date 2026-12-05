@@ -1,10 +1,12 @@
 +++
 title = "Partager des référentiels avec Grist"
 description = "Rejoindre un espace de partage, suivre un catalogue ou créer un espace d’échange pour l’équipe."
+type = "guide"
 fiche = true
 categorie = "eleves-classes"
 publics = ["responsable", "direction"]
 intentions = ["Grist", "invitation", "lien", "partage", "collaborer", "catalogue"]
+prerequis = "Vous gérez une classe. Pour collaborer, utilisez un espace de partage accessible en écriture."
 depart = "Compétences → Catalogues et partage"
 statut = "disponible"
 +++

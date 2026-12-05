@@ -20,6 +20,7 @@
 <script src="{% statique_versionne 'suivi/sommaire-page.js' %}" defer></script>
 {% endif %}
 <script src="{% static 'suivi/affichage-licences.js' %}" defer></script>
+{% block styles_supplementaires %}{% endblock %}
 </head>
 <body data-licences-visibles="{{ request.session.afficher_licences|yesno:'1,0,0' }}">
 {% if partage_grist_disponible and request.user.is_authenticated and not generation_pdf %}
