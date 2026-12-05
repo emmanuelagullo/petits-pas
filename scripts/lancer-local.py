@@ -150,6 +150,12 @@ def verifier_distribution(projet):
         raise SystemExit("La trame pédagogique est absente de la distribution.")
     if getattr(sys, "frozen", False) and not (projet / "referentiel/demo/ecole-fictive.zip").is_file():
         raise SystemExit("L'école fictive est absente de la distribution.")
+    if os.environ.get("CARNET_GUIDE_PAQUET"):
+        from django.conf import settings
+
+        for fichier in ("guide/index.html", "guide-conditions.json"):
+            if not (settings.GUIDE_LOCAL / fichier).is_file():
+                raise SystemExit(f"Le guide est incomplet dans la distribution : {fichier}.")
     if os.name == "nt":
         # L'import de webview seul ne charge pas pythonnet. Vérifier ici la
         # passerelle .NET réellement utilisée au démarrage sous Windows.

@@ -491,8 +491,11 @@ différents parcours dans les mêmes sources. Vérifiez les libellés, les droit
 et les chemins dans l’application, puis lancez
 `python3 scripts/verifier-guide-pratique.py`.
 
-Pour un paquet installé, fournissez le même dossier via
-`CARNET_GUIDE_PAQUET` lors de la construction. Le paquet sert sa copie.
+Sur GitHub, le workflow réutilisable `guide-embarque.yml` construit un guide
+par exécution du workflow appelant. La matrice PWA Windows et les programmes
+Linux, Windows et macOS récupèrent chacun l’artefact de leur workflow.
+Pour construire un programme localement, fournissez le dossier du guide via
+`CARNET_GUIDE_PAQUET`. Le programme sert alors sa copie.
 Pour un service Django, `CARNET_GUIDE_URL` sélectionne une adresse déjà
 publiée. Une valeur vide masque le lien, même si un guide local est présent.
 Render peut donc ouvrir un guide hébergé séparément sans le construire.

@@ -1,0 +1,37 @@
+name: Guide embarqué du commit
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  guide:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Préparer les captures et l’école fictive
+        run: |
+          python -m pip install -r requirements.lock -r requirements-captures.txt
+          python -m playwright install --with-deps chromium
+          bash scripts/generer-captures-site.sh
+          python scripts/construire-ecole-fictive.py --destination site/static/essais/ecole-fictive.zip
+          python scripts/verifier-guide-pratique.py
+      - name: Construire le guide avec le même Hugo que sur Inria
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -e CI_COMMIT_SHA="$GITHUB_SHA" -v "$PWD:/src" -w /src --entrypoint sh \
+            registry.gitlab.com/pages/hugo/hugo_extended@sha256:ff07c15f0ff5876c7a737d07b906d48802e7fcd1bba02f648fae63fda57ddb56 \
+            scripts/preparer-guide.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: guide-embarque
+          path: dist/guide-petits-pas/
+          if-no-files-found: error
+          retention-days: 7

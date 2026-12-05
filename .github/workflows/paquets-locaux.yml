@@ -7,6 +7,7 @@ on:
     tags: ['[0-9]*']
     paths:
       - .github/workflows/paquets-locaux.yml
+      - .github/workflows/guide-embarque.yml
       - requirements-paquet-local.txt
       - requirements-communs.txt
       - scripts/**
@@ -14,7 +15,10 @@ on:
       - comptes/**
       - suivi/**
       - referentiel/**
-      - site/data/demonstration.yaml
+      - site/**
+      - .gitmodules
+      - requirements.lock
+      - requirements-captures.txt
       - CHANGELOG.org
 
 concurrency:
@@ -25,10 +29,20 @@ permissions:
   contents: read
 
 jobs:
+  guide:
+    uses: ./.github/workflows/guide-embarque.yml
+
   windows:
+    needs: guide
     runs-on: windows-latest
+    env:
+      CARNET_GUIDE_PAQUET: ${{ github.workspace }}/dist/guide-petits-pas
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          name: guide-embarque
+          path: dist/guide-petits-pas
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -106,9 +120,16 @@ jobs:
           retention-days: 30
 
   linux:
+    needs: guide
     runs-on: ubuntu-24.04
+    env:
+      CARNET_GUIDE_PAQUET: ${{ github.workspace }}/dist/guide-petits-pas
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          name: guide-embarque
+          path: dist/guide-petits-pas
       - name: Installer GTK, WebKit et Pango
         run: |
           sudo apt-get update
@@ -140,12 +161,19 @@ jobs:
           retention-days: 30
 
   macos:
+    needs: guide
     runs-on: macos-15
     # Non bloquant : un échec macOS ne doit pas empêcher la publication de Windows et Linux, dont
     # la conclusion déclenche publier-programmes.yml. Le retirer après plusieurs publications vertes.
     continue-on-error: true
+    env:
+      CARNET_GUIDE_PAQUET: ${{ github.workspace }}/dist/guide-petits-pas
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          name: guide-embarque
+          path: dist/guide-petits-pas
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
