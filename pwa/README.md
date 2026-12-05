@@ -457,15 +457,17 @@ restent dans Petits Pas. La publication et la recette de production ne changent 
 
 ## Guide pratique livré avec l’application
 
-Le guide se construit séparément. Préparez les captures si le guide ou ses
-illustrations en ont besoin, puis construisez le guide depuis le même commit
-que l’application.
+Le guide se construit séparément, depuis le même commit que l’application.
+Réutilisez les captures présentes. Si celles dont le guide a besoin manquent
+ou datent d’avant une modification des écrans illustrés, générez-les avec
+`bash scripts/generer-captures-site.sh` (ajoutez `--guix` sous Guix).
+Ensuite, ouvrez la PWA à l’adresse habituelle et appliquez la mise à jour
+si Petits Pas en propose une.
 
 ```sh
-bash scripts/generer-captures-site.sh --guix
-sh scripts/preparer-guide.sh
+sh scripts/preparer-guide.sh &&
 python3 scripts/construire-pwa.py --runtime .cache/pwa/runtime-314.0.7 \
-  --guide dist/guide-petits-pas --sortie dist/pwa-recette-314.0.7
+  --guide dist/guide-petits-pas --sortie dist/pwa-recette-314.0.7 &&
 python3 -m http.server --bind 127.0.0.1 --directory dist/pwa-recette-314.0.7 "${CARNET_PORT_PWA:-8006}"
 ```
 

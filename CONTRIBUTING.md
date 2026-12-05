@@ -196,8 +196,8 @@ importées dans les classes ou les écoles.
 
 ### Mettre à jour la démo après un patch
 
-Arrêter le serveur, garder le profil démo chargé et appliquer les patches
-dans l’ordre livré :
+Garder le profil démo chargé et appliquer les patches dans l’ordre livré.
+Arrêter le serveur si le changement demande un redémarrage ou une migration :
 
 ```bash
 git am /tmp/patches-petits-pas/<nom-du-patch>.patch
@@ -207,7 +207,10 @@ Appliquer ensuite les étapes qui correspondent au contenu du patch.
 
 | Changement livré | Mise à jour de la démo locale |
 | --- | --- |
-| Vue, template, script ou documentation sans migration | Conserver la base et redémarrer le serveur. |
+| Consignes internes ou configuration CI seules | Vérifier les fichiers concernés. L’application locale et sa base peuvent rester ouvertes. |
+| Texte du site ou d’une fiche publique | Exécuter `sh scripts/visualiser-site.sh` ou garder le serveur Hugo ouvert, puis consulter la page concernée sous `http://localhost:1313/`. Réutiliser les captures présentes. |
+| Vue, template ou script Django sans migration | Garder la base. Avec `runserver` en mode debug, recharger la page et redémarrer seulement si le serveur ne recharge pas le changement. |
+| Parcours du guide intégré dans le navigateur | Suivre « Guide pratique livré avec l’application » dans [pwa/README.md](pwa/README.md#guide-pratique-livré-avec-lapplication). Reconstruire le guide et la PWA du même commit, puis vérifier le parcours sur le port habituel. |
 | Migration du modèle de données, y compris une migration de données | Exécuter `python3 manage.py migrate --noinput` pour conserver la base et les essais existants, puis redémarrer. |
 | Jeu de données fictives, peuplement initial ou catalogues préchargés modifiés | Exécuter `python3 manage.py preparer_demo_locale --neuve` avec les options voulues pour voir le nouveau jeu. La reconstruction applique déjà les migrations et conserve l’ancienne démo dans un dossier daté. |
 | ZIP de recette modifiés | Exécuter `python3 manage.py preparer_demo_locale --zips` pour régénérer les fichiers sans reconstruire la base. En cas de reconstruction, ajouter simplement `--zips` à la commande. |

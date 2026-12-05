@@ -87,16 +87,14 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   modification de documentation seule ne nécessite pas de nouveau wheel.
 - Pour une livraison Petits Pas, fournir un lien de téléchargement direct
   et les commandes `git am /tmp/patches-petits-pas/<nom>.patch` dans l'ordre.
-  Après les commandes d’application, donner les commandes adaptées à la
-  démo locale : redémarrage en conservant les données, migration de la base
-  existante, reconstruction si le jeu de données fictives a changé, ou
-  régénération des ZIP si nécessaire. Indiquer aussi, à titre facultatif,
-  la commande pour repartir sur une démo neuve, avec les options Grist et
-  ZIP pertinentes. Préciser toute écriture distante et les vérifications
-  utiles. Pour un premier lancement, renvoyer aux profils
-  `.envrc.example` et `.envrc.demo.example`. Les commandes et la
-  procédure de remise à zéro Grist sont dans « Démonstration locale
-  réutilisable » de `CONTRIBUTING.md`.
+  Après le `git am`, donner le test local le plus court qui vérifie le
+  changement, avec l’adresse, la page ou le geste attendu. Utiliser le tableau
+  « Mettre à jour la démo après un patch » de `CONTRIBUTING.md`.
+  Conserver la démo et ses données par défaut. Indiquer une migration ou une
+  régénération seulement si le changement les demande. Garder la remise à
+  neuf de la démo comme commande facultative, avec les options Grist et ZIP
+  pertinentes. Préciser toute écriture distante. Pour un premier lancement,
+  renvoyer aux profils `.envrc.example` et `.envrc.demo.example`.
 - Quand un patch touche Petits Pas dans le navigateur, donner après le
   `git am` les commandes de construction (cache Pyodide par version) et
   de serveur statique sur `CARNET_PORT_PWA` (8006 par défaut), puis l’adresse
@@ -112,8 +110,8 @@ les manifestes et les sources des sites se modifient dans le dépôt applicatif.
   pratique, donner `sh scripts/visualiser-site.sh` et l’adresse de la page
   concernée sous `http://localhost:1313/`. Pour un PDF ou un rendu distinct,
   préciser sa commande de génération et le fichier à ouvrir.
-  Si un écran, une illustration ou un scénario de capture change, donner
-  aussi la commande de régénération avant la prévisualisation. Pour les
+  Réutiliser les captures présentes. Donner la commande de régénération
+  seulement si les captures nécessaires manquent ou doivent être actualisées. Pour les
   captures du site, utiliser `bash scripts/generer-captures-site.sh` et
   préciser les prérequis du navigateur au premier lancement. Avec le profil
   Guix, donner `bash scripts/generer-captures-site.sh --guix`. Dans la
