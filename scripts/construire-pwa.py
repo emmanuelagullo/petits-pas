@@ -3,7 +3,6 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
-import html
 import json
 from pathlib import Path
 import shutil
@@ -18,6 +17,7 @@ import time
 from urllib.parse import urldefrag, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from notes_pwa import page_nouveautes
 from publication import identity, release_notes
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -173,7 +173,9 @@ def main():
     copier_ressources(output / "socle")
     notes = release_notes(source['tag'])
     (output / "notes-version.md").write_bytes(notes.encode("utf-8"))
-    (output / "nouveautes.html").write_text('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nouveautés de Petits Pas</title><style>body{font:1rem system-ui;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#234}pre{white-space:pre-wrap;font:inherit;line-height:1.6}</style><h1>Nouveautés de Petits Pas</h1><p>Version ' + html.escape(source['application_version']) + '</p><pre>' + html.escape(notes) + '</pre></html>', encoding='utf-8')
+    (output / "nouveautes.html").write_text(
+        page_nouveautes(notes, source["application_version"]), encoding="utf-8",
+    )
     build = hashlib.sha256()
     build.update(json.dumps(source, sort_keys=True).encode())
     build.update((ROOT / "pwa/sw.js").read_bytes())

@@ -16,6 +16,35 @@ builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 
 
+class NotesTests(unittest.TestCase):
+    def test_structure_et_liens_du_journal(self):
+        notes = builder.release_notes("0.18", """* 0.18 — 2026-12-06
+
+Présentation de la version.
+
+** Guide pratique
+
+- Ouvrir la fiche
+  [[https://example.org/guide/][Ajouter une compétence]].
+- Consulter la version =0.18=.
+""")
+        page = builder.page_nouveautes(notes, "0.18")
+        self.assertIn("<p>Version 0.18</p>", page)
+        self.assertIn("<p>Présentation de la version.</p>", page)
+        self.assertIn("<h2>Guide pratique</h2>", page)
+        self.assertIn('<li>Ouvrir la fiche <a href="https://example.org/guide/">Ajouter une compétence</a>.</li>', page)
+        self.assertIn("<li>Consulter la version <code>0.18</code>.</li>", page)
+        self.assertNotIn("<pre>", page)
+
+    def test_html_brut_et_liens_non_https(self):
+        page = builder.page_nouveautes(
+            "<script>alerte</script> [Un lien](javascript:alerte)", "<version>",
+        )
+        self.assertIn("&lt;script&gt;alerte&lt;/script&gt; Un lien", page)
+        self.assertIn("Version &lt;version&gt;", page)
+        self.assertNotIn("javascript:", page)
+
+
 class Response(io.BytesIO):
     def __init__(self, body, length=None):
         super().__init__(body)

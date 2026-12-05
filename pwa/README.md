@@ -410,7 +410,10 @@ restauration explicitement confirmée dans l’espace habituel.
 
 La version applicative (tag commun ou `dev.<commit>`) est distincte de
 l’empreinte technique du bundle, conservée pour les caches. Les nouveautés
-embarquées sont celles de `CHANGELOG.org` au commit construit. La publication
+embarquées sont celles de `CHANGELOG.org` au commit construit. La page
+« Voir les nouveautés » présente l’introduction, les titres et les listes
+hors ligne. Les liens vers les fiches publiques ouvrent le site.
+La publication
 reste manuelle après réussite des deux jobs PWA en CI ;
 voir [PUBLICATION.md](PUBLICATION.md). Les programmes restent publiés sur
 GitHub par la commande CLI, indépendamment de GitLab Pages.

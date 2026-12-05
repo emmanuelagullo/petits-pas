@@ -7,15 +7,24 @@ Le dépôt source et les versions publiées sont disponibles à l’adresse :
 
 * À venir
 
+Le Guide pratique s’ouvre depuis Petits Pas. La recherche et les gestes
+d’ajout de compétences se retrouvent aussi dans les écrans de saisie.
+
+** Guide et travail en classe
+
 - Ouvrir le Guide pratique depuis Petits Pas et revenir à son écran de
   travail. Les fiches proposées s’adaptent aux fonctions disponibles.
 - Rechercher, créer ou reprendre une compétence depuis les vues de saisie.
   Organiser les rubriques et adapter les illustrations et les phrases
-  proposées depuis Compétences.
+  proposées depuis Compétences. Voir la fiche
+  [[https://petits-pas.gitlabpages.inria.fr/petits-pas/guide/eleves-classes/ajouter-competences/][Ajouter ou reprendre des compétences]].
 - Renommer une classe directement dans le titre de Gérer les élèves.
+** Catalogues et sauvegardes
+
 - Actualiser les catalogues Grist depuis les pages de travail en mode
   automatique, synchroniser à la demande et lire le résultat de la
-  dernière tentative.
+  dernière tentative. Voir la fiche
+  [[https://petits-pas.gitlabpages.inria.fr/petits-pas/guide/eleves-classes/parcourir-catalogues/][Parcourir les catalogues de la classe]].
 - Retrouver la sauvegarde avant une mise à jour et reporter le rappel
   de sauvegarde sur l’accueil.
 

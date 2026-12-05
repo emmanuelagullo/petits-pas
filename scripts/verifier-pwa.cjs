@@ -754,13 +754,20 @@ with zipfile.ZipFile(sys.argv[1]) as original, zipfile.ZipFile(sys.argv[2],'w',z
   }));
   assert.equal(preserved, previousVersion);
   assert.equal(await python(reopened, "from django.db import connection; connection.cursor().execute('SELECT preuve FROM pwa_test_upgrade').fetchone()[0]"), 'migration fictive');
+  await context.setOffline(true);
+  const nouveautés = await reopened.evaluate(async () => {
+    const réponse = await fetch(document.querySelector('#nouveautes').href);
+    const doc = new DOMParser().parseFromString(await réponse.text(), 'text/html');
+    return {status: réponse.status, titre: doc.querySelector('main h1')?.textContent,
+      notes: !!doc.querySelector('.notes > :is(p, ul, h2)')};
+  });
+  assert.deepEqual(nouveautés, {status: 200, titre: 'Nouveautés de Petits Pas', notes: true});
   if (config.guide) {
-    await context.setOffline(true);
     const réponse = await reopened.evaluate(async () =>
       (await fetch('./aide-petits-pas/guide/')).status);
     assert.equal(réponse, 200);
-    await context.setOffline(false);
   }
+  await context.setOffline(false);
   pass('Mise à jour explicite, ancien runtime arrêté, migration SQL appliquée, école conservée et checkpoint pré-version retenu');
   await python(reopened, "from django.db import connection; connection.cursor().execute(\"INSERT INTO django_migrations(app,name,applied) VALUES ('suivi','9999_inconnue','2026-10-02')\")");
   await assert.rejects(boot(reopened, url));

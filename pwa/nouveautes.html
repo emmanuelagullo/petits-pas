@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouveautés de Petits Pas</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+body { margin: 0; background: #f6f7f8; color: #234; font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 46rem; margin-inline: auto; padding: clamp(1rem, 5vw, 3rem); overflow-wrap: anywhere; }
+header { border-block-end: 1px solid #cdd4da; padding-block-end: 1rem; }
+h1, h2, h3 { color: #24523f; line-height: 1.25; }
+h1 { margin: 0 0 .35rem; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+h2 { margin-block: 1.75rem .5rem; font-size: 1.25rem; }
+h3 { margin-block: 1.25rem .4rem; font-size: 1.1rem; }
+header p { margin: 0; }
+.notes > p:first-child { font-size: 1.1rem; }
+ul { padding-inline-start: 1.4rem; }
+li + li { margin-block-start: .45rem; }
+a { color: #185544; text-underline-offset: .15em; }
+a:focus-visible { outline: 3px solid #345; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Nouveautés de Petits Pas</h1>
+<p>Version $version</p>
+</header>
+<div class="notes">
+$notes
+</div>
+</main>
+</body>
+</html>
