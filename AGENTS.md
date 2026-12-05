@@ -158,6 +158,11 @@ Ce fichier s'applique à l'ensemble du dépôt Petits Pas. Lire d'abord
   Les ancres, le défilement et les échanges HTMX sont synchronisés par
   `suivi/static/suivi/sommaire-page.js`. Toute extraction dans Pas Communs
   doit garder la structure des rubriques et les retours métier dans Petits Pas.
+- Navigation des classes : partager le fil d’Ariane avec
+  `suivi/partiels/ariane.html`. Le dernier libellé désigne la page affichée ;
+  les liens suivent le chemin réel. Après un renommage sur place, actualiser
+  le titre et le nom de classe dans le fil d’Ariane dans la même réponse.
+  Conserver l’alignement et la hauteur du titre en édition.
 - Déploiement et atelier : `DEPLOIEMENT.org`, `ATELIER-PEDAGOGIQUE.org`,
   `REPRODUCTIBILITE.org`.
 - Identités et autorisations : `POLITIQUE-AUTORISATION.org`,
@@ -220,6 +225,11 @@ Ce fichier s'applique à l'ensemble du dépôt Petits Pas. Lire d'abord
   ZIP progressifs et décompression par fichier vers des blobs immuables. `lazy_media.js` dépend
   des nœuds Emscripten du runtime épinglé ; requalifier avant de le changer.
   Ne pas écrire en place dans les blobs confirmés ni contourner les vues médias.
+  Le rappel à l’accueil repose sur les changements depuis le dernier ZIP
+  préparé et se reporte de sept jours. La sauvegarde avant mise à jour reste
+  accessible à côté de la commande de mise à jour. Pour ces deux accès aux
+  sauvegardes, demander la connexion au moment de l’action si nécessaire et
+  ouvrir ensuite les sauvegardes locales.
   `scripts/publication.py` partage identité, notes et manifestes de candidats.
   Les notes restent dans `CHANGELOG.org` : À venir sur main, rubrique du tag
   pour une version numérotée. Les programmes se publient automatiquement sur
@@ -463,10 +473,30 @@ exports d'école.
   manière groupée. Le réglage reste facultatif et l'action principale valide
   directement le choix affiché. Garder des notices compactes communes au ZIP
   et à Grist, avec des exceptions individuelles seulement si nécessaire.
-- Pour un futur partage pédagogique, distinguer l'ajout au catalogue de la
-  décision de classe. Exclure les données d'élèves, le suivi libre ciblé et les
-  médias privés. Vérifier les droits et l'isolation entre écoles sur serveur,
-  ainsi que les échanges entre profils, y compris la PWA hors ligne.
+- Dans Compétences, séparer le référentiel utilisé par la classe, les
+  compétences mises à disposition par l’école et celles des autres
+  référentiels. Distinguer une compétence masquée d’une compétence retirée
+  du suivi. Partager le bandeau, la recherche, la création et les rubriques
+  entre Compétences, la fiche élève et la saisie collective. La recherche
+  reste visible dans Compétences et commence repliée à chaque connexion
+  dans les vues de saisie. Préremplir section et rubrique quand le contexte
+  le permet. Depuis la saisie collective, création et reprise aboutissent
+  à la compétence ; le retour la remet en évidence avec une recherche vide.
+- Organiser les rubriques depuis Compétences, pour le référentiel éditable.
+  Réutiliser la présentation des rubriques et les commandes compactes.
+  Garder renommage et commandes sur place, préserver les plis et la position
+  après action, et proposer une commande clavier équivalente au glisser.
+- Pour un ZIP pédagogique, distinguer l’ajout de compétences au référentiel
+  courant et l’ajout d’un référentiel ou d’une édition au catalogue. Garder
+  la prévisualisation et la confirmation dans leur contexte. Le choix du
+  fichier peut déclencher son examen ; l’import reste un geste explicite.
+- Distinguer le suivi d’un catalogue Grist, la collaboration et l’adoption
+  d’une édition par la classe. Exclure les données d’élèves, les suivis
+  ciblés et les images privées des publications pédagogiques. Factoriser
+  l’actualisation depuis les pages de travail, avec une commande manuelle.
+  Mettre en avant la dernière tentative, son résultat et un diagnostic
+  exploitable. Tester les échanges entre deux profils indépendants, puis
+  vérifier le retrait du partage et le nettoyage du lien d’invitation.
 
 ## Aides contextuelles et erreurs compréhensibles
 
@@ -492,6 +522,13 @@ deux produits. Les mots et règles métier restent dans chaque application ; le
 socle ne fournit un composant que si des usages réels justifient son extraction.
 Vérifier les parcours modifiés au clavier, sur écran étroit et sans JavaScript ;
 distinguer les tests du HTML des observations réelles en navigateur.
+
+Le guide intégré conserve le bandeau de l’application et nomme l’écran de
+retour. Le retour à la recherche restaure la saisie. Garder une seule source
+Hugo et adapter les fiches, leurs renvois et la recherche selon les fonctions
+réellement disponibles. Dans un bloc `guide-selon`, garder le Markdown et
+les renvois ; placer les composants Hugo qui produisent du HTML hors du bloc.
+Préserver la séparation entre le cache des captures et les données de l’école.
 
 ## Suivi libre (#SL1–4)
 

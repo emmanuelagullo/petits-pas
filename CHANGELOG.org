@@ -7,6 +7,18 @@ Le dépôt source et les versions publiées sont disponibles à l’adresse :
 
 * À venir
 
+- Ouvrir le Guide pratique depuis Petits Pas et revenir à son écran de
+  travail. Les fiches proposées s’adaptent aux fonctions disponibles.
+- Rechercher, créer ou reprendre une compétence depuis les vues de saisie.
+  Organiser les rubriques et adapter les illustrations et les phrases
+  proposées depuis Compétences.
+- Renommer une classe directement dans le titre de Gérer les élèves.
+- Actualiser les catalogues Grist depuis les pages de travail en mode
+  automatique, synchroniser à la demande et lire le résultat de la
+  dernière tentative.
+- Retrouver la sauvegarde avant une mise à jour et reporter le rappel
+  de sauvegarde sur l’accueil.
+
 * 0.17 — 2026-11-29
 
 Cette version facilite le travail sur le référentiel de la classe et les

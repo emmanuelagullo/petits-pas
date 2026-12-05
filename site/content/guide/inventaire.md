@@ -87,7 +87,7 @@ Les statuts employés sont :
 | --- | --- | --- |
 | Créer une classe pour une année scolaire | Disponible | Direction ; la classe commence « en préparation ». |
 | Attribuer un responsable puis activer la classe | Disponible | Direction ; activation impossible sans responsable actif. |
-| Renommer une classe | Absent | Aucun formulaire actuellement. |
+| [Renommer une classe]({{< relref "/guide/eleves-classes/ajouter-eleves" >}}) | Disponible | Responsable de la classe ou direction, depuis le titre dans Gérer les élèves. |
 | Archiver ou supprimer une classe | Absent | Le modèle prévoit un état archivé, sans parcours d’interface. |
 | Coller une liste de nouveaux élèves | Disponible | Responsable ou direction selon le périmètre. |
 | Ajouter un élève déjà connu | Disponible | Direction. |
@@ -182,7 +182,7 @@ dimensions et budget total.
 ## Écarts restant ouverts
 
 Le guide ne présente pas comme disponibles les parcours que l’interface ne
-propose pas encore : choix entre plusieurs écoles, renommage et archivage d’une
+propose pas encore : choix entre plusieurs écoles et archivage d’une
 classe. La création d’une
 trace vide reste techniquement acceptée et est signalée dans la fiche
 concernée. Les opérations d’exploitation restent séparées des gestes
