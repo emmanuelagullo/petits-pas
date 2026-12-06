@@ -30,6 +30,16 @@ Pour partir d’un élève et retrouver ses compétences, ouvrez plutôt
 Après avoir choisi une compétence pour la classe, vous pouvez aussi
 [ajouter une même trace à plusieurs élèves]({{< relref "/guide/observer/traces-communes" >}}).
 
+### Ajouter une compétence pendant la saisie
+
+Utilisez **+ Ajouter une compétence** dans la rubrique ou sous-rubrique
+concernée. Depuis **Rechercher une compétence**, vous pouvez aussi reprendre
+une compétence existante ou créer celle que vous cherchez. Pour une création,
+le **Référentiel de la classe** est proposé si vous pouvez le modifier.
+Vous pouvez sélectionner des élèves à la place. Après validation, la page de
+saisie de la compétence s’ouvre. Voir les
+[gestes d’ajout et de reprise]({{< relref "/guide/eleves-classes/ajouter-competences" >}}).
+
 ### Ajouter des traces individuelles
 
 Ouvrir le **+** de l’élève dans la liste de la compétence. **Enregistrer la trace**

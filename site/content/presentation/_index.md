@@ -109,8 +109,10 @@ Leurs compétences sont déjà classées par domaine et sous-domaine. Rémi peut
 [adapter un libellé ou masquer une compétence]({{< relref "/guide/eleves-classes/adapter-competences" >}})
 pour les prochaines saisies.
 
-Dans les deux cas, pour ajouter une compétence, Rémi commence par taper
-quelques mots dans **Compétences**. Il peut reprendre un résultat existant.
+Dans les deux classes, Rémi peut [ajouter ou reprendre une compétence]({{< relref "/guide/eleves-classes/ajouter-competences" >}})
+depuis **Saisir pour toute la classe**, au moment où il prépare ses observations,
+ou depuis la fiche d’un élève. Pour préparer le référentiel et explorer d’autres
+sources, il ouvre **Compétences** et tape quelques mots du libellé.
 
 {{< capture-guide src="captures/presentation/resultats.png" alt="Résultats de la recherche de compétences sur le mot crayon" caption="La recherche garde les rubriques des compétences retrouvées." >}}
 

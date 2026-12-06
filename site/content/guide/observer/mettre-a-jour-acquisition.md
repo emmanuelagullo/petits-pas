@@ -33,6 +33,11 @@ d’**Activer le suivi pour cet élève** dans la rubrique concernée. Si la cla
 ne dispose d’aucune correspondance, elle peut proposer une compétence d’un
 autre référentiel. **Ajouter au suivi** présélectionne l’élève ouvert.
 
+Si vous décidez d’en créer une, **+ Ajouter une compétence** dans la rubrique
+ouvre le formulaire avec l’élève déjà sélectionné. Vous pouvez élargir le
+suivi à d’autres élèves ou choisir **Référentiel de la classe** si vous pouvez
+le modifier. Voir [Ajouter ou reprendre une compétence]({{< relref "/guide/eleves-classes/ajouter-competences" >}}).
+
 Le clic rapide utilise la date du jour pour le nouvel état. La dernière date de
 réussite est conservée séparément lorsque l’état change.
 

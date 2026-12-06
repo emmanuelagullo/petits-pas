@@ -10,48 +10,23 @@ depart = "Suivi d’un élève, ou Saisir pour toute la classe → catégorie �
 statut = "disponible"
 +++
 
-Cette création concerne seulement les élèves sélectionnés et ne modifie pas le
-référentiel commun. Pour rendre une compétence disponible à toute la classe,
-utiliser [Ajouter une compétence au référentiel de la classe]({{< relref "/guide/eleves-classes/ajouter-competences" >}}).
+Le suivi ciblé convient à un élève ou à un groupe, même si la classe utilise
+déjà un référentiel. Le même formulaire propose aussi un suivi commun.
+Voir [les trois points d’entrée et leurs choix par défaut]({{< relref "/guide/eleves-classes/ajouter-competences" >}}).
 
-## Se repérer dans la fiche élève
+## Ouvrir le suivi et, si utile, constater une réussite
 
-Les rubriques et sous-rubriques sont ouvertes au départ. Utiliser **Tout déplier**
-ou **Tout replier** pour ajuster la vue. La barre de recherche et le choix de
-section filtrent les compétences. Si une compétence de la classe apparaît avec
-**Activer le suivi pour cet élève**, utiliser cette action pour la reprendre
-sans créer de doublon. Le suivi commence sans attribuer de réussite.
-Les commandes **Carnet et parcours** sont en bas de la fiche.
+Dans **Choisir qui suivra cette compétence**, sélectionnez **Élèves
+sélectionnés**. Depuis la fiche élève, cet élève est déjà coché. Depuis une
+création en saisie collective, ajustez la liste des élèves précochés.
+**Tout sélectionner** coche les élèves actuellement inscrits.
 
-## Créer une compétence et commencer son suivi
-
-1. Dans une rubrique ou sous-rubrique, même vide, choisir **+ Ajouter une compétence**.
-   Le formulaire s’ouvre avec le classement déjà renseigné. Depuis la barre de
-   recherche, **+ Créer une compétence** ouvre le même formulaire.
-2. Saisir la **Description de la compétence**. Dans **Choisir qui suivra cette
-   compétence**, sélectionner **Élèves sélectionnés**, puis cocher les élèves
-   concernés. **Tout sélectionner** coche les élèves actuellement inscrits.
-3. Dans **Classement de la compétence**, choisir le domaine. La liste des
-   sous-domaines se limite à ce domaine ; **Sans sous-domaine** classe directement
-   la compétence dans le domaine. Un changement de domaine retire le sous-domaine
-   devenu incompatible. Si le domaine n’en possède pas, un message remplace la liste.
-   Sans JavaScript, les sous-domaines sont regroupés par domaine ; choisir dans
-   le groupe correspondant. Une association incohérente est refusée à l’enregistrement.
-   Vérifier aussi la section et les élèves concernés.
-4. Dans **Compléments facultatifs → Réussite et trace → Réussite**, choisir **Enregistrer une réussite** si le constat est déjà fait,
-   pour placer la compétence à l’état **Réussi**. Laisser cette option décochée pour ouvrir le suivi sans
-   attribuer de réussite. Elle ne commande ni la trace
-   ni l’illustration. Renseigner la **Date du constat** si vous enregistrez une
-   réussite ou une trace ; la date n’est pas nécessaire pour ouvrir le suivi seul.
-   Elle est commune à ces deux rubriques ; l’illustration possède un encadré séparé.
-5. Au besoin, ouvrir **Ajouter une trace** pour un commentaire
-   et/ou une photo. Une trace seule ne valide pas la compétence.
-6. Au besoin, ouvrir **Illustration de la compétence** pour choisir
-   une icône. Cette illustration commune reste distincte des photos des traces.
-   Ensuite, cliquer sur l’illustration ou **Modifier l’illustration** dans la page
-   de compétence permet de la changer ou d’importer une image pour cette classe.
-7. Cliquer sur **Enregistrer**. La page habituelle de compétence permet ensuite
-   de modifier les états, d’ajouter des traces et de régler le suivi par élève.
+Dans **Compléments facultatifs → Réussite et trace**, vous pouvez
+**Enregistrer une réussite** ou **Ajouter une trace**. Pour ouvrir le suivi
+seul, laissez ces options décochées. Renseignez la **Date du constat** si
+vous enregistrez une réussite ou une trace. Une trace seule ne valide pas
+la compétence. L’**Illustration de la compétence** se règle séparément.
+Cliquez sur **Créer la compétence**.
 
 La compétence possède une identité durable. Une réussite est un événement daté ;
 l’état courant **Réussi** reste modifiable. Une réussite passée et ses traces
@@ -80,10 +55,8 @@ L’activation n’attribue aucune réussite, trace ni photo. La réactivation r
 les observations conservées, sans nouvelle réussite automatique. Désactiver le
 suivi retire la compétence du compteur actif de cet élève sans effacer son parcours.
 
-Le dépliable **Retrouver une compétence déjà créée**, près de sa description,
-permet aussi de reprendre une compétence dans une nouvelle classe ou année.
-Cette reprise exige un accès pédagogique à un usage antérieur ; elle ouvre
-le suivi des élèves sélectionnés sans recopier leurs anciennes réussites.
+Si la compétence existe déjà pour d’autres élèves, la recherche de la fiche
+élève permet d’**Activer le suivi pour cet élève** dans la rubrique concernée.
 
 ## Corriger la date d’une réussite
 
@@ -123,9 +96,6 @@ Seul le responsable crée une réussite ou change les élèves concernés. Les
 associés et contributeurs gardent leurs droits habituels sur les traces ;
 la direction seule n’accède pas au suivi pédagogique. Une classe close refuse
 les nouvelles saisies et changements de portée.
-
-Ces fonctions sont présentes dans le code du chantier Suivi libre. Vérifier
-que la version de votre application les intègre.
 
 {{< capture-guide src="captures/guide/observer/suivi-libre.png" alt="Compétences de la classe fictive des Cerfs-volants" caption="Le suivi collectif conserve les domaines et sous-domaines." >}}
 

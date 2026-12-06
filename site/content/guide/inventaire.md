@@ -205,7 +205,7 @@ passe.
 | Je voudrais… | Pour qui ? | État | Limite |
 | --- | --- | --- | --- |
 | Relier deux compétences | Responsable ou direction ; consultation selon les droits de classe | Disponible | Liens orientés annuels ; aucun transfert automatique de suivi ou de média. |
-| Ajouter ou reprendre une compétence | Responsable ou direction | Disponible | Reprise explicite par classe et année ; aucune réussite copiée. |
+| [Ajouter ou reprendre une compétence]({{< relref "/guide/eleves-classes/ajouter-competences" >}}) | Responsable ou direction selon le point d’entrée | Disponible | Saisie collective, fiche élève ou Compétences. Suivi commun ou ciblé selon les droits ; aucune réussite copiée lors d’une reprise. |
 | [Recevoir un ZIP de compétences]({{< relref "/guide/eleves-classes/importer-zip-competences" >}}) | Responsable de classe | Disponible | Ajouter au référentiel de la classe ou à son catalogue. Aperçu avant confirmation. |
 | Rechercher et organiser les compétences de la classe | Responsable ou direction | Disponible | Filtres, déplacement et masquage selon les droits ; observations conservées. |
 | Organiser les rubriques | Responsable ou direction | Disponible | Ordre, noms et visibilité de la classe pour cette année. |

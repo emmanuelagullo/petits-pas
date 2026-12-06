@@ -1,165 +1,97 @@
 +++
 title = "Ajouter ou reprendre une compétence"
-description = "Créer une compétence propre à l’école ou à une classe, puis la reprendre sans copier les réussites."
+description = "Créer ou reprendre une compétence depuis la saisie collective, la fiche d’un élève ou Compétences, puis choisir qui la suivra."
 fiche = true
 categorie = "eleves-classes"
 publics = ["responsable", "direction"]
 intentions = ["compétence", "ajout", "créer", "reprendre", "référentiel", "rentrée"]
 prerequis = "Vous pouvez gérer les compétences de la classe ou proposer des compétences au niveau de l’école."
-depart = "Classe → Compétences, ou Référentiels de l’école → Compétences proposées aux classes"
+depart = "Classe → Saisir pour toute la classe, fiche d’un élève, ou Compétences"
 statut = "disponible"
 +++
 
-À l’ouverture de **Compétences**, la liste est centrée sur ce que la classe
-utilise déjà. Recherchez un libellé ou ouvrez le filtre **Parcourir** pour
-regarder un autre référentiel. Pour modifier ce que la classe utilise,
-voir [Adapter les compétences]({{< relref "/guide/eleves-classes/adapter-competences" >}})
-et [Organiser les rubriques]({{< relref "/guide/eleves-classes/organiser-rubriques" >}}).
+## Choisir d’où partir
 
-## Étapes
+Depuis **Saisir pour toute la classe**, ajoutez une compétence au moment où
+vous vous apprêtez à l’observer. Depuis la fiche d’un élève, partez de son suivi.
+Ouvrez **Compétences** pour préparer le référentiel, parcourir explicitement
+d’autres référentiels ou modifier une compétence existante.
 
-1. Ouvrir **Compétences** dans la classe et taper quelques mots du libellé.
-   Choisir la section dans le bandeau. Ouvrir **Filtres** pour préciser le domaine ou le sous-domaine.
-   Dans **Parcourir**, choisissez les ajouts déjà faits à votre référentiel,
-   les propositions de l’école, les ajouts des autres classes que vous
-   gérez ou un référentiel disponible.
-2. Sur un résultat, **Voir le suivi** ouvre la liste des élèves de cette
-   compétence. **Ajouter au suivi**, quand il est proposé, permet de choisir
-   les élèves concernés. **Ajouter cette compétence à la classe**, quand il
-   est proposé, rend la compétence disponible à toute la classe.
-3. Si une correspondance est écartée par les filtres, suivre le lien proposé
-   pour la retrouver. Si la recherche ne trouve pas la compétence, ouvrir
-   **+ Créer une compétence**. Dans le formulaire, choisir **Référentiel de la
-   classe** pour les élèves actuels et futurs, ou **Élèves sélectionnés** pour
-   les élèves choisis.
-4. Vérifier le libellé, la section, le domaine et le sous-domaine si utile,
-   puis enregistrer.
+| Depuis | Pour commencer | Choix proposé pour une création |
+| --- | --- | --- |
+| **Saisir pour toute la classe** | Ouvrez la rubrique travaillée ou cherchez quelques mots. | **Référentiel de la classe**. Si vous choisissez **Élèves sélectionnés**, les élèves de la classe sont déjà cochés : ajustez la liste. |
+| **Fiche d’un élève** | Ouvrez la rubrique concernée ou **Rechercher une compétence**. | **Élèves sélectionnés**, avec cet élève coché. |
+| **Compétences** | Cherchez un libellé ou ouvrez le référentiel éditable de la classe. | **Référentiel de la classe**. Pour un ajout ciblé, choisissez les élèves concernés. |
 
-### Retrouver une compétence ou en créer une
+Les deux choix sont proposés depuis les trois écrans si vous avez le droit
+de modifier le référentiel. **Référentiel de la classe** concerne les élèves
+actuels et futurs. **Élèves sélectionnés** concerne les inscriptions actuelles,
+même si vous cochez toute la classe.
 
-Dans le formulaire, Petits Pas indique sous la description si une compétence de la
-classe ou d’un autre référentiel disponible porte déjà le même libellé.
-Vous pouvez retrouver son suivi, l’ajouter quand elle est disponible ou créer
-une compétence distincte. Si vous avez déjà
-choisi de créer une compétence distincte dans les résultats, ce choix vaut tant
-que le libellé et les correspondances déjà présentées restent les mêmes.
+{{< capture-guide src="captures/presentation/saisie-classe.png" alt="Liste des compétences en saisie collective chez Les Mésanges" caption="En saisie collective, partez de la rubrique travaillée ou de la recherche." >}}
 
-Si le formulaire connaît la section (celle de l’élève, du filtre ou de la
-classe lorsqu’elle est unique), **Repère de section** est déjà renseigné.
-Si la classe est vide ou réunit plusieurs sections sans choix plus précis,
-sélectionnez celle de la nouvelle compétence.
+## Rechercher, reprendre ou créer
 
-Dans **Compétences**, **Compétences mises à disposition par l’école** présente
-séparément les propositions de l’école. Pour qu’une proposition entre dans
-le suivi de votre classe, utilisez **Ajouter cette compétence à la classe**.
+1. Si vous connaissez la rubrique ou sous-rubrique, cliquez sur **+ Ajouter
+   une compétence** à cet endroit. Le classement est déjà renseigné. Vous
+   pouvez aussi rechercher le libellé puis utiliser **+ Créer** à côté de la
+   recherche. Le texte déjà saisi est repris dans le formulaire.
+2. Si une compétence convient déjà, ouvrez son suivi. Sur la fiche élève,
+   **Activer le suivi pour cet élève** permet d’utiliser une compétence déjà
+   suivie pour d’autres élèves. Pour un résultat venu d’un autre référentiel,
+   **Ajouter au suivi** permet de vérifier qui suivra la compétence. Depuis
+   la saisie collective, cette reprise propose les élèves de la classe et
+   vous pouvez choisir la portée avant de valider. Une reprise ne copie
+   aucune réussite.
+3. Pour créer, vérifiez la **Description de la compétence**, le classement
+   et le **Repère de section**. La section peut être préremplie par le filtre,
+   la fiche de l’élève ou le niveau d’une classe à section unique.
+   Sous **Choisir qui suivra cette compétence**, vérifiez la portée puis
+   cliquez sur **Créer la compétence**.
 
-{{< capture-guide src="captures/presentation/resultats.png" alt="Résultats de la recherche de compétences sur le mot crayon" caption="La recherche garde les rubriques des compétences retrouvées." >}}
+Si le formulaire retrouve une compétence au même libellé, il permet de
+consulter son suivi ou de la reprendre. Utilisez **Créer une compétence
+distincte** quand il s’agit bien d’un autre apprentissage. Une éventuelle
+réussite ou trace à la création se règle dans les
+[compléments d’un suivi ciblé]({{< relref "/guide/observer/ajouter-reussite" >}}).
 
-{{< capture-guide src="captures/presentation/recherche.png" alt="Recherche d’une compétence et proposition de création quand elle n’existe pas" caption="Rémi peut créer la compétence recherchée et choisir à qui elle sera proposée." >}}
+{{< capture-guide src="captures/guide/observer/ajouter-reussite.png" alt="Formulaire de création ouvert depuis la saisie collective, avec le suivi ciblé sélectionné" caption="Chez Les Cerfs-volants, Rémi a choisi Élèves sélectionnés pour limiter le suivi à un groupe." >}}
 
-### Chercher dans un autre référentiel
+Après création ou reprise depuis **Saisir pour toute la classe**, Petits Pas
+ouvre la saisie de la compétence. En revenant à la liste collective, vous
+retrouvez la compétence mise en évidence et le champ de recherche vide.
+Depuis la fiche élève, le formulaire de création revient à cette fiche.
+Depuis **Compétences**, retrouvez l’ajout dans la liste.
 
-Dans **Filtres → Parcourir**, choisissez un référentiel disponible. Pour en découvrir d’autres, ouvrez [Parcourir les catalogues de la classe]({{< relref "/guide/eleves-classes/parcourir-catalogues" >}}).
+## Parcourir les référentiels et gérer les ajouts depuis Compétences
 
-{{< capture-guide src="captures/presentation/sources.png" alt="Filtres de la page Compétences avec le choix du référentiel" caption="Les filtres permettent de chercher dans le référentiel de la classe ou de parcourir un autre référentiel." >}}
+Ouvrez **Filtres → Parcourir** pour choisir explicitement un référentiel.
+Vous y trouvez notamment les **Compétences mises à disposition par l’école**
+et les référentiels disponibles à la reprise. **Ajouter cette compétence à
+la classe**, lorsqu’il est proposé, l’ajoute au suivi de la classe.
+Si vous souhaitez explorer d’autres sources, consultez
+[les catalogues de la classe]({{< relref "/guide/eleves-classes/parcourir-catalogues" >}}).
 
-## Résultat attendu
+{{< capture-guide src="captures/presentation/resultats.png" alt="Résultats de la recherche de compétences sur le mot crayon" caption="Les résultats de la recherche restent classés par rubrique." >}}
 
-Créer dans une classe retient l’ajout uniquement dans cette classe annuelle.
-Créer pour l’école le propose aux classes de cette année : chacune choisit de
-le reprendre. La direction peut aussi **Proposer aux classes**
-un ajout créé par une classe. Cette proposition conserve son identité et son
-origine ; elle ne l’ajoute automatiquement à aucune autre classe.
+{{< capture-guide src="captures/presentation/recherche.png" alt="Recherche d’une compétence et proposition de création quand elle n’existe pas" caption="Depuis Compétences aussi, la recherche peut préparer une création." >}}
 
-Reprendre ne crée pas une nouvelle compétence et ne copie aucune réussite.
-Les nouvelles observations sont saisies pour les élèves concernés, comme pour
-les compétences de la base. Les ajouts apparaissent dans les rubriques et sous-rubriques de la classe.
+{{< capture-guide src="captures/presentation/sources.png" alt="Filtres de la page Compétences avec le choix du référentiel" caption="Le filtre Parcourir permet de choisir dans quel référentiel chercher." >}}
 
-Pour une compétence créée dans la classe, modifier directement **Libellé de
-la compétence**. Pour décrire une autre compétence, créer une nouvelle compétence.
-Le texte à la création reste conservé dans **Origine de cet ajout**.
+Pour reformuler, déplacer ou retirer une compétence du suivi, voir
+[Adapter les compétences]({{< relref "/guide/eleves-classes/adapter-competences" >}}).
+Pour modifier les noms, l’ordre ou la visibilité des rubriques, voir
+[Organiser les rubriques]({{< relref "/guide/eleves-classes/organiser-rubriques" >}}).
 
-Le bouton **Proposer cette compétence dans les prochaines saisies** indique si
-elle est disponible pour les prochaines observations. Le désactiver ne retire
-pas les observations déjà enregistrées dans le parcours.
+## Proposer à l’école ou reprendre à la rentrée
 
-Pour un ajout repris, **Garder le libellé d’origine** conserve le texte de sa
-création ; **Utiliser mon libellé** permet une reformulation propre à la classe.
-Si l’école a proposé un autre texte pour cette année, le choix s’appelle
-**Suivre le libellé de l’école**, y compris pour un ajout créé dans la classe.
+La direction peut créer un ajout depuis **Référentiels de l’école** ou
+proposer aux classes un ajout déjà créé dans une classe. Chaque classe
+choisit de le reprendre. La proposition conserve son identité et son origine.
 
-## Corriger un classement ou retrouver un doublon
-
-Dans **Compétences**, ouvrir le menu **⋯** sur la ligne concernée.
-Pour un ajout modifiable, **Modifier** donne accès au libellé et, selon les
-droits, à la correction de la section et du classement. **Déplacer…** permet
-de choisir la rubrique et la sous-rubrique d’affichage dans cette classe.
-Les observations restent rattachées à la compétence.
-Quand un ajout est partagé, la direction voit les utilisations avant d’enregistrer.
-Les carnets clôturés gardent le classement conservé à la clôture.
-
-Pour départager deux libellés identiques, vérifier la source, les élèves suivis
-et les observations de chaque entrée. **Retirer du suivi** retire l’entrée des prochaines
-saisies en conservant son historique. Pour la retrouver, ouvrir **Filtres**,
-cocher **Inclure les compétences retirées du suivi**, puis choisir **Remettre dans le suivi** sur
-la compétence. **Inclure les rubriques masquées** sert à afficher les rubriques
-masquées dans leur ensemble.
-
-## Changement de base et rentrée
-
-Un ajout retenu reste présent lors d’un changement de base dans l’année.
-L’aperçu du changement le compte séparément des compétences de la base.
-À la nouvelle année, choisir explicitement les ajouts à reprendre. Les réglages
-de libellé et de masquage de l’année précédente ne sont pas recopiés.
-
-Masquer retire l’ajout des prochaines saisies, en conservant ses observations
-antérieures. Il peut être montré à nouveau. À la clôture, le carnet conserve
-le dernier état de la classe ; les changements ultérieurs des propositions
-de l’école ne modifient plus ce carnet.
-
-## Limites et refus
-
-- Les [rubriques personnalisées de la classe]({{< relref "/guide/eleves-classes/organiser-rubriques" >}})
-  servent au classement local. Les textes de la source restent consultables.
-- Un texte identique n’assimile jamais deux compétences. [Relier deux compétences]({{< relref "/guide/eleves-classes/relier-competences" >}})
-  permet d’expliquer un rapprochement sans copier de réussite.
-- Une classe close reste consultable. Une classe peut démarrer avec des catégories seules. Si la base ou les choix
-  ont changé, reconsulter la page avant d’enregistrer.
-- Pour proposer un ancien ajout de l’école à la rentrée, la direction consulte
-  la nouvelle année et clique sur **Proposer aux classes**.
-  Les responsables peuvent aussi reprendre leurs ajouts précédents lorsqu’ils
-  gèrent encore le référentiel de la classe qui les utilisait.
-
-Voir aussi [adapter les libellés et masquer]({{< relref "/guide/eleves-classes/adapter-competences" >}})
-et [choisir une base]({{< relref "/guide/eleves-classes/choisir-referentiel" >}}).
-
-## Ajouter seulement pour certains élèves
-
-Pour commencer depuis la fiche d’un élève ou dans **Saisir pour toute la classe**, utiliser **+ Ajouter une compétence** quand le bouton est proposé dans la rubrique.
-
-Dans l’école fictive, connectez-vous avec le compte **Enseignant** pour ouvrir
-**Les Cerfs-volants**. Cette classe a commencé avec des rubriques sans compétences
-prédéfinies. Dans **Saisir pour toute la classe**, ouvrez **+ Ajouter une
-compétence** dans une rubrique et essayez le parcours ciblé avec des élèves
-fictifs. Avec **Les Mésanges**, qui utilisent une base, retrouvez la recherche
-et le classement en sous-domaines.
-
-{{< capture-guide src="captures/guide/observer/ajouter-reussite.png" alt="Formulaire de création d’une compétence pour des élèves fictifs" caption="Le suivi porte sur les élèves choisis. La saisie d’une réussite reste facultative." >}}
-
-Voir [le suivi libre et ses règles]({{< relref "/guide/observer/ajouter-reussite" >}}).
-
-Dans le référentiel de la classe, **+ Ajouter une compétence** ouvre le
-formulaire avec la rubrique ou la sous-rubrique déjà renseignée. Les
-emplacements vides sont accessibles hors recherche, si le référentiel
-est ouvert à la modification.
-
-Dans **Compétences**, la recherche conserve l’ordre des domaines et sous-domaines.
-Les rubriques qui contiennent des résultats s’ouvrent pendant la recherche.
-Dans le filtre **Parcourir**, les référentiels des autres classes actives de
-l’école montrent leurs compétences communes visibles. Leurs suivis d’élèves
-restent accessibles selon les autorisations habituelles.
-
-Depuis **Compétences → Catalogues et partage**, ouvrez le catalogue concerné
-pour retrouver ses référentiels et les réglages de mise à jour. **Voir les changements** détaille les écarts. **Marquer comme vu**
-enregistre l’état examiné par l’équipe. Une nouvelle édition peut être choisie
-depuis le résumé de mise à jour quand elle appartient au référentiel de la classe.
+Un ajout retenu reste présent si la classe change de base pendant l’année.
+À la rentrée, choisissez explicitement les ajouts à reprendre. Une classe
+close reste consultable et son carnet conserve l’état de la clôture.
+Pour les droits et les choix annuels, voir
+[Les référentiels de l’école]({{< relref "/guide/eleves-classes/referentiels-ecole" >}})
+et [Préparer la rentrée]({{< relref "/guide/eleves-classes/preparer-rentree" >}}).
