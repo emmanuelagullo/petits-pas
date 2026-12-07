@@ -251,6 +251,7 @@ deploiement-persistant-local:
         - .env.example
         - .gitlab-ci.yml
         - ".gitlab/ci/**/*"
+        - CHANGELOG.org
         - MATRICE-AUTORISATIONS.org
         - MODELE-IDENTITES-ET-AFFECTATIONS.org
         - PLAN-IMPLEMENTATION-AUTORISATIONS.org
@@ -390,6 +391,7 @@ pages:
         - .env.example
         - .gitlab-ci.yml
         - ".gitlab/ci/**/*"
+        - CHANGELOG.org
         - MATRICE-AUTORISATIONS.org
         - MODELE-IDENTITES-ET-AFFECTATIONS.org
         - PLAN-IMPLEMENTATION-AUTORISATIONS.org
