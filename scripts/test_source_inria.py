@@ -1,4 +1,6 @@
 """Le miroir refuse une version non qualifiée et une archive hors périmètre."""
+from email.message import Message
+from io import BytesIO
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,6 +13,24 @@ SHA = "a" * 40
 
 
 class SourceInriaTests(unittest.TestCase):
+    def test_reponse_api_illisible_puis_json(self):
+        provisoire = BytesIO(b"R\xe9ponse proxy")
+        provisoire.headers = Message()
+        valide = BytesIO(b'{"id": 56}')
+        valide.headers = Message()
+        with patch.object(source.urllib.request, "urlopen", side_effect=[provisoire, valide]) as appel, patch.object(source.time, "sleep"):
+            self.assertEqual(source.json_request(source.API + "/projects/12/pipelines/56"), {"id": 56})
+        self.assertEqual(appel.call_count, 2)
+        self.assertEqual(appel.call_args.args[0].get_header("Accept"), "application/json")
+
+    def test_reponse_api_illisible_persistante(self):
+        reponses = [BytesIO(b"R\xe9ponse proxy") for _ in range(3)]
+        for reponse in reponses:
+            reponse.headers = Message()
+        with patch.object(source.urllib.request, "urlopen", side_effect=reponses), patch.object(source.time, "sleep"):
+            with self.assertRaisesRegex(ValueError, "après trois tentatives"):
+                source.json_request(source.API + "/projects/12/pipelines/56")
+
     def responses(self):
         return [
             {"id": 12, "path_with_namespace": source.PROJECT},

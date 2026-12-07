@@ -2,6 +2,7 @@
 import json
 import re
 import stat
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -14,12 +15,25 @@ MAX_BYTES = 256 * 1024**2
 
 
 def json_request(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "PetitsPas-publication-education"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        raw = response.read(8 * 1024**2 + 1)
-    if len(raw) > 8 * 1024**2:
-        raise ValueError("Réponse API trop volumineuse.")
-    return json.loads(raw)
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "PetitsPas-publication-education", "Accept": "application/json",
+    })
+    for tentative in range(3):
+        with urllib.request.urlopen(request, timeout=60) as response:
+            type_reponse = response.headers.get_content_type()
+            raw = response.read(8 * 1024**2 + 1)
+        if len(raw) > 8 * 1024**2:
+            raise ValueError("Réponse API trop volumineuse.")
+        try:
+            return json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            if tentative == 2:
+                endpoint = urllib.parse.urlsplit(url)
+                raise ValueError(
+                    f"Réponse API illisible après trois tentatives : "
+                    f"{endpoint.hostname}{endpoint.path} ({type_reponse})."
+                ) from error
+            time.sleep(tentative + 1)
 
 
 class SourceEnAttente(ValueError):
