@@ -14,12 +14,13 @@
 {% endif %}
 {% if partage.actif %}<details{% if changer_espace %} open{% endif %}>
 {% include "suivi/partiels/bouton_depliant.html" with libelle="Changer d’espace" only %}
-{% if changer_destination %}
-{% include "suivi/partiels/avertissement_referentiel.html" with niveau="orange" titre="Cette classe collabore déjà dans un espace" resume="Confirmez le changement pour envoyer les prochaines mises à jour à l’adresse ci-dessous. Les référentiels déjà reçus restent accessibles." only %}
-<p>Espace actuel · <strong>{{ partage.nom_espace|default:"Espace de partage" }}</strong></p>
-{% else %}
+{% if not changer_destination %}
 <p>Les prochains envois iront au nouvel espace. Les référentiels déjà reçus restent accessibles.</p>
 {% endif %}
+{% endif %}
+{% if changer_destination %}
+{% include "suivi/partiels/avertissement_referentiel.html" with niveau="orange" titre="Changer d’espace de partage" resume="Les prochaines synchronisations auront lieu dans le nouveau document. Une publication encore présente dans l’ancien espace y reste visible. Les référentiels déjà reçus restent accessibles." only %}
+<p>Espace enregistré · <strong>{{ partage.nom_espace|default:"Espace de partage" }}</strong></p>
 {% endif %}
 {% if erreur and champ_erreur != "confirmer" %}<ul class="messages"><li class="error" role="alert" id="erreur-raccordement"><strong>Raccordement impossible.</strong> {{ erreur }}</li></ul>{% endif %}
 {% if licence and not licences_origine_inconnues %}
@@ -38,7 +39,7 @@
    hx-target="#licence-espace-partage" hx-swap="outerHTML">Renseigner la licence de partage</a>
 </div>
 {% endif %}
-<form method="post" action="{{ action_espace }}" class="encadre" data-raccordement-grist{% if partage.actif and not erreur_licence %} data-document-actif="{{ partage.url }}"{% endif %}>
+<form method="post" action="{{ action_espace }}" class="encadre" data-raccordement-grist{% if partage and not erreur_licence %} data-document-enregistre="{{ partage.url }}" data-partage-actif="{% if partage.actif %}oui{% else %}non{% endif %}"{% endif %}>
 {% csrf_token %}
 {% if request.GET.grist or erreur and request.POST.invitation_grist %}<input type="hidden" name="invitation_grist" value="1" data-invitation-grist-en-cours>{% endif %}
 <input type="hidden" name="espace_attendu" value="{{ espace_attendu }}">

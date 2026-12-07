@@ -51,7 +51,7 @@ def empreinte(texte):
 
 
 def nom_espace_propose(classe):
-    return f"École {classe.ecole.nom} · Partage entre classes"[:200]
+    return f"{classe.ecole.nom} · Partage entre classes"[:200]
 
 
 def document_projection(classe, identifiant):
@@ -162,7 +162,7 @@ def espace_classe(request, pk):
             invitation = invitation.strip()
             if partage and adresse_grist(partage.url)[1] == document:
                 return redirect(retour)
-            changer_destination = bool(partage and partage.actif)
+            changer_destination = bool(partage)
         except ValidationError as cause:
             erreur = cause.messages[0]
             invitation = ""
@@ -199,7 +199,7 @@ def espace_classe(request, pk):
             champ_erreur = "grist"
             _, document = adresse_grist(request.POST.get("grist", ""))
             champ_erreur = ""
-            changer_destination = bool(partage and partage.actif and adresse_grist(partage.url)[1] != document)
+            changer_destination = bool(partage and adresse_grist(partage.url)[1] != document)
             url = request.POST.get("grist", "").strip()
             if len(url) > 300:
                 champ_erreur = "grist"
@@ -221,10 +221,10 @@ def espace_classe(request, pk):
             with transaction.atomic():
                 classe = Classe.objects.select_for_update().get(pk=classe.pk)
                 actuel = PartageGristClasse.objects.filter(classe=classe).first()
-                if actuel and actuel.actif and adresse_grist(actuel.url)[1] != document and (
+                if actuel and adresse_grist(actuel.url)[1] != document and (
                     request.POST.get("espace_attendu") != actuel.url or request.POST.get("changement") != document
                 ):
-                    raise ValidationError("L’espace actif a changé. Vérifiez les destinations avant de confirmer.")
+                    raise ValidationError("L’espace enregistré a changé. Vérifiez les destinations avant de confirmer.")
                 if classe.identifiant_publication is None:
                     classe.identifiant_publication = actuel.identifiant if actuel else uuid4()
                     classe.save(update_fields=["identifiant_publication"])

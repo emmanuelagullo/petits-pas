@@ -34,7 +34,7 @@
   const détails = document.querySelector('[data-details-synchro]');
   const journal = document.querySelector('[data-journal-synchro]');
   const projection = document.querySelector('[data-projection-partagee]');
-  const raccordement = document.querySelector('[data-raccordement-grist][data-document-actif]');
+  const raccordement = document.querySelector('[data-raccordement-grist][data-document-enregistre]');
   if (raccordement) {
     const documentGrist = lien => {
       try {
@@ -47,17 +47,19 @@
     };
     const champ = raccordement.elements.namedItem('grist');
     const bouton = raccordement.querySelector('[value="raccorder"]');
-    const initial = documentGrist(raccordement.dataset.documentActif);
+    const initial = documentGrist(raccordement.dataset.documentEnregistre);
     const confirmer = raccordement.elements.namedItem('changement').value;
+    const actif = raccordement.dataset.partageActif === 'oui';
     const actualiser = () => {
       const destination = documentGrist(champ.value);
       const changement = Boolean(destination && destination !== initial);
-      const lienModifié = destination === initial && champ.value.trim() !== raccordement.dataset.documentActif;
-      bouton.disabled = !changement && !lienModifié;
+      const lienModifié = destination === initial && champ.value.trim() !== raccordement.dataset.documentEnregistre;
+      bouton.disabled = !destination || (actif && !changement && !lienModifié);
       bouton.classList.toggle('avertissement-orange', changement);
       bouton.textContent = changement
         ? destination === confirmer ? 'Confirmer le changement d’espace' : 'Vérifier le changement d’espace'
-        : lienModifié ? 'Enregistrer le lien du document' : 'Confirmer le raccordement';
+        : !actif ? 'Reprendre la synchronisation'
+          : lienModifié ? 'Enregistrer le lien du document' : 'Confirmer le raccordement';
     };
     champ.addEventListener('input', actualiser);
     champ.addEventListener('change', actualiser);

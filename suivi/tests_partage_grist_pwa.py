@@ -157,6 +157,33 @@ class PartageGristPWA(Base):
         synchronisation = self.client.get(reverse("synchroniser_grist")).json()["partages"][0]
         self.assertEqual(synchronisation["api"], "https://grist.numerique.gouv.fr/o/docs/api/docs/autre-document")
 
+    def test_changer_espace_apres_suspension_demande_confirmation(self):
+        self.adopter()
+        self.ecole.nom = "Ecole Imaginaire"
+        self.ecole.save(update_fields=["nom"])
+        espace = reverse("espace_grist_classe", args=[self.classe.pk])
+        ancien = "https://grist.numerique.gouv.fr/o/docs/document-fictif"
+        nouveau = "https://grist.numerique.gouv.fr/o/docs/autre-document"
+        self.client.post(espace, {"grist": ancien, "confirmer": "oui"})
+        self.client.post(espace, {"action": "suspendre"})
+        page = self.client.get(espace)
+        self.assertContains(page, 'data-partage-actif="non"')
+        self.assertContains(page, "Ecole Imaginaire · Partage entre classes")
+        self.assertNotContains(page, "École Ecole Imaginaire")
+        self.assertContains(page, "Reprendre la synchronisation")
+        page = self.client.get(espace, {"grist": nouveau})
+        self.assertContains(page, "Confirmer le changement d’espace")
+        donnees = {"grist": nouveau, "confirmer": "oui", "espace_attendu": ancien}
+        page = self.client.post(espace, donnees)
+        self.assertContains(page, "Confirmer le changement d’espace", status_code=400)
+        partage = PartageGristClasse.objects.get(classe=self.classe)
+        self.assertFalse(partage.actif)
+        self.assertEqual(partage.url, ancien)
+        self.assertEqual(self.client.post(espace, {**donnees, "changement": "autre-document"}).status_code, 302)
+        partage.refresh_from_db()
+        self.assertTrue(partage.actif)
+        self.assertEqual(partage.url, nouveau)
+
     def test_preparer_retrait_suspend_uniquement_le_raccordement_confirme(self):
         self.adopter()
         espace = reverse("espace_grist_classe", args=[self.classe.pk])
