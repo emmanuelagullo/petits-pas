@@ -245,6 +245,40 @@ class PartageGristPWA(Base):
         self.assertEqual(partage.identifiant, identifiant)
         self.assertFalse(partage.actif)
 
+    def test_reprise_propose_un_nom_actuel_ou_saisi_et_conserve_le_nom_grist(self):
+        from pwa.partage_grist import nom_espace_propose
+
+        self.adopter()
+        espace = reverse("espace_grist_classe", args=[self.classe.pk])
+        synchro = reverse("synchroniser_grist")
+        champs = {"grist": "https://grist.numerique.gouv.fr/o/docs/document-fictif", "confirmer": "oui"}
+        self.assertEqual(self.client.post(espace, {**champs, "nom_espace": "Ancien nom"}).status_code, 302)
+        partage = PartageGristClasse.objects.get(classe=self.classe)
+        identifiant = partage.identifiant
+
+        for nom_saisi, attendu in (("Choix de la classe", "Choix de la classe"), ("", nom_espace_propose(self.classe))):
+            with self.subTest(nom_saisi=nom_saisi):
+                travail = self.client.get(synchro).json()["partages"][0]
+                retrait = self.client.post(espace, {
+                    "action": "preparer-retrait", "identifiant_attendu": travail["id"],
+                    "url_attendue": champs["grist"],
+                })
+                self.assertEqual(retrait.status_code, 200)
+                page = self.client.get(espace)
+                self.assertContains(page, nom_espace_propose(self.classe))
+                self.assertContains(page, "Si le document Grist a déjà un nom d’espace, il est conservé.")
+                self.assertEqual(self.client.post(espace, {**champs, "nom_espace": nom_saisi}).status_code, 302)
+                travail = self.client.get(synchro).json()["partages"][0]
+                self.assertEqual(travail["nom_espace"], attendu)
+                self.assertEqual(travail["id"], str(identifiant))
+                reponse = self.client.post(synchro, {
+                    "id": travail["id"], "api": travail["api"], "lignes": [],
+                    "nom": "Nom commun lu dans Grist",
+                }, content_type="application/json")
+                self.assertEqual(reponse.status_code, 200)
+                partage.refresh_from_db()
+                self.assertEqual(partage.nom_espace, "Nom commun lu dans Grist")
+
     def test_invitation_conservee_par_le_parcours_de_connexion(self):
         self.client.logout()
         invitation = reverse("invitation_grist")
@@ -364,7 +398,9 @@ class PartageGristPWA(Base):
         ariane = page.content.decode().split('aria-label="Fil d’Ariane"', 1)[1].split("</nav>", 1)[0]
         self.assertIn("Compétences", ariane)
         self.assertNotIn("Réglages du référentiel", ariane)
-        self.assertContains(self.client.get(espace), "automatique")
+        page = self.client.get(espace)
+        self.assertContains(page, "Nom si l’espace n’est pas encore nommé")
+        self.assertContains(page, "Laissez le champ vide pour utiliser")
         erreur = self.client.post(espace, {"grist": "https://grist.numerique.gouv.fr/document-fictif"})
         self.assertContains(erreur, "Cochez cette case pour confirmer", status_code=400)
         self.assertContains(erreur, 'aria-required="true" aria-invalid="true"', status_code=400)

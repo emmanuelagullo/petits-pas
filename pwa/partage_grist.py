@@ -232,8 +232,11 @@ def espace_classe(request, pk):
                     defaults={"url": url, "licence": licence, "nom_espace": nom_initial,
                               "identifiant": classe.identifiant_publication})
                 if not cree and (partage.url != url or partage.licence != licence or not partage.actif):
-                    if adresse_grist(partage.url)[1] != document:
+                    nouveau_document = adresse_grist(partage.url)[1] != document
+                    if not partage.actif or nouveau_document:
+                        # Sert à initialiser Grist si l’espace n’a pas encore de nom.
                         partage.nom_espace = nom_initial
+                    if nouveau_document:
                         partage.editions_catalogue = None
                     partage.url, partage.derniere_empreinte = url, ""
                     partage.licence, partage.actif = licence, True
