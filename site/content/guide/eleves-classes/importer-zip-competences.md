@@ -16,6 +16,9 @@ sélection de compétences. Les rubriques, les textes et les éventuelles
 illustrations de compétences voyagent avec le fichier. Les noms des élèves
 et leurs observations restent dans l’école qui l’a envoyé.
 
+Si vous préparez un fichier pour vos collègues, voir
+[Envoyer un ZIP de compétences]({{< relref "/referentiels/partage-zip" >}}).
+
 **Le même fichier peut servir de deux façons.**
 
 - **Vous voulez retrouver ces compétences dans les prochaines saisies ?**
@@ -49,7 +52,9 @@ adaptations locales et les observations existantes sont conservés.
 
 {{< capture-guide src="captures/guide/classes/zip-catalogue.png" alt="Rubrique Référentiels ajoutés par la classe avec son formulaire de sélection du ZIP" caption="Le fichier est examiné dans le catalogue de la classe avant confirmation." >}}
 
-Le référentiel apparaît dans le catalogue de la classe. Vous pouvez
+Le référentiel apparaît dans le catalogue de la classe. Voir
+[Parcourir les catalogues de la classe]({{< relref "/guide/eleves-classes/parcourir-catalogues" >}}).
+Vous pouvez
 **Parcourir les compétences** qu’il contient et, lorsque l’action est proposée,
 en ajouter à la classe. L’ajout au catalogue n’adopte aucune édition pour la
 classe. Une édition identique déjà présente est signalée dans l’aperçu.
@@ -57,7 +62,7 @@ classe. Une édition identique déjà présente est signalée dans l’aperçu.
 ## Essayer avec l’école fictive
 
 Avec le compte **Enseignant**, ouvrez **Les Coccinelles** et choisissez
-quelques compétences à exporter au format ZIP. Dans **Les Mésanges**,
+quelques compétences à [exporter au format ZIP]({{< relref "/referentiels/partage-zip" >}}#echanger-un-fichier-zip). Dans **Les Mésanges**,
 essayez l’ajout au catalogue et vérifiez que la base affichée dans **Compétences**
 est toujours la même. Essayez ensuite l’ajout direct pour retrouver les
 compétences reçues dans le référentiel de la classe.

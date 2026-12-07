@@ -1,6 +1,6 @@
 +++
-title = "Partager des compétences par ZIP"
-description = "Télécharger et transmettre un référentiel ou une sélection de compétences, puis l’ajouter dans Petits Pas."
+title = "Envoyer un ZIP de compétences"
+description = "Exporter et transmettre un référentiel ou une sélection de compétences."
 type = "guide"
 fiche = true
 categorie = "eleves-classes"
@@ -11,9 +11,11 @@ depart = "Compétences → Préparer un export"
 statut = "disponible"
 +++
 
-Pour un envoi ponctuel, transmettez un fichier ZIP. Les collègues pourront
-l’ajouter dans leur classe ou leur école quand ils en auront besoin. Pour un
-échange régulier de compétences entre collègues, [utilisez un espace de
+Un ZIP permet de transmettre un référentiel entier ou une sélection de
+compétences à une autre classe ou école. Si vous avez déjà reçu un fichier,
+voir [Recevoir un ZIP de compétences]({{< relref "/guide/eleves-classes/importer-zip-competences" >}}).
+
+Pour un échange régulier de compétences entre collègues, [utilisez un espace de
 partage Grist]({{< relref "/referentiels/partage-entre-ecoles" >}}).
 
 ## Préparer et envoyer le fichier {#echanger-un-fichier-zip}
@@ -36,17 +38,9 @@ rubriques repliées. **Vider la sélection** efface tous les choix.
 
 {{< capture-guide src="captures/presentation/zip-export.png" alt="Options et bouton de téléchargement du ZIP du référentiel de la classe" caption="Rémi relit le contenu avant de télécharger le ZIP." >}}
 
-## Recevoir le fichier
-
-Dans une classe, vous pouvez compléter le référentiel de la classe ou
-ajouter un référentiel distinct dans **Catalogues et partage**. Après le
-choix du fichier, Petits Pas affiche son contenu avant confirmation.
-Voir [Recevoir un ZIP de compétences]({{< relref "/guide/eleves-classes/importer-zip-competences" >}}).
-
-{{< capture-guide src="captures/guide/classes/zip-catalogue.png" compacte=true alt="Formulaire d’ajout d’un référentiel depuis un ZIP" caption="Depuis le catalogue de sa classe, Rémi peut ajouter le fichier comme référentiel distinct." >}}
-
-Si vous l’avez ajouté comme référentiel distinct, voyez où le retrouver
-dans [Parcourir les catalogues de la classe]({{< relref "/guide/eleves-classes/parcourir-catalogues" >}}).
+Vous pouvez joindre la fiche [Recevoir un ZIP de compétences]({{< relref "/guide/eleves-classes/importer-zip-competences" >}})
+à votre envoi. Elle explique comment compléter le référentiel de la classe
+ou garder le contenu reçu dans un référentiel distinct.
 
 ## Échanger une édition du catalogue de l’école
 
